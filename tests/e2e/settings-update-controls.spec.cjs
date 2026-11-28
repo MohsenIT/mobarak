@@ -12,7 +12,8 @@ test('About is last in the menu, the version stays at its safe bottom, and About
   await page.goto('/s/1');
   await openMenu(page);
   const menu = page.locator('.drawer');
-  const about = menu.locator('.drawer-tools .drawer-tool-row').last();
+  const about = menu.locator('.drawer-footer-about');
+  await expect(menu.locator('.drawer-tools .drawer-tool-row').last()).toHaveText('تنظیمات');
   const footer = menu.locator('.drawer-version-footer');
   await expect(about).toHaveText('درباره مبارک');
   await expect(footer).toContainText(/نسخه [۰-۹.]+/);
@@ -37,7 +38,8 @@ test('About is last in the menu, the version stays at its safe bottom, and About
   })).toBe(true);
   await panel.getByRole('button', { name: 'معرفی به دیگران' }).click();
   const share = page.getByRole('dialog', { name: 'معرفی مبارک' });
-  await expect(share.getByRole('link')).toHaveAttribute('href', 'https://mobarak.app');
+  await expect(share.getByRole('textbox')).toHaveValue(/https:\/\/mobarak.app$/);
+  await expect(share.getByRole('button', { name: 'کپی متن و لینک' })).toBeVisible();
   await share.getByRole('button', { name: 'بستن' }).click();
   await panel.getByRole('button', { name: 'مشارکت در توسعه' }).click();
   const develop = page.getByRole('dialog', { name: 'مشارکت در توسعه' });
@@ -66,28 +68,26 @@ test('version history opens from the menu and update status distinguishes succes
   await openMenu(page);
   const footer = page.locator('.drawer-version-footer');
   await expect(footer).not.toContainText('به‌روزرسانی جدید');
-  await footer.getByRole('button').click();
-  const panel = page.getByRole('dialog', { name: 'نسخه و به‌روزرسانی' });
-  await panel.getByRole('button', { name: 'تاریخچهٔ نسخه‌ها' }).click();
+  await expect(footer.locator('[role=status]')).toBeEmpty();
+  await footer.getByRole('button', { name: 'تاریخچهٔ نسخه‌ها' }).click();
   const notes = page.locator('.release-notes-dialog');
   await expect(notes).toBeVisible();
   await expect(notes.locator('.release-notes-list section').first()).toBeVisible();
   await notes.locator('.release-action-secondary').click();
-  const check = panel.getByRole('button', { name: 'بررسی به‌روزرسانی' });
+  const check = footer.getByRole('button', { name: 'بررسی به‌روزرسانی' });
   await check.click();
-  await expect(panel.getByRole('status')).toHaveText('برنامه به‌روز است.');
+  await expect(footer.getByRole('status')).toHaveText('برنامه به‌روز است.');
   update = 'error';
   await check.click();
-  await expect(panel.getByRole('status')).toContainText('بررسی یا دریافت انجام نشد');
+  await expect(footer.getByRole('status')).toContainText('بررسی یا دریافت انجام نشد');
   update = 'new';
   await check.click();
-  await expect(panel.getByRole('status')).toHaveText('به‌روزرسانی جدید');
-  await panel.getByRole('button', { name: 'بازگشت به منوی اصلی' }).click();
-  await expect(footer).toContainText('به‌روزرسانی جدید');
+  await expect(footer).toContainText('نسخهٔ جدید آماده است');
+  await expect(footer.getByRole('button', { name: 'به‌روزرسانی', exact: true })).toBeVisible();
   await page.context().setOffline(true);
-  await expect(footer).not.toContainText('به‌روزرسانی جدید');
-  await footer.getByRole('button').click();
-  await expect(panel.getByRole('status')).toContainText('آفلاین هستید');
+  await expect(footer.locator('.drawer-update-notice')).toHaveCount(0);
+  await check.click();
+  await expect(footer.getByRole('status')).toContainText('آفلاین هستید');
 });
 
 test('the native menu identifies the installer separately and checks GitHub Releases', async ({ page }) => {
@@ -101,9 +101,21 @@ test('the native menu identifies the installer separately and checks GitHub Rele
   await page.goto('/s/1');
   await openMenu(page);
   const footer = page.locator('.drawer-version-footer');
-  await expect(footer).toContainText('به‌روزرسانی جدید');
-  await footer.getByRole('button').click();
-  const panel = page.getByRole('dialog', { name: 'نسخه و به‌روزرسانی' });
-  await expect(panel).toContainText('نسخهٔ محتوای برنامه');
-  await expect(panel.getByRole('link', { name: 'دریافت نصب‌کننده از گیت‌هاب' })).toHaveAttribute('href', 'https://github.com/MohsenIT/mobarak/releases/latest');
+  await expect(footer).toContainText('نسخهٔ جدید آماده است');
+  await expect(footer.getByRole('link', { name: 'دریافت نصب‌کننده از گیت‌هاب' })).toHaveAttribute('href', 'https://github.com/MohsenIT/mobarak/releases/latest');
+});
+
+test('About invokes the system share sheet on touch devices with Web Share', async ({ page }) => {
+  await page.addInitScript(() => {
+    const matchMedia = window.matchMedia.bind(window);
+    window.matchMedia = query => query === '(pointer: coarse)' ? { matches: true } : matchMedia(query);
+    navigator.share = async payload => { window.sharedMobarak = payload; };
+  });
+  await page.goto('/s/1');
+  await openMenu(page);
+  await page.locator('.drawer-footer-about').click();
+  await page.getByRole('button', { name: 'معرفی به دیگران' }).click();
+  expect(await page.evaluate(() => window.sharedMobarak)).toMatchObject({
+    url: 'https://mobarak.app', text: expect.stringContaining('مبارک رو امتحان کن'),
+  });
 });

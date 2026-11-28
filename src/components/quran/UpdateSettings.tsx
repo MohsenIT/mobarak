@@ -1,7 +1,7 @@
 'use client'
 import {t} from '@/lib/i18n'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { RefreshCw } from 'lucide-react'
+import { ArrowUpToLine, History, RefreshCw } from 'lucide-react'
 import { APP_RELEASES,CURRENT_RELEASE,NATIVE_RELEASES,appUpdateStatus,checkAppUpdate,checkNativeUpdate,type AppUpdate } from '@/lib/app-releases'
 import ReleaseNotesDialog from './ReleaseNotesDialog'
 
@@ -36,13 +36,12 @@ export async function refreshApplication(onProgress?: (done:number,total:number)
 const native = process.env.NEXT_PUBLIC_DESKTOP === '1'
 const build = process.env.NEXT_PUBLIC_APP_VERSION
 const nativeVersion = process.env.NEXT_PUBLIC_NATIVE_VERSION
-export const installedVersion = native ? nativeVersion : CURRENT_RELEASE
+const installedVersion = native ? nativeVersion : CURRENT_RELEASE
 const installedHistory: AppUpdate = { build: build || 'local', releases: APP_RELEASES, latest: APP_RELEASES[0] }
 
 type CheckStatus = 'idle' | 'checking' | 'latest' | 'available' | 'unknown' | 'error' | 'offline'
-export function useVersionCheck(enabled: boolean) {
+function useVersionCheck() {
   const [status, setStatus] = useState<CheckStatus>('idle')
-  const [update, setUpdate] = useState<AppUpdate | null>(null)
   const request = useRef<AbortController | null>(null)
   const check = useCallback(async () => {
     request.current?.abort()
@@ -63,7 +62,6 @@ export function useVersionCheck(enabled: boolean) {
       } else {
         const info = await checkAppUpdate(signal)
         if (controller.signal.aborted) return
-        setUpdate(info)
         setStatus(appUpdateStatus(info, build))
       }
     } catch {
@@ -71,7 +69,6 @@ export function useVersionCheck(enabled: boolean) {
     } finally { window.clearTimeout(timeout) }
   }, [])
   useEffect(() => {
-    if (!enabled) return
     void check()
     window.addEventListener('online', check)
     window.addEventListener('offline', check)
@@ -81,14 +78,26 @@ export function useVersionCheck(enabled: boolean) {
       window.removeEventListener('online', check)
       window.removeEventListener('offline', check)
     }
-  }, [check, enabled])
-  return { status, update, check }
+  }, [check])
+  return { status, check }
 }
 
-export default function UpdateSettings({ status, update, check }: ReturnType<typeof useVersionCheck>) {
+export default function UpdateFooter({ aboutButton, historyOpen, onHistoryOpenChange }: {
+  aboutButton: React.ReactNode
+  historyOpen: boolean
+  onHistoryOpenChange: (open: boolean) => void
+}) {
+  const { status, check } = useVersionCheck()
   const [refreshing, setRefreshing] = useState(false)
   const [refreshFailed, setRefreshFailed] = useState(false)
-  const [notes, setNotes] = useState<'history' | 'changes' | null>(null)
+  const [manual, setManual] = useState(false)
+  const historyButton = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!manual || status === 'checking') return
+    const timer = window.setTimeout(() => setManual(false), 4000)
+    return () => window.clearTimeout(timer)
+  }, [manual, status])
+
   const refresh = async () => {
     setRefreshing(true)
     setRefreshFailed(false)
@@ -96,30 +105,33 @@ export default function UpdateSettings({ status, update, check }: ReturnType<typ
     catch { setRefreshing(false); setRefreshFailed(true) }
   }
   const checking = status === 'checking'
-  const available = status === 'available'
-  return <section className="drawer-version-content">
-    <p className="text-sm">{t('about.version', { version: installedVersion ?? t('about.unknownVersion') })}</p>
-    {native && <p className="text-xs">{t('about.contentVersion', { version: CURRENT_RELEASE })}</p>}
-    <button type="button" className="chip" onClick={() => setNotes('history')}>{t('ui.3a0967fbbe')}</button>
-    <div className="flex flex-wrap items-center gap-2">
-      <button type="button" className="chip inline-flex min-h-11 items-center gap-2" disabled={checking || refreshing} onClick={() => { setRefreshFailed(false); void check() }}>
-        <RefreshCw size={16} className={checking ? 'animate-spin' : ''} aria-hidden="true" />{t(checking ? 'ui.25384e5227' : 'ui.20b05bf19a')}
+  return <footer className="drawer-version-footer">
+    {status === 'available' && <div className="drawer-update-notice">
+      <ArrowUpToLine size={18} aria-hidden="true" />
+      <strong>{t('about.updateReady')}</strong>
+      {native ? <a href={NATIVE_RELEASES} target="_blank" rel="noreferrer">{t('about.installers')}</a> :
+        <button type="button" disabled={refreshing} onClick={() => void refresh()}>{t(refreshing ? 'ui.15f33a75a4' : 'ui.72eadf7b16')}</button>}
+    </div>}
+    {aboutButton}
+    <div className="drawer-version-meta">
+      <span dir="auto">{t('about.version', { version: installedVersion ?? t('about.unknownVersion') })}</span>
+      <button ref={historyButton} type="button" onClick={() => onHistoryOpenChange(true)}>
+        <History size={16} aria-hidden="true" />{t('ui.3a0967fbbe')}
       </button>
-      {native ? <a className="chip inline-flex min-h-11 items-center" href={NATIVE_RELEASES} target="_blank" rel="noreferrer">{t('about.installers')}</a> : available && <>
-        <button type="button" className="chip min-h-11" disabled={refreshing} onClick={() => void refresh()}>{t(refreshing ? 'ui.15f33a75a4' : 'ui.c5462f5130')}</button>
-        <button type="button" className="chip min-h-11" onClick={() => setNotes('changes')}>{t('ui.3234f424d7')}</button>
-      </>}
+      <button type="button" className="icon-btn" disabled={checking || refreshing} aria-busy={checking}
+        title={t('ui.20b05bf19a')} aria-label={t('ui.20b05bf19a')}
+        onClick={() => { setRefreshFailed(false); setManual(true); void check() }}>
+        <RefreshCw size={16} className={checking ? 'animate-spin' : ''} aria-hidden="true" />
+      </button>
     </div>
-    <p role="status" className="about-caption">
-      {refreshFailed || status === 'error' ? t('ui.3da752b258') :
-        status === 'offline' ? t('about.updateOffline') :
-        status === 'unknown' ? t('about.updateUnknown') :
-        status === 'latest' ? t('ui.e7ae3ec09b') :
-        available ? t('about.updateAvailable') : ''}
-    </p>
-    <ReleaseNotesDialog open={notes !== null} onOpenChange={open => { if (!open) setNotes(null) }}
-      update={notes === 'history' ? installedHistory : update} history={notes === 'history'}
-      onUpdate={notes === 'changes' && available ? () => void refresh() : undefined}
-      busy={refreshing} error={notes === 'changes' && refreshFailed} />
-  </section>
+    <p role="status" className="drawer-update-status">{refreshFailed ? t('ui.3da752b258') :
+      manual && status === 'error' ? t('ui.3da752b258') :
+      manual && status === 'offline' ? t('about.updateOffline') :
+      manual && status === 'unknown' ? t('about.updateUnknown') :
+      manual && status === 'latest' ? t('ui.e7ae3ec09b') : ''}</p>
+    <ReleaseNotesDialog open={historyOpen} onOpenChange={open => {
+      onHistoryOpenChange(open)
+      if (!open) requestAnimationFrame(() => historyButton.current?.focus())
+    }} update={installedHistory} history />
+  </footer>
 }

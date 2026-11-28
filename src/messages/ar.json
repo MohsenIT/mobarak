@@ -900,5 +900,8 @@
   "about.develop": "ساهم في التطوير",
   "about.shareTitle": "شارك مبارك",
   "about.shareDetail": "شارك هذا الرابط مع الآخرين",
-  "about.developDetail": "شفرة مبارك على GitHub، حيث يمكنك المساهمة في تطويره."
+  "about.developDetail": "شفرة مبارك على GitHub، حيث يمكنك المساهمة في تطويره.",
+  "about.updateReady": "إصدار جديد جاهز",
+  "about.shareMessage": "هل تحبّ أن تقرأ القرآن كل يوم لبضع دقائق وتفهم الآيات أكثر؟ جرّب مبارك، لعلّها بداية عادة جميلة!",
+  "about.copyMessage": "نسخ النص والرابط"
 }

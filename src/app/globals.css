@@ -2276,13 +2276,12 @@ html[data-app-update] .reader-toolbar { padding-top:0.5rem !important; }
 .search-professional-examples span { color: var(--ink-soft); }
 
 .drawer-tools { flex: 1; min-block-size: 0; align-content: start; overscroll-behavior: contain; }
-.drawer:has(.drawer-version-footer), .drawer[data-tool-section] {
+.drawer:has(.drawer-version-footer) {
   padding-block-start: max(env(safe-area-inset-top), var(--native-safe-area-top, 0px));
   padding-block-end: max(env(safe-area-inset-bottom), var(--native-safe-area-bottom, 0px));
 }
 .drawer-version-footer { flex: none; border-block-start: 1px solid var(--line); }
 .drawer-version-footer button { width: 100%; min-height: 44px; padding: .5rem 1rem; color: var(--ink-soft); font-size: .75rem; }
-.drawer-version-footer small { margin-inline-start: .65rem; border-radius: 1rem; padding: .15rem .45rem; background: var(--word-root); color: var(--ink); font-size: inherit; }
 .about-page {
   display: flex; flex-direction: column; background: var(--paper); color: var(--ink);
   padding-block-start: max(env(safe-area-inset-top), var(--native-safe-area-top, 0px));
@@ -2323,4 +2322,36 @@ html[data-app-update] .reader-toolbar { padding-top:0.5rem !important; }
 .about-site { display: inline-flex; align-items: center; gap: .25rem; padding: .3rem .5rem; color: var(--ink-soft); font-size: .72rem; }
 .about-action-dialog { max-inline-size: min(calc(100% - 2rem), 22rem); text-align: center; background: var(--paper); color: var(--ink); }
 .about-dialog-link { justify-self: center; padding: .5rem 1rem; }
-.drawer-version-content { display: grid; justify-items: start; gap: .75rem; padding: 1rem; }
+
+.drawer-tool-settings { border-block-start: 1px solid var(--line); }
+.drawer-version-footer { padding: .55rem .85rem; }
+.drawer-version-footer .drawer-footer-about { display: flex; align-items: center; gap: .5rem; text-align: start; color: var(--ink); font-size: .85rem; font-weight: 600; padding: .3rem .25rem; }
+.drawer-footer-about > span { flex: 1; }
+.drawer-footer-about > svg:first-child { color: var(--sage); }
+.drawer-version-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem; border-block-start: 1px solid var(--line); color: var(--ink-soft); font-size: .72rem; }
+.drawer-version-meta > span { margin-inline-end: auto; padding-inline-start: .25rem; }
+.drawer-version-meta button { display: inline-flex; justify-content: center; align-items: center; width: auto; gap: .25rem; padding: .25rem; }
+.drawer-version-meta .icon-btn { min-inline-size: 40px; }
+.drawer-update-notice { display: flex; align-items: center; gap: .45rem; padding: .45rem .55rem; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--word-root); color: var(--ink); font-size: .75rem; }
+.drawer-update-notice > svg { flex: none; color: var(--sage); }
+.drawer-update-notice strong { flex: 1; }
+.drawer-update-notice :is(button, a) { width: auto; min-height: 34px; padding: .3rem .55rem; border-radius: 7px; background: var(--word-selected); color: var(--ink); text-align: center; }
+.drawer-update-status { color: var(--ink-soft); font-size: .72rem; }
+.drawer-update-status:empty { display: none; }
+.about-links button { border-radius: 12px; }
+.about-share-message { width: 100%; padding: .6rem; border: 1px solid var(--line); border-radius: 8px; white-space: pre-wrap; user-select: text; font-size: .85rem; }
+@media (min-height: 760px) {
+  .about-mobarak { --about-space: clamp(1rem, 4dvh - 1rem, 2.5rem); padding-block-start: var(--about-space); }
+  .about-subtitle { margin-block-end: var(--about-space); }
+  .about-perks { padding-block: calc(var(--about-space) * .65); }
+  .about-perks li { gap: .55rem; font-size: .8rem; }
+  .about-why { margin-block-start: var(--about-space); }
+  .about-insight { margin-block-end: calc(var(--about-space) * .65); }
+  .about-meaning { padding-block: .9rem; }
+}
+@media (min-height: 760px) and (min-width: 540px) {
+  .about-mobarak { max-inline-size: 45rem; }
+  .about-mobarak img { inline-size: 4rem; }
+  .about-mobarak h3 { font-size: 2.4rem; }
+  .about-subtitle { font-size: 1.15rem; }
+}

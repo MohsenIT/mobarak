@@ -14,7 +14,7 @@ import { quranDisplayText } from '@/lib/quran-display'
 import { versePath } from '@/lib/verse-link'
 import { toFa, loadTrans } from '@/lib/quran'
 
-async function copyText(text: string) {
+export async function copyText(text: string) {
   if (navigator.clipboard?.writeText) {
     try { await navigator.clipboard.writeText(text); return } catch { /* Older browsers may require the selection fallback. */ }
   }

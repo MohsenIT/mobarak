@@ -22,7 +22,7 @@ first, with Later and Update now actions. Technical builds without a new catalog
 entry still offer an update but honestly say that no new details were recorded.
 A known older server release is not offered as an upgrade.
 
-The version footer in the main menu opens update controls and offline-readable
+The main menu footer contains update controls and opens offline-readable
 release history. On Web and PWA, the installed public version comes from the
 bundled catalogue and update checks compare build IDs from `/api/version`.
 The shared Tauri frontend for Desktop and Android also shows the installer

@@ -900,5 +900,8 @@
   "about.develop": "Contribute to development",
   "about.shareTitle": "Share Mobarak",
   "about.shareDetail": "Share this link with others",
-  "about.developDetail": "Mobarak’s source code is on GitHub, where you can contribute."
+  "about.developDetail": "Mobarak’s source code is on GitHub, where you can contribute.",
+  "about.updateReady": "A new version is ready",
+  "about.shareMessage": "Want to spend a few minutes with the Quran each day and understand the verses better? Give Mobarak a try. It might be the start of a lovely habit!",
+  "about.copyMessage": "Copy message and link"
 }

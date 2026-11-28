@@ -25,8 +25,7 @@ test('release history paginates and restarts from the top when reopened',async({
  await page.goto('/s/19',{waitUntil:'domcontentloaded'});
  await expect(page.locator('.reader-toolbar')).toBeVisible({timeout:20000});
  await page.getByRole('button',{name:'منوی برنامه',exact:true}).click();
- await page.locator('.drawer-version-footer button').click();
- const screen=page.getByRole('dialog',{name:'نسخه و به‌روزرسانی'});
+ const screen=page.locator('.drawer-version-footer');
  await expect(screen).toBeVisible({timeout:20000});
  await screen.getByRole('button',{name:'تاریخچهٔ نسخه‌ها'}).click();
 

@@ -12,7 +12,7 @@ import {RESOURCES} from '@/lib/resources'
 import { AppearanceColors } from './Appearance'
 import CopyFormatSettings from './CopyFormatSettings'
 import ReadingScreenSettings from './ReadingScreen'
-import UpdateSettings, { installedVersion, useVersionCheck } from './UpdateSettings'
+import UpdateFooter from './UpdateSettings'
 import AboutMobarak from './AboutMobarak'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import OfflineSettings from './OfflineSettings'
@@ -73,13 +73,13 @@ const TABS = [
 
 export default function NavDrawer(props: Props) {
   const { meta, onClose, onGoPage, onGoSurah, onGoVerse, currentSurah } = props
-  const [section, setSection] = useState<'about' | 'version' | null>(null)
+  const [section, setSection] = useState<'about' | null>(null)
   const sectionRef = useRef(section)
   const sectionHref = useRef<string | null>(null)
-  const menuButtons = useRef<{ about?: HTMLButtonElement | null; version?: HTMLButtonElement | null }>({})
-  const backButton = useRef<HTMLButtonElement>(null)
-  const version = useVersionCheck(props.view === 'tools')
-  const openSection = (next: 'about' | 'version') => {
+  const aboutButton = useRef<HTMLButtonElement>(null)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const openAbout = () => {
+    const next = 'about'
     if (sectionRef.current) return
     const href = window.location.href
     window.history.pushState({ ...window.history.state, mainDrawerSection: { section: next, href } }, '', href)
@@ -93,20 +93,17 @@ export default function NavDrawer(props: Props) {
       const entry = event.state?.mainDrawerSection
       const previous = sectionRef.current
       const next = entry?.href === window.location.href ? entry.section : null
-      if (!previous && next !== 'about' && next !== 'version') return
+      if (!previous && next !== 'about') return
       if (next || sectionHref.current === window.location.href) event.stopImmediatePropagation()
-      sectionRef.current = next === 'about' || next === 'version' ? next : null
+      sectionRef.current = next === 'about' ? next : null
       sectionHref.current = sectionRef.current ? window.location.href : null
       setSection(sectionRef.current)
-      if (previous && !sectionRef.current) requestAnimationFrame(() => menuButtons.current[previous]?.focus())
+      if (previous && !sectionRef.current) requestAnimationFrame(() => aboutButton.current?.focus())
     }
     window.addEventListener('popstate', restore, true)
     return () => window.removeEventListener('popstate', restore, true)
   }, [props.view])
-  useEffect(() => {
-    if (section === 'version') backButton.current?.focus()
-  }, [section])
-  const drawerRef = useDismissiblePanel<HTMLElement>(!section, () => {
+  const drawerRef = useDismissiblePanel<HTMLElement>(!section && !historyOpen, () => {
     if (props.view === 'tools' || !window.matchMedia('(min-width:1024px)').matches) onClose()
   })
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('surah')
@@ -156,25 +153,18 @@ export default function NavDrawer(props: Props) {
         </DialogContent>
       </Dialog>
       <div className="sheet-backdrop pointer-events-none" aria-hidden="true" />
-      <aside ref={drawerRef} className="drawer" data-tool-section={section ?? undefined} role="dialog" aria-label={section === 'version' ? t('about.updates') : props.view === 'tools' ? t("ui.b563f0690c") : t("ui.38a1e75271")}>
+      <aside ref={drawerRef} className="drawer" role="dialog" aria-label={props.view === 'tools' ? t("ui.b563f0690c") : t("ui.38a1e75271")}>
         <DesktopPaneResizeHandle pane="navigation" edge="start" min={240} max={420} />
-        {section === 'version' ? <header className="drawer-detail-header" dir={uiDirection()}>
-          <button ref={backButton} type="button" className="icon-btn" onClick={back} aria-label={t('about.backToMenu')}><BackIcon size={22} /></button>
-          <h2>{t('about.updates')}</h2>
-        </header> : <div className="drawer-header flex items-center justify-between px-4 pt-4 pb-2">
+        <div className="drawer-header flex items-center justify-between px-4 pt-4 pb-2">
           <div className="flex items-center gap-2">
             <img src="/icons/logo-5-192.png" width="34" height="34" alt="" className="shrink-0 rounded-full" />
             <h2 className="font-bold text-lg" style={{ color: 'var(--ink)' }}>{APP_NAME}</h2>
           </div>
           <button className="icon-btn" onClick={onClose} aria-label={t("ui.313cbecb4d")}><IconClose /></button>
-        </div>}
+        </div>
 
         {props.view === 'tools' && !section && <>
           <div className="drawer-tools nice-scroll">
-          <section className="drawer-tool-section" aria-labelledby="drawer-study-heading">
-            <h3 id="drawer-study-heading">{t('ui.2e49f1d53a')}</h3>
-            <StudyEntry className="drawer-tool-row" />
-          </section>
           <section className="drawer-tool-section" aria-labelledby="drawer-find-heading">
             <h3 id="drawer-find-heading">{t('ui.3906317c3a')}</h3>
             <button type="button" className="drawer-tool-row" onClick={props.onAdvancedSearch}>
@@ -192,26 +182,20 @@ export default function NavDrawer(props: Props) {
               </button>
             </div>
           </section>
-          <section className="drawer-tool-section" aria-labelledby="drawer-settings-heading">
-            <h3 id="drawer-settings-heading">{t('ui.6badcac8c1')}</h3>
-            <button type="button" className="drawer-tool-row" onClick={props.onOpenSettings}>
-              <Settings size={20} aria-hidden="true" /><span>{t('ui.6badcac8c1')}</span><ChevronLeft size={17} aria-hidden="true" />
-            </button>
+          <section className="drawer-tool-section" aria-labelledby="drawer-study-heading">
+            <h3 id="drawer-study-heading">{t('ui.2e49f1d53a')}</h3>
+            <StudyEntry className="drawer-tool-row" />
           </section>
-          <button ref={node => { menuButtons.current.about = node }} type="button" className="drawer-tool-row" onClick={() => openSection('about')}>
-            <Info size={20} aria-hidden="true" /><span>{t('about.menu')}</span><ChevronLeft size={17} aria-hidden="true" />
+          <button type="button" className="drawer-tool-row drawer-tool-settings" onClick={props.onOpenSettings}>
+            <Settings size={20} aria-hidden="true" /><span>{t('ui.6badcac8c1')}</span><ChevronLeft size={17} aria-hidden="true" />
           </button>
           </div>
-          <footer className="drawer-version-footer">
-            <button ref={node => { menuButtons.current.version = node }} type="button" onClick={() => openSection('version')}>
-              <span>{t('about.version', { version: installedVersion ?? t('about.unknownVersion') })}</span>
-              {version.status === 'available' && <small>{t('about.updateAvailable')}</small>}
+          <UpdateFooter historyOpen={historyOpen} onHistoryOpenChange={setHistoryOpen} aboutButton={
+            <button ref={aboutButton} type="button" className="drawer-footer-about" onClick={openAbout}>
+              <Info size={18} aria-hidden="true" /><span>{t('about.menu')}</span><ChevronLeft size={16} aria-hidden="true" />
             </button>
-          </footer>
+          } />
         </>}
-        {section === 'version' && <div className="drawer-detail-scroll nice-scroll" dir={uiDirection()}>
-          <UpdateSettings {...version} />
-        </div>}
         {props.view !== 'tools'  && <>
         <form onSubmit={submitPage} className="drawer-navigation-form flex items-center gap-2 px-4 pb-3">
           <DictationInput
