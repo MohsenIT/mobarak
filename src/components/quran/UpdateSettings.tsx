@@ -82,8 +82,8 @@ function useVersionCheck() {
   return { status, check }
 }
 
-export default function UpdateFooter({ aboutButton, historyOpen, onHistoryOpenChange }: {
-  aboutButton: React.ReactNode
+export default function UpdateFooter({ children, historyOpen, onHistoryOpenChange }: {
+  children: React.ReactNode
   historyOpen: boolean
   onHistoryOpenChange: (open: boolean) => void
 }) {
@@ -112,11 +112,11 @@ export default function UpdateFooter({ aboutButton, historyOpen, onHistoryOpenCh
       {native ? <a href={NATIVE_RELEASES} target="_blank" rel="noreferrer">{t('about.installers')}</a> :
         <button type="button" disabled={refreshing} onClick={() => void refresh()}>{t(refreshing ? 'ui.15f33a75a4' : 'ui.72eadf7b16')}</button>}
     </div>}
-    {aboutButton}
+    {children}
     <div className="drawer-version-meta">
-      <span dir="auto">{t('about.version', { version: installedVersion ?? t('about.unknownVersion') })}</span>
-      <button ref={historyButton} type="button" onClick={() => onHistoryOpenChange(true)}>
-        <History size={16} aria-hidden="true" />{t('ui.3a0967fbbe')}
+      <span className="drawer-installed-version" dir="auto">{t('about.version', { version: installedVersion ?? t('about.unknownVersion') })}</span>
+      <button ref={historyButton} className="drawer-history-button" type="button" title={t('ui.3a0967fbbe')} onClick={() => onHistoryOpenChange(true)}>
+        <History size={16} aria-hidden="true" /><span>{t('ui.3a0967fbbe')}</span>
       </button>
       <button type="button" className="icon-btn" disabled={checking || refreshing} aria-busy={checking}
         title={t('ui.20b05bf19a')} aria-label={t('ui.20b05bf19a')}

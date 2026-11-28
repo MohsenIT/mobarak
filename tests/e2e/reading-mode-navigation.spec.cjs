@@ -30,7 +30,7 @@ async function readerReady(page){
 }
 async function openSettings(page){
  await page.getByRole('button',{name:'منوی برنامه',exact:true}).click();
- await page.locator('.drawer-tools').getByRole('button',{name:'تنظیمات',exact:true}).click();
+ await page.locator('.drawer-version-footer').getByRole('button',{name:'تنظیمات',exact:true}).click();
  const screen=page.locator('.settings-screen');
  await expect(screen).toBeVisible({timeout:20000});
  await expect(screen).toHaveAttribute('aria-modal','true');

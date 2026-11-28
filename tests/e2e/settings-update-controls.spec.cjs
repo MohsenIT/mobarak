@@ -13,10 +13,18 @@ test('About is last in the menu, the version stays at its safe bottom, and About
   await openMenu(page);
   const menu = page.locator('.drawer');
   const about = menu.locator('.drawer-footer-about');
-  await expect(menu.locator('.drawer-tools .drawer-tool-row').last()).toHaveText('تنظیمات');
   const footer = menu.locator('.drawer-version-footer');
-  await expect(about).toHaveText('درباره مبارک');
+  await expect(footer.locator('.drawer-footer-row')).toHaveText(['تنظیمات', 'درباره قرآن مبارک']);
   await expect(footer).toContainText(/نسخه [۰-۹.]+/);
+  const row = footer.locator('.drawer-version-meta');
+  expect(await row.evaluate(element => {
+    const centers = Array.from(element.children, child => {
+      const box = child.getBoundingClientRect();
+      return box.top + box.height / 2;
+    });
+    return centers.length === 3 && Math.max(...centers) - Math.min(...centers) < 1 &&
+      element.scrollWidth === element.clientWidth;
+  })).toBe(true);
   await page.setViewportSize({ width: page.viewportSize().width, height: 360 });
   await page.evaluate(() => document.documentElement.style.setProperty('--native-safe-area-bottom', '24px'));
   await expect.poll(async () => {
@@ -24,7 +32,7 @@ test('About is last in the menu, the version stays at its safe bottom, and About
     return Math.round(panel.y + panel.height - bottom.y - bottom.height);
   }).toBe(24);
   await about.click();
-  const panel = page.getByRole('dialog', { name: 'درباره مبارک', exact: true });
+  const panel = page.getByRole('dialog', { name: 'درباره قرآن مبارک', exact: true });
   await expect(panel).toBeVisible();
   await expect(panel.locator('.about-mobarak img')).toHaveAttribute('src', '/icons/logo-5-192.png');
   await expect(panel.locator('.about-meaning strong')).toHaveCount(6);

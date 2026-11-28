@@ -186,15 +186,15 @@ export default function NavDrawer(props: Props) {
             <h3 id="drawer-study-heading">{t('ui.2e49f1d53a')}</h3>
             <StudyEntry className="drawer-tool-row" />
           </section>
-          <button type="button" className="drawer-tool-row drawer-tool-settings" onClick={props.onOpenSettings}>
-            <Settings size={20} aria-hidden="true" /><span>{t('ui.6badcac8c1')}</span><ChevronLeft size={17} aria-hidden="true" />
-          </button>
           </div>
-          <UpdateFooter historyOpen={historyOpen} onHistoryOpenChange={setHistoryOpen} aboutButton={
-            <button ref={aboutButton} type="button" className="drawer-footer-about" onClick={openAbout}>
+          <UpdateFooter historyOpen={historyOpen} onHistoryOpenChange={setHistoryOpen}>
+            <button type="button" className="drawer-footer-row" onClick={props.onOpenSettings}>
+              <Settings size={18} aria-hidden="true" /><span>{t('ui.6badcac8c1')}</span><ChevronLeft size={16} aria-hidden="true" />
+            </button>
+            <button ref={aboutButton} type="button" className="drawer-footer-row drawer-footer-about" onClick={openAbout}>
               <Info size={18} aria-hidden="true" /><span>{t('about.menu')}</span><ChevronLeft size={16} aria-hidden="true" />
             </button>
-          } />
+          </UpdateFooter>
         </>}
         {props.view !== 'tools'  && <>
         <form onSubmit={submitPage} className="drawer-navigation-form flex items-center gap-2 px-4 pb-3">
