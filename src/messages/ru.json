@@ -888,5 +888,17 @@
   "about.updateAvailable": "New update",
   "about.installers": "Get an installer on GitHub",
   "about.updateOffline": "You are offline. Connect to the internet to check for updates.",
-  "about.updateUnknown": "Update status is unknown."
+  "about.updateUnknown": "Update status is unknown.",
+  "about.reading": "Enjoyable reading",
+  "about.understanding": "Understand words and verses",
+  "about.connections": "Discover connections between verses",
+  "about.why": "Why understanding?",
+  "about.insight": "Reflection leads to remembrance",
+  "about.join": "Join Mobarak",
+  "about.projectIdentity": "Mobarak is nonprofit, open-source, and independent of any organization.",
+  "about.share": "Share with others",
+  "about.develop": "Contribute to development",
+  "about.shareTitle": "Share Mobarak",
+  "about.shareDetail": "Share this link with others",
+  "about.developDetail": "Mobarak’s source code is on GitHub, where you can contribute."
 }

@@ -2291,19 +2291,36 @@ html[data-app-update] .reader-toolbar { padding-top:0.5rem !important; }
 .drawer-detail-header { flex: none; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: .5rem .75rem; border-block-end: 1px solid var(--line); }
 .drawer-detail-header h2 { text-align: center; font-size: 1rem; font-weight: 700; }
 .drawer-detail-scroll { flex: 1; min-block-size: 0; overflow: auto; overscroll-behavior: contain; }
-.about-mobarak { max-inline-size: 30rem; margin-inline: auto; padding: 1.5rem 1rem; text-align: center; }
-.about-mobarak img { margin-inline: auto; }
-.about-mobarak h3 { font-size: 2.5rem; font-weight: 700; line-height: 1.35; }
-.about-subtitle { margin-block-end: 1.25rem; font-size: 1.125rem; font-weight: 600; }
-.about-meaning { padding: 1rem .75rem; border: 1px solid var(--line); border-radius: 12px; background: var(--word-hover); }
-.about-verse { font-size: 1.2rem; line-height: 2.2; }
-.about-reference { font: 400 .75rem/1.5 "Vazirmatn", sans-serif; white-space: nowrap; }
-.about-translation { margin-block-start: .5rem; font-size: .875rem; line-height: 2; }
-.about-caption { color: var(--ink-soft); font-size: .75rem; font-weight: 400; line-height: 2; }
-.about-meaning .about-caption { margin-block-start: .75rem; }
-.about-identity { margin-block: 1.125rem .75rem; }
-.about-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-block-end: .625rem; }
-.about-links a, .about-support { display: flex; justify-content: center; align-items: center; gap: .4rem; min-block-size: 44px; }
-.about-support { width: 100%; border: 1px solid var(--sage); border-radius: 12px; background: var(--word-selected); color: var(--ink); font-weight: 700; }
-#about-support-note { margin-block-start: .5rem; }
+.about-mobarak { position: relative; isolation: isolate; max-inline-size: 39rem; margin-inline: auto; padding: .875rem 1rem 1.25rem; text-align: center; }
+.about-ornament {
+  position: absolute; z-index: -1; inset: 0 0 auto; block-size: 7rem; pointer-events: none;
+  background: radial-gradient(ellipse at 50% -25%, var(--word-root), transparent 70%);
+}
+.about-mobarak img { display: block; margin: 0 auto .25rem; inline-size: clamp(2.75rem, 14vw, 3.5rem); block-size: auto; }
+.about-mobarak h3 { font-size: clamp(1.65rem, 8vw, 2rem); font-weight: 750; line-height: 1.4; }
+.about-subtitle { margin-block: .15rem .875rem; font-size: 1rem; font-weight: 650; }
+.about-perks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; padding-block: .6rem; border-block: 1px solid var(--line); }
+.about-perks li { display: flex; flex-direction: column; align-items: center; gap: .3rem; font-size: .72rem; line-height: 1.6; }
+.about-perks svg { color: var(--sage); flex: none; }
+.about-caption { color: var(--ink-soft); font-size: .75rem; font-weight: 400; line-height: 1.8; }
+.about-why { margin-block-start: .7rem; }
+.about-insight { margin-block: .15rem .55rem; font-size: .9rem; font-weight: 650; }
+.about-meaning { padding: .65rem .75rem; border: 1px solid var(--line); border-radius: 13px; background: var(--word-root); }
+.about-verse { font-size: clamp(1rem, 4.4vw, 1.125rem); line-height: 1.85; }
+.about-verse-ending { white-space: nowrap; }
+.about-reference { font: 400 .68rem/1.5 "Vazirmatn", sans-serif; color: var(--ink-soft); }
+.about-translation { margin-block-start: .4rem; font-size: .75rem; line-height: 1.9; }
+.about-footer {
+  flex: none; max-block-size: 55%; overflow: auto; overscroll-behavior: contain; text-align: center;
+  padding: .55rem 1rem .45rem; border-block-start: 1px solid var(--line); background: var(--paper);
+}
+.about-footer-title { font-size: .95rem; font-weight: 700; }
+.about-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin: .45rem auto; max-inline-size: 31.25rem; }
+.about-links button, .about-support { display: flex; justify-content: center; align-items: center; gap: .4rem; min-block-size: 44px; }
+.about-links button { padding-inline: .25rem; font-size: .75rem; }
+.about-links svg, .about-support svg { flex: none; }
+.about-support { width: 100%; max-inline-size: 31.25rem; margin-inline: auto; border: 1px solid var(--sage); border-radius: 12px; background: var(--word-selected); color: var(--ink); font-weight: 700; }
+.about-site { display: inline-flex; align-items: center; gap: .25rem; padding: .3rem .5rem; color: var(--ink-soft); font-size: .72rem; }
+.about-action-dialog { max-inline-size: min(calc(100% - 2rem), 22rem); text-align: center; background: var(--paper); color: var(--ink); }
+.about-dialog-link { justify-self: center; padding: .5rem 1rem; }
 .drawer-version-content { display: grid; justify-items: start; gap: .75rem; padding: 1rem; }

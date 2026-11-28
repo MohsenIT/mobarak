@@ -27,12 +27,26 @@ test('About is last in the menu, the version stays at its safe bottom, and About
   await expect(panel).toBeVisible();
   await expect(panel.locator('.about-mobarak img')).toHaveAttribute('src', '/icons/logo-5-192.png');
   await expect(panel.locator('.about-meaning strong')).toHaveCount(6);
-  const captions = await panel.locator('.about-meaning .about-caption, .about-identity').evaluateAll(nodes =>
-    nodes.map(node => [getComputedStyle(node).fontSize, getComputedStyle(node).fontWeight]));
-  expect(captions[0]).toEqual(captions[1]);
-  await expect(panel.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/MohsenIT/mobarak');
+  await expect(panel.locator('.about-perks li')).toHaveCount(3);
+  expect(await panel.locator('.about-verse-ending').evaluate(end => {
+    const word = document.createRange();
+    word.selectNodeContents(end.firstChild);
+    const reference = end.querySelector('.about-reference').getBoundingClientRect();
+    const line = word.getBoundingClientRect();
+    return reference.top < line.bottom && reference.bottom > line.top;
+  })).toBe(true);
+  await panel.getByRole('button', { name: 'معرفی به دیگران' }).click();
+  const share = page.getByRole('dialog', { name: 'معرفی مبارک' });
+  await expect(share.getByRole('link')).toHaveAttribute('href', 'https://mobarak.app');
+  await share.getByRole('button', { name: 'بستن' }).click();
+  await panel.getByRole('button', { name: 'مشارکت در توسعه' }).click();
+  const develop = page.getByRole('dialog', { name: 'مشارکت در توسعه' });
+  await expect(develop.getByRole('link')).toHaveAttribute('href', 'https://github.com/MohsenIT/mobarak');
+  await develop.getByRole('button', { name: 'بستن' }).click();
   await panel.getByRole('button', { name: 'حمایت از مبارک' }).click();
-  await expect(panel.locator('#about-support-note')).toBeVisible();
+  const support = page.getByRole('dialog', { name: 'حمایت از مبارک' });
+  await expect(support).toContainText('مسیر حمایت مالی هنوز مشخص نشده است.');
+  await support.getByRole('button', { name: 'بستن' }).click();
   await page.goBack();
   await expect(about).toBeFocused();
   await about.click();

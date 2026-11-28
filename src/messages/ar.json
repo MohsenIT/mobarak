@@ -888,5 +888,17 @@
   "about.updateAvailable": "تحديث جديد",
   "about.installers": "تنزيل المثبّت من GitHub",
   "about.updateOffline": "أنت غير متصل. اتصل بالإنترنت للتحقق من التحديثات.",
-  "about.updateUnknown": "حالة التحديث غير معروفة."
+  "about.updateUnknown": "حالة التحديث غير معروفة.",
+  "about.reading": "قراءة ممتعة",
+  "about.understanding": "فهم الكلمات والآيات",
+  "about.connections": "اكتشاف الروابط بين الآيات",
+  "about.why": "لماذا الفهم؟",
+  "about.insight": "الفهم بالتدبّر مقدّمة للتذكّر",
+  "about.join": "انضمّ إلى مبارك",
+  "about.projectIdentity": "مبارك مشروع غير ربحي ومفتوح المصدر ومستقلّ عن أيّ منظمة.",
+  "about.share": "شارك مع الآخرين",
+  "about.develop": "ساهم في التطوير",
+  "about.shareTitle": "شارك مبارك",
+  "about.shareDetail": "شارك هذا الرابط مع الآخرين",
+  "about.developDetail": "شفرة مبارك على GitHub، حيث يمكنك المساهمة في تطويره."
 }

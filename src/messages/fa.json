@@ -887,5 +887,17 @@
   "about.updateAvailable": "به‌روزرسانی جدید",
   "about.installers": "دریافت نصب‌کننده از گیت‌هاب",
   "about.updateOffline": "آفلاین هستید. برای بررسی نسخه به اینترنت وصل شوید.",
-  "about.updateUnknown": "وضعیت به‌روزرسانی مشخص نیست."
+  "about.updateUnknown": "وضعیت به‌روزرسانی مشخص نیست.",
+  "about.reading": "مطالعه‌ای دل‌نشین",
+  "about.understanding": "فهم واژه‌ها و آیات",
+  "about.connections": "کشف ارتباط آیات",
+  "about.why": "چرا فهم؟",
+  "about.insight": "فهمِ تدبری، مقدمهٔ تذکر",
+  "about.join": "همراه مبارک باشید",
+  "about.projectIdentity": "مبارک غیرانتفاعی و متن‌باز است و به هیچ سازمانی تعلق ندارد.",
+  "about.share": "معرفی به دیگران",
+  "about.develop": "مشارکت در توسعه",
+  "about.shareTitle": "معرفی مبارک",
+  "about.shareDetail": "نشانی مبارک برای معرفی به دیگران",
+  "about.developDetail": "کد متن‌باز مبارک در گیت‌هاب است. از همان‌جا می‌توانید در توسعه مشارکت کنید."
 }

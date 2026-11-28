@@ -152,7 +152,7 @@ export default function NavDrawer(props: Props) {
             <button type="button" className="icon-btn" onClick={back} aria-label={t('about.backToMenu')}><BackIcon size={22} /></button>
             <DialogTitle>{t('about.menu')}</DialogTitle>
           </header>
-          <div className="drawer-detail-scroll nice-scroll"><AboutMobarak /></div>
+          <AboutMobarak />
         </DialogContent>
       </Dialog>
       <div className="sheet-backdrop pointer-events-none" aria-hidden="true" />
