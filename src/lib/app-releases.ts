@@ -3,6 +3,13 @@ export type ReleaseChangeKind=typeof RELEASE_CHANGE_KINDS[number]
 export interface AppRelease { version:string; date:string; title:string; changes:string[];changeKinds?:ReleaseChangeKind[] }
 /** Newest first. Append a versioned entry for each user-facing release; retain history. */
 export const APP_RELEASES:AppRelease[]=[{
+  version:'0.6.1',date:'2026-11-28',title:'منوی خلوت‌تر، دسترسی ساده‌تر',changeKinds:['improvement','improvement','feature','feature'],changes:[
+    'ابزارهای یافتن، تحلیل سوره و دفتر مطالعه در منو گروه‌بندی شده‌اند. تنظیمات و «درباره قرآن مبارک» همیشه در پایین منو در دسترس‌اند.',
+    'شمارهٔ نسخه، تاریخچه و بررسی به‌روزرسانی در یک ردیف قرار دارند. تاریخچه مستقیم باز می‌شود و وقتی نسخه‌ای آماده باشد، دکمهٔ به‌روزرسانی همان‌جا ظاهر می‌شود.',
+    'صفحهٔ «درباره قرآن مبارک» با لوگوی اصلی، امکانات برنامه و آیه‌ای که نام مبارک از آن آمده بازطراحی شده است.',
+    'از «معرفی به دیگران» می‌توانید متن دعوت و لینک قرآن را با ابزار اشتراک‌گذاری گوشی بفرستید یا یکجا کپی کنید.',
+  ],
+},{
   version:'0.6.0',date:'2026-11-27',title:'از پیدا کردن واژه تا رسیدن به آیه',changeKinds:['feature','feature','improvement','improvement','fix'],changes:[
     'با یک کادر هم در متن قرآن جست‌وجو کنید و هم به سوره، آیه، صفحه، جزء یا سیاق بروید. برای شروع، «طه ۴۰» یا «سیاق طه:۳» را بنویسید.',
     'جست‌وجوی حرفه‌ای برای عبارت دقیق، اعراب، بخشی از واژه و فاصلهٔ میان واژه‌ها الگو می‌پذیرد. مثلاً «قال ...{2,5} موسى» فاصلهٔ دو تا پنج واژه را جست‌وجو می‌کند. نمونه‌های قابل انتخاب در راهنمای جست‌وجو آمده‌اند.',
