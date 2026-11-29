@@ -16,7 +16,11 @@ The source is in `src-tauri`, with identifier `app.quranmubarak.reader`. Do not 
 
 ## Daily GitHub Releases
 
-`.github/workflows/releases.yml` runs at 02:30 UTC (06:00 Iran) and on manual workflow dispatch. Scheduled runs compare the source commit with the last offline release and do nothing when unchanged. Manual dispatch always rebuilds, including when only the Android signing secrets have changed. The initial bootstrap run was triggered by the workflow commit; ordinary pushes no longer publish installers. Tests and the static client build run before the platform builds. Native outputs are built on their own OS, then published together with SHA-256 checksums. Failed required jobs prevent publication. Version numbers use `0.2.<GitHub run number>` and release tags include the date and run number.
+The offline workflow checks hourly, at minute 30. It publishes a fresh installer
+set once at least 48 hours have passed since the latest published stable offline
+release, even if the application source is unchanged. Installer-related pushes to
+`main` and manual dispatch can publish earlier. New runs queue behind active
+installer builds to avoid interrupting publication. Tests and the static client build run before the platform builds. Native outputs are built on their own OS, then published together with SHA-256 checksums. Failed required jobs prevent publication. Version numbers use `0.2.<GitHub run number>` and release tags include the date and run number.
 
 Outputs:
 

@@ -17,20 +17,19 @@ on:
       - 'public/fonts/**'
       - 'package.json'
       - 'bun.lock'
-      - '.github/workflows/releases.yml'
   schedule:
-    - cron: '30 2 * * *'
+    - cron: '30 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: offline-release
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   prepare:
     runs-on: ubuntu-22.04
     outputs:
-      changed: ${{ steps.check.outputs.changed }}
+      should_publish: ${{ steps.check.outputs.should_publish }}
       tag: ${{ steps.check.outputs.tag }}
       version: ${{ steps.check.outputs.version }}
       sha: ${{ steps.check.outputs.sha }}
@@ -41,15 +40,22 @@ jobs:
         with:
           script: |
             const releases = await github.paginate(github.rest.repos.listReleases, {...context.repo, per_page: 100});
-            const previous = releases.find(r => !r.draft && r.tag_name.startsWith('offline-'));
+            const previous = releases
+              .filter(r => !r.draft && !r.prerelease && r.published_at && r.tag_name.startsWith('offline-'))
+              .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at))[0];
             const sha = context.sha;
-            core.setOutput('changed', String(context.eventName === 'workflow_dispatch' || !previous?.body?.includes(`Source: ${sha}`)));
+            const age = previous ? Date.now() - Date.parse(previous.published_at) : Infinity;
+            const sourceChanged = !previous?.body?.includes(`Source: ${sha}`);
+            const shouldPublish = context.eventName === 'workflow_dispatch'
+              || (context.eventName === 'push' && sourceChanged)
+              || (context.eventName === 'schedule' && age >= 48 * 60 * 60 * 1000);
+            core.setOutput('should_publish', String(shouldPublish));
             core.setOutput('tag', `offline-${new Date().toISOString().slice(0,10)}-${context.runNumber}`);
             core.setOutput('version', `0.2.${context.runNumber}`);
             core.setOutput('sha', sha);
   web:
     needs: prepare
-    if: needs.prepare.outputs.changed == 'true'
+    if: needs.prepare.outputs.should_publish == 'true'
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
