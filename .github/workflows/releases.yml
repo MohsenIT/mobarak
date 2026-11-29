@@ -64,13 +64,15 @@ jobs:
         env:
           RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
       - run: bunx playwright install --with-deps chromium
-      - name: Verify installer web UI before packaging
+      - name: Verify the static installer before packaging
         env:
           READER_URL: http://127.0.0.1:3000
         run: |
           python3 scripts/serve-desktop-test.py desktop-dist 3000 > browser-server.log 2>&1 &
           for attempt in $(seq 1 30); do curl -fsS http://127.0.0.1:3000 > /dev/null && break; sleep 1; done
-          bunx playwright test --project=chromium-phone --project=chromium-desktop --project=android-bridge-phone
+          # The full Reader workflow covers server routes and PWA behavior on main.
+          # The Tauri bundle has neither a version endpoint nor a service worker.
+          bunx playwright test --project=chromium-desktop --project=android-bridge-phone settings-update-controls release-notes
           node scripts/verify-desktop-reading.cjs
           node scripts/verify-quick-highlights.cjs
       - uses: actions/upload-artifact@v4
