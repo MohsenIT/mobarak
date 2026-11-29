@@ -39,7 +39,9 @@ else
   if tag_sha=$(gh api "repos/$GH_REPO/commits/$RELEASE_TAG" --jq .sha 2>/dev/null); then
     if [[ "$tag_sha" != "$RELEASE_SHA" ]]; then echo 'Existing tag has a different source commit.' >&2; exit 1; fi
   else
-    gh api --method POST "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$RELEASE_TAG" -f "sha=$RELEASE_SHA" >/dev/null
+    # Create the exact source tag over the checkout's authenticated Git transport.
+    # The REST refs endpoint can reject installer workflow commits.
+    git push origin "$RELEASE_SHA:refs/tags/$RELEASE_TAG"
   fi
   gh release create "$RELEASE_TAG" --verify-tag --title "Quran Mubarak $RELEASE_TAG" --notes-file release-notes.md --latest --repo "$GH_REPO" "${assets[@]}" SHA256SUMS.txt
 fi
