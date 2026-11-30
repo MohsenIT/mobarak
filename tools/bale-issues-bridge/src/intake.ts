@@ -42,13 +42,20 @@ export class Intake {
   await execute(this.db,'INSERT OR IGNORE INTO subscriptions(user_id,chat_id,issue_number) SELECT ?,?,CAST(value AS INTEGER) FROM json_each(?)',user,chat,JSON.stringify(reports.map(r=>r.number)));
   for(const r of reports){await this.say(key+':'+r.number,chat,`#${r.number} — ${r.title}\n${r.state==='closed'?(r.state_reason==='not_planned'?'برنامه‌ریزی نشده':'بسته‌شده'):'باز — در انتظار بررسی'}\n${r.url}${r.channel_post_id?'\n'+this.bridge.postLink(r.channel_post_id):''}\nآخرین تغییر: ${r.updated_at.slice(0,10)}`);}
  }
+ async hasReportInput(c:Conversation):Promise<boolean>{
+  return !!c.context.trim()||!!await one(this.db,'SELECT id FROM intake_attachments WHERE conversation_id=? LIMIT 1',c.id);
+ }
+ async collectingButtons(c:Conversation){
+  const cancel=this.button(c,ui.cancel,'cancel');
+  return [await this.hasReportInput(c)?[this.button(c,ui.done,'ready'),cancel]:[cancel]];
+ }
  async show(c:Conversation,key:string):Promise<void>{
   if(c.state==='clarifying'){const options=JSON.parse(c.options_json) as string[];await this.say(key,c.chat_id,c.question??ui.generic_question,[...options.slice(0,4).map((v,i)=>[this.button(c,v,'answer',String(i))]),[this.button(c,ui.without,'ready'),this.button(c,ui.cancel,'cancel')]]);return;}
   if(c.state==='help'){await this.say(key,c.chat_id,(c.question??ui.no_help)+'\n\n'+ui.help_check,[[this.button(c,ui.solved,'solved'),this.button(c,ui.unresolved,'unresolved')]]);return;}
   if(c.state.startsWith('editing_')){await this.say(key,c.chat_id,c.state==='editing_title'?ui.edit_title:c.state==='editing_body'?ui.edit_body:ui.edit_other,[[this.button(c,ui.back,'back')]]);return;}
   if(c.state==='publishing'){await this.say(key,c.chat_id,ui.busy);return;}
   if(c.state==='preview'){await this.preview(c,key);return;}
-  await this.say(key,c.chat_id,ui.send,[[this.button(c,ui.done,'ready'),this.button(c,ui.cancel,'cancel')]]);
+  await this.say(key,c.chat_id,ui.send,await this.collectingButtons(c));
  }
  async progress(chat:number,key:string,text:string){
   return this.say('progress:'+key,chat,text).catch(()=>undefined);
@@ -170,7 +177,7 @@ export class Intake {
     if(option===ui.free){await this.say(key,chat.id,ui.free_prompt,[[this.button(c,ui.without,'ready')]]);return true;}
     c=await this.update(c,'collecting',c.context+'\n'+option);await this.evaluate(c,key,true);return true;
    }
-   if(action==='ready'&&['collecting','clarifying'].includes(c.state)){if(!c.context.trim()&&!await one(this.db,'SELECT id FROM intake_attachments WHERE conversation_id=? LIMIT 1',c.id)){await this.say(key,chat.id,ui.generic_question);return true;}await this.evaluate(c,key,c.state==='clarifying');return true;}
+   if(action==='ready'&&['collecting','clarifying'].includes(c.state)){if(!await this.hasReportInput(c)){await this.show(c,key);return true;}await this.evaluate(c,key,c.state==='clarifying');return true;}
    if(action==='more'&&c.state==='preview'&&c.question_limit===2){await execute(this.db,'UPDATE conversations SET question_limit=3 WHERE id=?',c.id);await this.evaluate(await this.load(c.id),key);return true;}
    if(action==='attach'&&['preview','collecting'].includes(c.state)){c=await this.update(c,'collecting');await this.say(key,chat.id,ui.media_prompt,[[this.button(c,ui.done,'ready')]]);return true;}
    if(action==='remove_media'&&['preview','collecting'].includes(c.state)){await execute(this.db,'DELETE FROM intake_attachments WHERE conversation_id=? AND published=0',c.id);c=await this.update(c,'preview');await this.prepare(c,key);return true;}
@@ -200,7 +207,7 @@ export class Intake {
    }
    if(command==='/cancel'){if(c)await this.update(c,'cancelled');return false;}
    if(command==='/continue'){if(c)await this.show(c,key);else await this.say(key,chat.id,ui.send,this.menu());return true;}
-   if(command==='/done'){if(c)await this.evaluate(c,key,c.state==='clarifying');else await this.say(key,chat.id,ui.send);return true;}
+   if(command==='/done'){if(c&&['collecting','clarifying'].includes(c.state)&&await this.hasReportInput(c))await this.evaluate(c,key,c.state==='clarifying');else if(c)await this.show(c,key);else await this.say(key,chat.id,ui.send);return true;}
    if(command==='/new'){c=await this.start(user,chat.id,update.update_id);if(c)await this.show(c,key);return true;}
    const returning=!!await one(this.db,'SELECT user_id FROM intake_users WHERE user_id=?',user);
    await execute(this.db,'INSERT OR IGNORE INTO intake_users(user_id) VALUES (?)',user);
