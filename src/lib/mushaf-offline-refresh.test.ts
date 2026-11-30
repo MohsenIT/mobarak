@@ -11,7 +11,7 @@ async function request(path: string, online: boolean) {
   runInNewContext(readFileSync('public/sw.js', 'utf8'), {
     self: {location:{origin:'https://mobarak.app'},addEventListener:(kind:string, fn:typeof handler) => {if(kind === 'fetch') handler = fn}},
     caches: {open:async (name:string) => name.includes('packs') ? packs : cache},
-    URL, Response, Headers, Uint8Array, crypto,
+    URL, Response, Headers, Uint8Array, crypto, AbortSignal,
     fetch: async () => {fetched=true;if(!online) throw Error('offline');return new Response('new')},
   })
   let result: Promise<Response> = Promise.resolve(new Response('missing'))
@@ -19,10 +19,12 @@ async function request(path: string, online: boolean) {
   const text = await (await result).text()
   return {text,fetched,stored:await packed.get(path)!.clone().text(),hash:packed.get(path)!.headers.get('x-content-sha256')}
 }
-test('online reader updates stale packed page metadata and surah files', async () => {
-  for (const path of ['/data/meta.json','/data/surah/100.json']) {
-    const result = await request(path,true)
-    expect(result.text).toBe('new');expect(result.stored).toBe('new');expect(result.hash).toHaveLength(64)
+test('a legacy shell keeps its packed layout during a deployment', async () => {
+  for (const path of ['/data/meta.json', '/data/surah/100.json']) {
+    const result = await request(path, true)
+    expect(result.text).toBe('old')
+    expect(result.fetched).toBe(false)
+    expect(result.stored).toBe('old')
   }
 })
 test('offline reader keeps packed Quran available and other packs remain cache first',async()=>{

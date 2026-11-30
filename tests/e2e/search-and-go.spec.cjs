@@ -287,7 +287,7 @@ test('Back cancels a result whose surah is still loading', async ({ page }) => {
   let requested;
   const gate = new Promise(resolve => { resume = resolve; });
   const started = new Promise(resolve => { requested = resolve; });
-  await page.route('**/data/surah/1.json', async route => {
+  await page.route(/\/data\/surah\/1\.json(?:\?|$)/, async route => {
     requested();
     await gate;
     await route.continue();

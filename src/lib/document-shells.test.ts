@@ -14,15 +14,18 @@ function browserCache() {
       const store=stores.get(name)!
       return {match:async(request:string|{url:string})=>store.get(key(request))?.clone(),put:async(request:string|{url:string},response:Response)=>{store.set(key(request),response.clone())}}
     }},
-    fetch:async(request:{url:string})=>{if(!online)throw Error('offline');return new Response(`online:${new URL(request.url).pathname}`)},
-    URL,Response,Headers,Uint8Array,crypto,
+    fetch:async(request:{url:string})=>{if(!online)throw Error('offline');return new Response(`online:${new URL(request.url).pathname}`, {headers:{'Content-Type':'text/html'}})},
+    URL,Response,Headers,Uint8Array,crypto,AbortSignal,
   })
   return {
     offline:()=>{online=false},
     visit:async(path:string,mode='navigate')=>{
       let response:Promise<Response>|null=null
-      handler({request:{method:'GET',url:`https://mobarak.app${path}`,mode},respondWith:(value:Promise<Response>)=>{response=value}})
-      return response?await (await (response as Promise<Response>)).text():null
+      const background: Promise<unknown>[] = []
+      handler({request:{method:'GET',url:`https://mobarak.app${path}`,mode},respondWith:(value:Promise<Response>)=>{response=value},waitUntil:(task:Promise<unknown>)=>background.push(task)})
+      const text = response ? await (await (response as Promise<Response>)).text() : null
+      await Promise.all(background)
+      return text
     },
   }
 }

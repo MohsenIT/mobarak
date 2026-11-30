@@ -84,33 +84,6 @@
   }
 }
 
-/* ============ Fonts ============
-   All data assets (fonts, JSON) live under /data/ so code and content
-   stay cleanly separated — see /public/data/ for the full data tree. */
-@font-face {
-  font-family: 'Hafs';
-  src: url('/data/fonts/hafs.woff2') format('woff2');
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Vazirmatn';
-  src: url('/data/fonts/vazirmatn-400.woff2') format('woff2');
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Vazirmatn';
-  src: url('/data/fonts/vazirmatn-500.woff2') format('woff2');
-  font-weight: 500;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Vazirmatn';
-  src: url('/data/fonts/vazirmatn-700.woff2') format('woff2');
-  font-weight: 700;
-  font-display: swap;
-}
-
 /* ============ Quran theme tokens ============ */
 :root {
   --paper: #f2ecdc;
@@ -1132,6 +1105,8 @@ input[type='range'].page-slider::-moz-range-thumb {
 /* Calibrated against the user's 591x1280 Android screenshot (1.5 DPR).
    The OS uses a 128dp icon canvas and a bottom-aligned system-font title. */
 .startup-splash { --startup-logo-size: 128px; --startup-logo-center: calc(50% - 10px); position: fixed; inset: 0; z-index: 110; background: #faf4df; color: #0e2a22; overflow: hidden; }
+.startup-splash:not(.startup-fonts-ready) :is(.startup-bism, h1, .startup-caption) { visibility: hidden; }
+.startup-error { position: absolute; z-index: 1; bottom: max(48px, env(safe-area-inset-bottom)); inset-inline: 16px; padding: 12px; border-radius: 12px; text-align: center; background: #faf4df; font: 14px/1.7 system-ui, sans-serif; }
 .startup-logo { position: absolute; top: var(--startup-logo-center); left: 50%; transform: translate(-50%, -50%); display: block; width: var(--startup-logo-size); height: var(--startup-logo-size); }
 .startup-bism { position: absolute; left: 12px; right: 12px; bottom: calc(100% - var(--startup-logo-center) + var(--startup-logo-size) / 2 + clamp(24px, 5dvh, 44px)); text-align: center; font-size: clamp(23px, 6vw, 30px); margin: 0; line-height: 1.8; }
 .startup-splash h1 { position: absolute; left: 12px; right: 12px; bottom: max(8px, env(safe-area-inset-bottom)); text-align: center; font-family: 'Vazirmatn', system-ui, sans-serif; font-size: 24px; font-weight: 400; line-height: 32px; margin: 0; color: #202124; }

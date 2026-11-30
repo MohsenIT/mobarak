@@ -1,13 +1,4 @@
 const {test,expect}=require('@playwright/test');
-// Characterization coverage for the startup splash lifecycle.
-//
-// The splash shows while the first screen loads, departs once the reader is
-// ready (plus a minimum display time), and a reader pressing and holding it
-// pauses that departure until they release. page.tsx computes the departure
-// without effects (startupLeaving is derived), so these tests pin the
-// observable lifecycle through the real UI before the state moves into a
-// dedicated hook.
-
 async function setup(page){
  await page.addInitScript(()=>{
   localStorage.setItem('mubarak.ui-language.v1','fa');
@@ -22,15 +13,19 @@ test('the startup splash departs on its own once the reader is ready',async({pag
  await setup(page);
  await page.goto('/s/19',{waitUntil:'domcontentloaded'});
  const splash=page.locator('.startup-splash');
- await expect(splash).toBeVisible({timeout:20000});
- // No interaction: it leaves by itself once the first screen is ready and
- // the minimum display time has elapsed, uncovering the reader.
+ // It leaves as soon as the reader and its fonts are ready.
  await expect(splash).toHaveCount(0,{timeout:15000});
  await expect(page.locator('.reader-toolbar')).toBeVisible();
 });
 
 test('pressing and holding the splash pauses its departure until release',async({page})=>{
  await setup(page);
+ let releaseData;
+ const dataGate = new Promise(resolve => { releaseData = resolve; });
+ await page.route(/\/data\/meta\.json(?:\?|$)/, async route => {
+   await dataGate;
+   await route.continue();
+ });
  await page.goto('/s/19',{waitUntil:'domcontentloaded'});
  const splash=page.locator('.startup-splash');
  await expect(splash).toBeVisible({timeout:20000});
@@ -45,9 +40,9 @@ test('pressing and holding the splash pauses its departure until release',async(
  const box=await splash.boundingBox();
  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
  await page.mouse.down();
- // Still holding well after an unheld load would have departed: the hold is
- // the only thing keeping the splash up.
- await page.waitForTimeout(6000);
+ releaseData();
+ await expect(page.locator('.reader-toolbar')).toBeVisible();
+ await expect(splash).toHaveClass(/startup-fonts-ready/);
  await expect(splash).toBeVisible();
  // Releasing lets it carry on and leave.
  await page.mouse.up();

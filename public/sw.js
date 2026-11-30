@@ -1,55 +1,124 @@
-// Always prefer the network for documents and Quran data. Keep successfully
-// visited resources as a fallback when an installed app starts without a network.
+// Reopen the saved reader immediately. Fresh documents enter through explicit updates.
 const CACHE = 'quran-startup-v1'
 const PACKS = 'quran-offline-packs-v1'
 const SHELL = '/__last-successful-document'
-const shellFor=url=>url.pathname.startsWith('/study/taha')?'/__study-taha-document':/^\/about(?:\/|$)/.test(url.pathname)?'/__about-document':SHELL
+const CANDIDATE = '/__reader-update-candidate'
+function shellFor(url) {
+  const path = url.pathname
+  if (/^\/study\/taha\/?$/.test(path)) return '/__study-taha-document'
+  if (/^\/about(?:\/index\.html)?\/?$/.test(path)) return '/__about-document'
+  if (/^\/(?:q|search)?\/?$|^\/(?:p|page)\/\d+\/?$|^\/s\/\d+(?:\/a\/\d+(?:\/w\/\d+)?)?\/?$|^\/surah\/\d+(?:\/ayah\/\d+(?:\/word\/\d+)?)?\/?$/.test(path)) return SHELL
+  return null
+}
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()))
 
-const unavailable = () => new Response(`<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf4df"><title>قرآن مبارک</title><body style="margin:0;background:#faf4df;color:#0e2a22;font-family:system-ui;display:grid;place-content:center;min-height:100dvh;text-align:center;padding:0 24px;box-sizing:border-box"><h1>قرآن مبارک</h1><p>اتصال برقرار نشد. دوباره تلاش کنید.</p><button onclick="location.reload()" style="font:inherit;padding:12px;border:1px solid #0e2a22;border-radius:12px;background:transparent;color:inherit">تلاش دوباره</button></body></html>`, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+const unavailable = () => new Response(`<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf4df"><title>قرآن مبارک</title><body style="margin:0;background:#faf4df;color:#0e2a22;font-family:system-ui;display:grid;place-content:center;min-height:100dvh;text-align:center;padding:0 24px;box-sizing:border-box"><h1>قرآن مبارک</h1><p>فایل‌های لازم برای باز کردن برنامه در دسترس نیستند. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.</p><button onclick="location.reload()" style="font:inherit;padding:12px;border:1px solid #0e2a22;border-radius:12px;background:transparent;color:inherit">تلاش دوباره</button></body></html>`, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+
+const fetchWithDeadline = (request, options) => fetch(request, {
+  ...options,
+  signal: AbortSignal.timeout(6000),
+})
+const digest = async bytes => Array.from(
+  new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
+  byte => byte.toString(16).padStart(2, '0'),
+).join('')
+
+async function shellAssets(response) {
+  const html = await response.clone().text()
+  const tags = html.match(/<(?:script|link)\b[^>]*>/gi) || []
+  const paths = new Set(tags.flatMap(tag => {
+    if (/\snomodule\b/i.test(tag)) return []
+    const path = tag.match(/\s(?:src|href)=["'](\/_next\/static\/[^"'<>\s]+?\.(?:js|css))["']/i)?.[1]
+    return path ? [path] : []
+  }))
+  return [...paths].map(path => new URL(path, self.location.origin).href)
+}
+
+async function stageShell(cache, response) {
+  if (!response.headers.get('content-type')?.includes('text/html')) throw new Error('Reader document unavailable')
+  if (!cache) return
+  const assets = await shellAssets(response)
+  await Promise.all(assets.map(async asset => {
+    if (await cache.match(asset)) return
+    const result = await fetchWithDeadline(asset)
+    if (!result.ok || result.headers.get('content-type')?.includes('text/html')) throw new Error('Reader asset unavailable')
+    await cache.put(asset, result)
+  }))
+}
+
+async function saveShell(cache, url, response) {
+  if (!cache || !response.ok) return
+  await stageShell(cache, response)
+  await cache.put(shellFor(url), response)
+}
 
 self.addEventListener('fetch', event => {
   const request = event.request
   const url = new URL(request.url)
   if (request.method !== 'GET' || url.origin !== self.location.origin) return
   const navigation = request.mode === 'navigate'
-  const asset = url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/data/') || url.pathname.startsWith('/fonts/') || url.pathname.startsWith('/icons/') || url.pathname.startsWith('/images/') || url.pathname.startsWith('/about/')
-  if (!navigation && !asset) return
-  event.respondWith((async () => {
-    let cache
-    try { cache = await caches.open(CACHE) } catch { /* Storage may be unavailable. */ }
-    const packs = await caches.open(PACKS).catch(() => null)
-    const packed = packs && await packs.match(request)
-    // Page metadata can be corrected between releases. Refresh these files
-    // online even when an older offline pack contains the same URL.
-    const layoutData = url.pathname === '/data/meta.json' || /^\/data\/surah\/\d+\.json$/.test(url.pathname)
-    if (packed && !layoutData) return packed
-    // Content-hashed bundles are immutable, including those used by a saved page.
-    if (url.pathname.startsWith('/_next/static/') && cache) {
-      const saved = await cache.match(request)
-      if (saved) return saved
+  const staticAsset = url.pathname.startsWith('/_next/static/')
+  const font = /^\/(?:data\/)?fonts\//.test(url.pathname)
+  const asset = staticAsset || font || ['/data/', '/icons/', '/images/', '/about/'].some(prefix => url.pathname.startsWith(prefix))
+  if (navigation) {
+    const alias = url.pathname.match(/^\/s=(\d+)\/?$/)
+    if (alias) {
+      const destination = new URL('/', url)
+      destination.searchParams.set('s', alias[1])
+      event.respondWith(Response.redirect(destination.href))
+      return
     }
-    try {
-      const response = await fetch(request, navigation ? { cache: 'no-store' } : undefined)
-      if ((navigation || (layoutData && packed)) && response.status >= 500) throw new Error('Navigation unavailable')
-      if (response.ok && packed && layoutData && packs) {
-        try {
-          const bytes = await response.clone().arrayBuffer()
-          const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('')
-          const headers = new Headers(response.headers)
-          headers.delete('content-encoding'); headers.delete('content-length')
-          headers.set('x-content-sha256', hash)
-          await packs.put(request, new Response(bytes, { headers }))
-        } catch { /* A pack update must not interrupt online reading. */ }
+    if (!shellFor(url)) return
+  } else if (!asset) return
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE).catch(() => null)
+    const packs = navigation ? null : await caches.open(PACKS).catch(() => null)
+    let saved = await cache?.match(navigation ? shellFor(url) : request).catch(() => null)
+    const hasPriorShell = navigation && !!saved
+    if (navigation && saved) {
+      const assets = await shellAssets(saved).catch(() => null)
+      const cachedAssets = assets && await Promise.all(assets.map(asset => cache.match(asset).catch(() => null)))
+      if (!cachedAssets || cachedAssets.some(response => !response)) saved = null
+    }
+    const explicitUpdate = url.searchParams.has('_refresh') || url.searchParams.has('_startupRetry')
+    const layoutData = url.pathname === '/data/meta.json' || /^\/data\/surah\/\d+\.json$/.test(url.pathname)
+    const revision = (layoutData || font) && url.searchParams.get('sha256')
+    const logo = url.pathname === '/icons/app-logo-v3-maskable-512.png'
+    if (saved && (navigation ? !explicitUpdate : staticAsset || font || layoutData || logo)) return saved
+    const packed = await packs?.match(revision ? url.pathname : request).catch(() => null)
+    if (packed && !revision) return packed
+    if (revision) {
+      // Legacy packs and visited files are usable when their bytes match this build.
+      for (const candidate of [packed, await cache?.match(url.pathname).catch(() => null)]) {
+        if (candidate && (candidate.headers.get('x-content-sha256') === revision ||
+          await candidate.clone().arrayBuffer().then(digest).catch(() => null) === revision)) {
+          await cache?.put(request, candidate.clone()).catch(() => {})
+          return candidate
+        }
       }
-      if (response.ok && cache) {
-        try { await cache.put(navigation ? shellFor(url) : request, response.clone()) } catch { /* Quota must not interrupt reading. */ }
+    }
+
+    try {
+      const response = await fetchWithDeadline(request, navigation ? { cache: 'no-store' } : undefined)
+      if (response.type === 'opaqueredirect') return response
+      if (!response.ok) return (!revision && packed) || saved || (navigation ? unavailable() : response)
+      if (revision && await digest(await response.clone().arrayBuffer()) !== revision) throw new Error('Reader data version')
+      if (navigation) {
+        if (explicitUpdate && hasPriorShell && shellFor(url) === SHELL) {
+          // The working shell stays active until the candidate has loaded its own fonts and data.
+          await stageShell(cache, response)
+          await cache.put(CANDIDATE, response.clone())
+        } else {
+          event.waitUntil(saveShell(cache, url, response.clone()).catch(() => {}))
+        }
+      } else if (cache) {
+        try { await cache.put(request, response.clone()) } catch { /* Quota must not interrupt reading. */ }
       }
       return response
     } catch (error) {
-      if (packed) return packed
-      const saved = cache && await cache.match(navigation ? shellFor(url) : request)
+      if (!revision && packed) return packed
       if (saved) return saved
       if (navigation) return unavailable()
       throw error
@@ -96,22 +165,32 @@ self.addEventListener('message', event => {
 })
 
 // First visits may finish loading before this worker controls the document.
-// Preserve that reader shell and the UI chunks already loaded by its selected locale.
-self.addEventListener('message',event=>{
-  if(event.data?.type!=='CACHE_READER')return
-  event.waitUntil((async()=>{
-    const documentUrl=new URL(event.data.document,self.location.origin)
-    if(documentUrl.origin!==self.location.origin)return
-    const cache=await caches.open(CACHE)
-    const response=await fetch(documentUrl.href,{cache:'no-store'})
-    if(response.ok&&response.headers.get('content-type')?.includes('text/html'))await cache.put(shellFor(documentUrl),response)
-    const assets=[...new Set(Array.isArray(event.data.assets)?event.data.assets:[])].slice(0,150)
-    await Promise.allSettled(assets.map(async value=>{
-      const url=new URL(value,self.location.origin)
-      if(url.origin!==self.location.origin||!url.pathname.startsWith('/_next/static/'))return
-      if(await cache.match(url.href))return
-      const response=await fetch(url.href)
-      if(response.ok)await cache.put(url.href,response)
+self.addEventListener('message', event => {
+  if (event.data?.type !== 'CACHE_READER') return
+  event.waitUntil((async () => {
+    const url = new URL(event.data.document, self.location.origin)
+    if (url.origin !== self.location.origin || !shellFor(url)) return
+    const cache = await caches.open(CACHE)
+    const assets = [...new Set(Array.isArray(event.data.assets) ? event.data.assets : [])].slice(0, 150)
+    await Promise.allSettled(assets.map(async value => {
+      const asset = new URL(value, self.location.origin)
+      if (asset.origin !== self.location.origin || !/^\/(?:_next\/static|data\/(?:fonts|surah)|icons)\//.test(asset.pathname) && asset.pathname !== '/data/meta.json') return
+      if (await cache.match(asset.href)) return
+      const response = await fetchWithDeadline(asset.href)
+      if (!response.ok) return
+      const revision = asset.searchParams.get('sha256')
+      if (revision && await digest(await response.clone().arrayBuffer()) !== revision) return
+      await cache.put(asset.href, response)
     }))
-  })().catch(()=>{}))
+    if (event.data.ready && shellFor(url) === SHELL) {
+      const candidate = await cache.match(CANDIDATE)
+      if (candidate?.url && candidate.url === event.data.navigation) {
+        await cache.put(SHELL, candidate)
+        return
+      }
+    }
+    if (await cache.match(shellFor(url))) return
+    const response = await fetchWithDeadline(url.href, { cache: 'no-store' })
+    await saveShell(cache, url, response)
+  })().catch(() => {}))
 })

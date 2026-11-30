@@ -1,3 +1,4 @@
+import { readingAssetUrl, readingHashes } from './reading-assets'
 import {formatDigits} from './locale-numbers'
 import {t,currentLanguage} from './i18n'
 import {EXTRA_TRANSLATIONS,type Translator} from './translations'
@@ -51,19 +52,15 @@ export interface Meta {
 export type Translations = Record<string, Record<Translator, string>>
 
 async function loadReadingData<T>(path: string): Promise<T> {
-  const beta = typeof location !== 'undefined' && location.hostname === 'beta.mobarak.app'
-  const read = async (url: string, options?: RequestInit): Promise<T> => {
-    const response = await fetch(url, options)
-    if (!response.ok) throw new Error(`Reading data unavailable (${response.status})`)
-    return response.json()
-  }
-  if (!beta) return read(path)
-  try {
-    return await read(path, { signal: AbortSignal.timeout(6000) })
-  } catch {
-    // Try a fresh URL if the initial preview request was interrupted or cached incorrectly.
-    return read(`${path}?retry=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) })
-  }
+  const hash = readingHashes[path]
+  const response = await fetch(readingAssetUrl(path), { signal: AbortSignal.timeout(8000) })
+  if (!response.ok) throw new Error(`Reading data unavailable (${response.status})`)
+  if (!hash || !globalThis.crypto?.subtle) return response.json()
+  const bytes = await response.arrayBuffer()
+  const actual = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
+    byte => byte.toString(16).padStart(2, '0')).join('')
+  if (actual !== hash) throw new Error('Reading data version')
+  return JSON.parse(new TextDecoder().decode(bytes))
 }
 
 let metaPromise: Promise<Meta> | null = null
@@ -90,11 +87,11 @@ const extraTransCache = new Map<string,Promise<string[]>>()
 export function loadTrans(n: number,translator:Translator='s'): Promise<Translations> {
   const key=`${n}:${translator}`
   if (!transCache.has(key)) transCache.set(key,(async()=>{
-    const response=await fetch(`/data/trans/${n}.json`)
+    const response=await fetch(`/data/trans/${n}.json`, { signal: AbortSignal.timeout(8000) })
     if(!response.ok)throw new Error('translation-unavailable')
     const base:Translations=await response.json()
     if(!EXTRA_TRANSLATIONS.some(item=>item.id===translator))return base
-    if(!extraTransCache.has(translator))extraTransCache.set(translator,fetch(`/data/translations/${translator}.json`).then(async response=>{
+    if(!extraTransCache.has(translator))extraTransCache.set(translator,fetch(`/data/translations/${translator}.json`, { signal: AbortSignal.timeout(8000) }).then(async response=>{
       if(!response.ok)throw new Error('translation-unavailable')
       const rows=await response.json()
       if(!Array.isArray(rows)||rows.length!==6236||rows.some(row=>typeof row!=='string'))throw new Error('invalid-translation')

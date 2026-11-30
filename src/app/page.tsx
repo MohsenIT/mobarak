@@ -27,7 +27,7 @@ import ContinuousMushaf from '@/components/quran/ContinuousMushaf'
 import FlowPage, { FlowSurface } from '@/components/quran/FlowPage'
 import SurahPull from '@/components/quran/SurahPull'
 import RootPanel from '@/components/quran/RootPanel'
-import StartupSplash from '@/components/quran/StartupSplash'
+import StartupSplash, { retryStartup } from '@/components/quran/StartupSplash'
 import RecitationPlayer,{type RecitationTransportStatus} from '@/components/quran/RecitationPlayer'
 import { useComparisonHold } from '@/components/quran/useComparisonHold'
 import {revealReadingTarget,revealReadingVerse} from '@/lib/reading-visibility'
@@ -119,7 +119,7 @@ export default function Home() {
       const pos = Math.min(address.pos, verse.w.length)
       setFlash({ ...address, pos })
       setSearchTarget({ ...address, pos, align, wholeVerse:pos===1 })
-    })
+    }).catch(() => { /* The active reader load owns the retry state. */ })
   }, [closeSearch])
   /** A surah or page in the location: only transient selection state is dropped. */
   const clearTransientSelection = useCallback(() => { closeSearch(); setSel(null); setFlash(null) }, [closeSearch])
@@ -169,12 +169,13 @@ export default function Home() {
   /** Translations are stored with the key they were loaded for. */
   const [flowTransState, setFlowTransState] = useState<{ key: string; data: Translations } | null>(null)
   const [loadingPage, setLoadingPage] = useState(true)
+  const [readerFailed, setReaderFailed] = useState(false)
   const segs = useMemo(() => (meta ? meta.pages[page - 1] || [] : []), [meta, page])
   // The splash starts leaving as soon as the first screen is really ready; a
   // reader holding it pauses that departure. Both live in useStartupSplash.
-  const startupReady = !!meta && !loadingPage &&
+  const startupReady = !!meta && !loadingPage && !readerFailed &&
     (mode === 'flow' ? flowSurah?.n === surah : segs.every(seg => pageData.has(seg.s)))
-  const splash = useStartupSplash(startupReady)
+  const splash = useStartupSplash(startupReady, readerFailed)
   const { complete: startupComplete, leaving: startupLeaving, setHeld: setStartupHeld } = splash
   const [mushafContentRevision, setMushafContentRevision] = useState(0)
   const onMushafContentReady = useCallback(() => setMushafContentRevision(n => n + 1), [])
@@ -220,7 +221,11 @@ export default function Home() {
   useComparisonHold(mainRef, !!comparisonRange && Object.keys(comparisonRoots).length > 0 && !showComparison && !showIndex, focusComparisonRoot)
   const pinchRef = useRef<{ d: number; s: number } | null>(null)
 
-  useEffect(() => { loadMeta().then(setMeta).catch(() => { /* Splash offers retry. */ }) }, [])
+  useEffect(() => {
+    let live = true
+    loadMeta().then(data => { if (live) setMeta(data) }).catch(() => { if (live) setReaderFailed(true) })
+    return () => { live = false }
+  }, [])
   // The splash and the theme share the theme-color meta tag: the splash's
   // paper tone while it is up, the reading theme's paper once it is gone.
   useEffect(() => {
@@ -249,27 +254,30 @@ export default function Home() {
     if (!meta || mode !== 'mushaf') return
     let live = true
     setLoadingPage(true)
+    setReaderFailed(false)
     Promise.all(segs.map(sg => loadSurah(sg.s))).then(datas => {
       if (!live) return
       setPageData(new Map(datas.map(d => [d.n, d])))
       setLoadingPage(false)
-    })
+    }).catch(() => { if (live) { setReaderFailed(true); setLoadingPage(false) } })
     return () => { live = false }
   }, [meta, page, segs, mode])
 
   // Quran navigation stays independent of translation downloads and failures.
   useEffect(() => {
-    if (mode !== 'flow' || flowSurah?.n === surah) return
+    if (!meta || mode !== 'flow') return
+    if (flowSurah?.n === surah) { setReaderFailed(false); setLoadingPage(false); return }
     let live=true
     setLoadingPage(true)
+    setReaderFailed(false)
     loadSurah(surah).then(data=>{
       if(!live)return
       setFlowSurah(data);setLoadingPage(false)
       const pg=data.v[0]?.p
       if(pg)setPage(pg)
-    }).catch(()=>{if(live)setLoadingPage(false)})
+    }).catch(() => { if (live) { setReaderFailed(true); setLoadingPage(false) } })
     return()=>{live=false}
-  },[mode,surah])
+  },[meta,mode,surah])
   const flowTransKey = `${surah}:${translator}`
   // A translation belongs to the surah and translator it was loaded for: until
   // that one arrives, the reader shows none. Storing the key alongside the
@@ -629,8 +637,8 @@ export default function Home() {
 
   return (
     <>
-    {!startupComplete && <StartupSplash leaving={startupLeaving} stalled={splash.stalled} onHoldChange={setStartupHeld} />}
-    {meta && <div className={`reader-app h-dvh overflow-hidden flex flex-col relative${drawerOpen || showIndex || showComparison ? ' has-overlay' : ''}`} data-search-docked={navigationDocked || undefined} inert={wideReader && SEARCH_AND_GO_PHASE_3 && search.searchAndGoOpen && !navigationDockOpen || undefined} data-side-navigation={drawerOpen||showIndex||showComparison?'open':undefined} data-portaled-analysis={sel&&(showIndex||showComparison)&&!panelMax?'open':undefined} style={{ background: 'var(--paper)', ['--desktop-navigation-width' as string]: `${desktopPaneWidths.navigation}px`, ['--desktop-analysis-width' as string]: `${desktopPaneWidths.analysis}px` }}>
+    {!startupComplete && <StartupSplash leaving={startupLeaving} failed={splash.failed} fontsReady={splash.fontsReady} onHoldChange={setStartupHeld} />}
+    {meta && <div className={`reader-app h-dvh overflow-hidden flex flex-col relative${drawerOpen || showIndex || showComparison ? ' has-overlay' : ''}`} data-search-docked={navigationDocked || undefined} inert={wideReader && SEARCH_AND_GO_PHASE_3 && search.searchAndGoOpen && !navigationDockOpen || undefined} data-side-navigation={drawerOpen||showIndex||showComparison?'open':undefined} data-portaled-analysis={sel&&(showIndex||showComparison)&&!panelMax?'open':undefined} style={{ visibility: splash.fontsReady ? undefined : 'hidden', background: 'var(--paper)', ['--desktop-navigation-width' as string]: `${desktopPaneWidths.navigation}px`, ['--desktop-analysis-width' as string]: `${desktopPaneWidths.analysis}px` }}>
       <CarStudySync reader={mainRef} revision={`${mode}:${surah}:${page}:${mushafContentRevision}:${showTrans}:${flowSurah?.n}:${loadingPage}`} />
       <PatternBG />
 
@@ -693,7 +701,7 @@ export default function Home() {
       </header>
       {searchReturnBar}
 
-      <LanguageOnboarding knownPersianReader={knownPersianReader} onTranslation={id=>{setTranslator(id);setShowTrans(true)}}/>
+      {startupComplete && <LanguageOnboarding knownPersianReader={knownPersianReader} onTranslation={id=>{setTranslator(id);setShowTrans(true)}}/>}
       <RecitationPlayer onNativeActive={()=>setAudioOpen(true)} playRequest={audioPlayRequest} pauseRequest={audioPauseRequest} onStatusChange={setAudioStatus} controlsVisible={audioControlsVisible} open={audioOpen} surah={meta.surahs[curSurahN-1]} selectedAyah={sel?(analysisSelection??sel).a:null} onPlaying={(s,a)=>{setAudioVerse({s,a});if(sel)setPlaybackTarget({s,a})}} previousSurahVerses={meta.surahs[curSurahN-2]?.vc} onNextSurah={(s,a=1)=>{setAudioVerse({s,a});if(sel)setPlaybackTarget({s,a});goVerse(s,a)}} startAyah={sel?.s===curSurahN?(analysisSelection??sel).a:(typeof window!=='undefined'?readVerseAddress(window.location.search,window.location.pathname)?.a:1)??1} onClose={() => { setAudioOpen(false); setAudioVerse(null) }} onFollow={(s,a) => goVerse(s,a)} />
 
       {!search.advancedOpen && (route.quickOrigin || search.quickOpen) && (
@@ -724,7 +732,12 @@ export default function Home() {
           <QuranClipboard root={mainRef} meta={meta} />
           <ReaderSearchHighlights value={search.quickOpen?search.quickHighlights:null}
             verse={search.returnToSearch && !search.quickOpen && !search.advancedOpen && !search.searchAndGoOpen ? search.returnToUnified?.highlight : undefined}>
-          {mode === 'mushaf' ? (
+          {readerFailed && mode === 'flow' ? (
+            <div className="text-center p-6" role="status">
+              <p>{t('ui.972165231e')}</p>
+              <button type="button" className="chip" onClick={retryStartup}>{t('ui.34bee90de8')}</button>
+            </div>
+          ) : mode === 'mushaf' ? (
             <ContinuousMushaf meta={meta} page={page} navigationRevision={mushafNavigationRevision}
               onPageChange={setPage} onContentReady={onMushafContentReady} showTrans={showTrans} translator={translator} scale={scale}
               selection={sel ? analysisSelection ?? sel : null}

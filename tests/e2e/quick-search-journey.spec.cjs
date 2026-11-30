@@ -159,7 +159,7 @@ test('returning cancels a result reveal whose surah is still loading',async({pag
  let release,requested;
  const gate=new Promise(resolve=>release=resolve);
  const pending=new Promise(resolve=>requested=resolve);
- await page.route('**/data/surah/72.json',async route=>{requested();await gate;await route.continue()});
+ await page.route(/\/data\/surah\/72\.json(?:\?|$)/,async route=>{requested();await gate;await route.continue()});
  const quick=await open(page);
  await quick.getByRole('button',{name:'کل قرآن',exact:true}).click();
  await quick.getByRole('searchbox').fill('رصد');
@@ -168,7 +168,7 @@ test('returning cancels a result reveal whose surah is still loading',async({pag
  await pending;
  await page.locator('[data-quick-search-return]').click();
  await expect(page).toHaveURL(origin);
- const response=page.waitForResponse('**/data/surah/72.json');
+ const response=page.waitForResponse(/\/data\/surah\/72\.json(?:\?|$)/);
  release();
  await (await response).finished();
  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));

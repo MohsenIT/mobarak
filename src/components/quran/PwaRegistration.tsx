@@ -13,13 +13,25 @@ export default function PwaRegistration() {
   const {language}=useUiLanguage()
   useEffect(()=>{
     if(process.env.NEXT_PUBLIC_DESKTOP==='1'||!('serviceWorker' in navigator))return
-    let live=true
-    void navigator.serviceWorker.ready.then(registration=>{
-      if(!live)return
-      const assets=performance.getEntriesByType('resource').map(entry=>entry.name).filter(value=>{try{const url=new URL(value);return url.origin===location.origin&&url.pathname.startsWith('/_next/static/')}catch{return false}})
-      registration.active?.postMessage({type:'CACHE_READER',document:location.href,assets})
-    })
-    return()=>{live=false}
+    let live = true
+    const saveReader = (event?: Event) => {
+      void navigator.serviceWorker.ready.then(registration => {
+        if (!live) return
+        const assets = performance.getEntriesByType('resource').map(entry => new URL(entry.name)).filter(url =>
+          url.origin === location.origin && /^\/(?:_next\/static\/|data\/(?:meta\.json|surah\/|fonts\/)|icons\/)/.test(url.pathname),
+        ).map(url => url.href)
+        registration.active?.postMessage({
+          type: 'CACHE_READER',
+          document: location.href,
+          navigation: performance.getEntriesByType('navigation')[0]?.name,
+          ready: !!event,
+          assets,
+        })
+      }).catch(() => {})
+    }
+    saveReader()
+    window.addEventListener('mobarak:reader-ready', saveReader)
+    return () => { live = false; window.removeEventListener('mobarak:reader-ready', saveReader) }
   },[language])
   const [available, setAvailable] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
@@ -61,7 +73,7 @@ export default function PwaRegistration() {
       if (pending || document.visibilityState === 'hidden') return
       pending = true
       try {
-        const info=await checkAppUpdate(controller.signal)
+        const info=await checkAppUpdate(AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]))
         if(!live)return
         if(info.latest&&compareRelease(info.latest.version,CURRENT_RELEASE)<0){setAvailable(null);setNotesOpen(false);setUpdate(null);return}
         if(live&&info.build!==process.env.NEXT_PUBLIC_APP_VERSION&&info.build!==dismissed.current){setUpdate(info);setAvailable(info.build)}
@@ -71,11 +83,13 @@ export default function PwaRegistration() {
     }
     void check()
     const timer = setInterval(check, 60_000)
+    window.addEventListener('online', check)
     window.addEventListener('focus', check)
     document.addEventListener('visibilitychange', check)
     return () => {
       window.removeEventListener('online', download)
       live = false; controller.abort(); clearInterval(timer)
+      window.removeEventListener('online', check)
       window.removeEventListener('focus', check)
       document.removeEventListener('visibilitychange', check)
     }

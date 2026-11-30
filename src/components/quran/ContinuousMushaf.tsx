@@ -29,11 +29,19 @@ function PageContent({ meta, page, showTrans, translator, fontSize, flowFont, pa
     if (cached) { setBundle(cached); onReady(); return }
     setBundle(null)
     const surahs = [...new Set(meta.pages[page - 1].map(seg => seg.s))]
-    Promise.all(surahs.map(async s => [s, await loadSurah(s), showTrans ? await loadTrans(s,translator) : null] as const))
-      .then(entries => {
-        const next = { data: new Map(entries.map(([s, data]) => [s, data])), translations: new Map(entries.flatMap(([s, , trans]) => trans ? [[s, trans] as const] : [])) }
-        bundles.set(key, next)
+    Promise.all(surahs.map(async s => [s, await loadSurah(s)] as const))
+      .then(async entries => {
+        const next: Bundle = { data: new Map(entries), translations: new Map() }
         if (live) { setBundle(next); onReady() }
+        if (showTrans) {
+          const translations = await Promise.all(surahs.map(async s => [
+            s, await loadTrans(s, translator).catch(() => ({})),
+          ] as const))
+          const translated = { ...next, translations: new Map(translations) }
+          if (live) { setBundle(translated); onReady() }
+          // A failed translation can be fetched again when the page is reopened.
+          if (!translations.some(([, data]) => !Object.keys(data).length)) bundles.set(key, translated)
+        } else bundles.set(key, next)
       }).catch(() => { if (live) setError(true) })
     return () => { live = false }
   }, [key, meta, page, showTrans, retry, onReady])
@@ -43,9 +51,8 @@ function PageContent({ meta, page, showTrans, translator, fontSize, flowFont, pa
     observer.observe(ref.current)
     return () => observer.disconnect()
   }, [page, onMeasure])
-  const ready = bundle && (!showTrans || bundle.translations.size > 0)
   return <div ref={ref} className="mushaf-frame continuous-mushaf-page" style={{ minHeight: pageHeight + 44 }}>
-    {!ready ? <div className="flex items-center justify-center" style={{ minHeight: pageHeight }}>
+    {!bundle ? <div className="flex items-center justify-center" style={{ minHeight: pageHeight }}>
       {error ? <button className="chip" onClick={() => setRetry(n => n + 1)}>{t("ui.34bee90de8")}</button>
         : <p className="text-xs" role="status" style={{ color: 'var(--ink-faint)' }}>{t("ui.d588c14502")}{' '}{toFa(page)}…</p>}
     </div> : showTrans ? <div className="px-3 py-4" style={{ minHeight: pageHeight }}>

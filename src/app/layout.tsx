@@ -3,6 +3,7 @@ import "./globals.css";
 import { WEB_APP_NAME } from "@/lib/web-branding";
 import { ReadingScreenProvider } from "@/components/quran/ReadingScreen";
 import { AppearanceProvider } from "@/components/quran/Appearance";
+import { readingAssetUrl } from "@/lib/reading-assets";
 import PwaRegistration from "@/components/quran/PwaRegistration";
 
 export const metadata: Metadata = {
@@ -18,11 +19,26 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#faf4df", viewportFit: "auto" };
 
+const readerFonts = [
+  { family: 'Hafs', weight: 400, url: readingAssetUrl('/data/fonts/hafs.woff2') },
+  ...[400, 500, 700].map(weight => ({
+    family: 'Vazirmatn', weight, url: readingAssetUrl(`/data/fonts/vazirmatn-${weight}.woff2`),
+  })),
+];
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fa" dir="rtl" suppressHydrationWarning>
+      <head>
+        <style>{readerFonts.map(({ family, weight, url }) =>
+          `@font-face{font-family:${family};font-weight:${weight};src:url("${url}") format("woff2");font-display:swap}`,
+        ).join('')}</style>
+        {readerFonts.filter(font => font.weight === 400).map(font =>
+          <link key={font.url} rel="preload" href={font.url} as="font" type="font/woff2" crossOrigin="anonymous" />,
+        )}
+      </head>
       <body className="antialiased" style={{ background: "var(--paper)", color: "var(--ink)" }}>
         <AppearanceProvider><ReadingScreenProvider>
           {children}
