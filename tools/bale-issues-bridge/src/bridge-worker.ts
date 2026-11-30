@@ -20,7 +20,7 @@ async function admin(request:Request,env:BridgeEnv,ctx:Context,path:string):Prom
  if(path==='/admin/ai-check'&&request.method==='POST'){
   const id='probe-'+crypto.randomUUID();
   await execute(env.DB,'INSERT INTO conversations(id,user_id,chat_id,expires_at) VALUES (?,0,0,unixepoch()+3600)',id);
-  await analyze(env,id,id,'وقتی در موبایل پنل تحلیل را می‌بندم جای مطالعه قبلی از دست می‌رود.');
+  await analyze(env,id,id,'وقتی در موبایل پنل تحلیل را می‌بندم جای مطالعه قبلی از دست می‌رود.',request.headers.get('X-AI-Probe')==='qwen');
   return json(await one(env.DB,'SELECT state,input_tokens,output_tokens,latency_ms FROM ai_usage WHERE conversation_id=?',id)??{state:'disabled_or_budget_blocked'});
  }
  if(path==='/admin/poll'&&request.method==='POST'){await pollBale(env);return json({ok:true});}

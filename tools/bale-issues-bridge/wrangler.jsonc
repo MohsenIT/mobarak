@@ -15,6 +15,7 @@
       "migrations_dir": "migrations"
     }
   ],
+  "ai": {"binding": "AI"},
   "vars": {
     "GITHUB_REPO": "MohsenIT/mobarak",
     "BALE_CHANNEL_ID": "4357475772",
@@ -32,7 +33,7 @@
     "AI_OUTPUT_TOMAN_PER_MILLION": "0",
     "BALE_TRANSPORT": "polling",
     "AI_ENDPOINT": "https://coarena.ai/api/v1/chat/completions",
-    "AI_TIMEOUT_MS": "45000",
+    "AI_TIMEOUT_MS": "6000",
     "AI_FREE_ONLY": "true",
     "AI_VISION_ENABLED": "true"
   },

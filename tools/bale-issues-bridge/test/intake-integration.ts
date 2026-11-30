@@ -82,6 +82,18 @@ try{
  const beforeFree=paid;await analyze({...freeEnv,AI_ENDPOINT:'https://model.test/v1/chat/completions'},c.id,'free-wrong-host',c.context);assert.equal(paid,beforeFree);
  await analyze(freeEnv,c.id,'free-allowed',c.context);assert.equal(paid,beforeFree+1);
  const freeUsage=await db.prepare("SELECT estimated_cost,state FROM ai_usage WHERE id='ai:free-allowed'").first<{estimated_cost:number;state:string}>();assert.equal(freeUsage!.estimated_cost,0);assert.equal(freeUsage!.state,'done');
+ let qwenCalls=0;
+ const withQwen={...freeEnv,AI:{run:async(model:string)=>{
+  assert.equal(model,'@cf/qwen/qwen3.8-27b');qwenCalls++;
+  return {response:JSON.stringify({...rules(c.context),title:'عنوان از مدل پشتیبان'})};
+ }}};
+ await analyze(withQwen,c.id,'primary-with-standby',c.context);
+ assert.equal(qwenCalls,0);
+ aiBad=true;
+ assert.equal((await analyze(withQwen,c.id,'standby-on-error',c.context)).title,'عنوان از مدل پشتیبان');
+ await analyze(withQwen,c.id,'standby-on-error',c.context);
+ assert.equal(qwenCalls,1);
+ aiBad=false;
  await message('/my');assert.ok(sent.some(s=>String(s.data.text).includes('#42')));
  await message('/forget');assert.equal((await current())!.context,'');assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM subscriptions WHERE user_id=1').first<{n:number}>())!.n,0);
  console.log('PASS: zero-question report, one-question clarification, cap, consent, ownership, replay, correction, FAQ, content review, resume, privacy, image publication gate, AI fallback and budget, subscriptions and forget');
