@@ -68,6 +68,24 @@ try{
  photoBytes=new Uint8Array([255,216,255,1,2,3]);photoPath='photos/test.jpg';
  await message('/new');await message('رفتن به سوره بعد با درگ کار نمی‌کنه ولی سوره قبل کار می‌کنه.');c=(await current())!;assert.equal(c.state,'preview');assert.equal(c.questions,0);assert.ok(JSON.parse(c.report_json).follow_up_question);await click('enrich');assert.equal((await current())!.state,'clarifying');await click('ready');assert.equal((await current())!.state,'preview','optional implementation detail must never block submission');
  await message('',1,{voice:{file_id:'voice'}});assert.ok(String(sent.at(-1)!.data.text).includes('تبدیل ویس'));
+ let transcriptions=0;
+ env.AI={run:async(model,input)=>{
+  assert.equal(model,'@cf/openai/whisper-large-v3-turbo');
+  assert.equal(input.language,'fa');
+  assert.ok(sent.some(s=>s.data.chat_id===7&&String(s.data.text).startsWith('⏳ ویس رسید')));
+  transcriptions++;
+  return {text:'وقتی پنل تحلیل را می‌بندم، موقعیت مطالعه به ابتدای صفحه می‌رود.'};
+ }};
+ const voiceUpdate=await message('',7,{voice:{file_id:'voice',duration:8}});
+ assert.equal((await current(7))!.state,'preview');
+ assert.match((await current(7))!.context,/موقعیت مطالعه/);
+ assert.equal(issues,1,'voice still requires approval before publication');
+ assert.ok(sent.some(s=>s.method==='deleteMessage'&&s.data.chat_id===7));
+ await bridge.onBale(voiceUpdate);
+ assert.equal(transcriptions,1,'duplicate voice does not transcribe again');
+ await message('',7,{voice:{file_id:'long-voice',duration:100}});
+ assert.equal(transcriptions,1);
+ delete env.AI;
  // Photo-only intake must reach the model when the user finishes, without a caption form.
  const savedFlags={AI_ENABLED:env.AI_ENABLED,AI_API_TOKEN:env.AI_API_TOKEN,AI_ENDPOINT:env.AI_ENDPOINT,AI_MODEL:env.AI_MODEL,AI_VISION_ENABLED:env.AI_VISION_ENABLED,AI_INPUT_TOMAN_PER_MILLION:env.AI_INPUT_TOMAN_PER_MILLION,AI_OUTPUT_TOMAN_PER_MILLION:env.AI_OUTPUT_TOMAN_PER_MILLION,AI_REPORT_BUDGET_TOMAN:env.AI_REPORT_BUDGET_TOMAN};
  Object.assign(env,{AI_ENABLED:'true',AI_API_TOKEN:'mock',AI_ENDPOINT:'https://model.test/v1/chat/completions',AI_MODEL:'mock',AI_VISION_ENABLED:'true',AI_INPUT_TOMAN_PER_MILLION:'800',AI_OUTPUT_TOMAN_PER_MILLION:'4600',AI_REPORT_BUDGET_TOMAN:'100'});

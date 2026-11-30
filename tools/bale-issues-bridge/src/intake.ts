@@ -1,3 +1,4 @@
+import {transcribeVoice,type VoiceFile} from './voice.ts';
 import {Retryable} from './api.ts';
 import type {Bridge} from './bridge.ts';
 import {execute,one,rows} from './db.ts';
@@ -6,7 +7,7 @@ import {ui,rules,redact,githubDraft,areaNames,compactPreview,type Report} from '
 import {faq} from './knowledge.ts';
 import {attachImage,attachmentLinks,type Photo} from './attachments.ts';
 interface Button {text:string;callback_data?:string;url?:string;}
-export interface IntakeMessage {message_id:number;chat:{id:number;type:string};from?:{id:number;is_bot?:boolean};text?:string;caption?:string;photo?:Photo[];document?:{file_id:string;mime_type?:string;file_size?:number};voice?:unknown;audio?:unknown;}
+export interface IntakeMessage {message_id:number;chat:{id:number;type:string};from?:{id:number;is_bot?:boolean};text?:string;caption?:string;photo?:Photo[];document?:{file_id:string;mime_type?:string;file_size?:number};voice?:VoiceFile;audio?:VoiceFile;}
 export interface IntakeUpdate {update_id:number;message?:IntakeMessage;edited_message?:IntakeMessage;callback_query?:{id:string;from:{id:number};data?:string;message?:IntakeMessage};}
 export interface Conversation {id:string;user_id:number;chat_id:number;state:string;revision:number;context:string;report_json:string;question:string|null;options_json:string;questions:number;question_limit:number;draft_id:string|null;issue_number:number|null;ignore_duplicate:number;candidates_json:string;expires_at:number;}
 interface Match {number:number;title:string;url:string;post:number|null;score:number;}
@@ -49,20 +50,28 @@ export class Intake {
   if(c.state==='preview'){await this.preview(c,key);return;}
   await this.say(key,c.chat_id,ui.send,[[this.button(c,ui.done,'ready'),this.button(c,ui.cancel,'cancel')]]);
  }
- async evaluate(c:Conversation,key:string,force=false):Promise<void>{
+ async progress(chat:number,key:string,text:string){
+  return this.say('progress:'+key,chat,text).catch(()=>undefined);
+ }
+ async finishProgress(chat:number,messageId:number|undefined){
+  if(messageId)await this.bridge.api.bale('deleteMessage',{chat_id:chat,message_id:messageId},false).catch(()=>undefined);
+ }
+ async evaluate(c:Conversation,key:string,force=false,voiceProgress?:number):Promise<void>{
     const answer=faq(c.context);
   if((answer||rules(c.context).intent==='question')&&!force&&c.questions===0){c=await this.update(c,'help');await execute(this.db,'UPDATE conversations SET question=? WHERE id=?',answer??ui.no_help,c.id);await this.show(await this.load(c.id),key);return;}
-  if(this.bridge.env.AI_ENABLED==='true')await this.bridge.api.bale('sendChatAction',{chat_id:c.chat_id,action:'typing'},false).catch(()=>undefined);
-  const report=await analyze(this.bridge.env,c.id,key,c.context);
-  if(!report.follow_up_question&&report.intent==='bug'&&report.area==='reader'&&!report.environment.platform&&/درگ|پیمایش|اسکرول/.test(c.context))report.follow_up_question='این مشکل روی موبایل پیش میاد یا دسکتاپ؟';
-  if(!report.summary.trim()){report.summary='تصویر ارسال شده؛ شرح مشکل هنوز مشخص نشده است.';report.needs_human_review=true;report.missing_critical_info=['شرح مشکل در تصویر'];if(c.questions<c.question_limit){force=false;report.needs_clarification=true;report.next_question='عکس رسید؛ کدوم قسمت تصویر مشکل داره یا انتظار داشتی چه اتفاقی بیفته؟';}}
-  if(force)report.follow_up_question=null;
-  if(!force&&report.needs_clarification&&report.next_question&&c.questions<c.question_limit){
-   c=await this.update(c,'clarifying',c.context,report);
-   await execute(this.db,'UPDATE conversations SET questions=questions+1,question=?,options_json=? WHERE id=?',report.next_question,JSON.stringify(report.suggested_buttons.slice(0,4)),c.id);
-   await this.show(await this.load(c.id),key);return;
-  }
-  c=await this.update(c,'preview',c.context,report);await this.prepare(c,key);
+  const progress=voiceProgress??(this.bridge.env.AI_ENABLED==='true'?(await this.progress(c.chat_id,key,'⏳ دارم گزارشت رو بررسی می‌کنم. چند لحظه صبر کن…'))?.message_id:undefined);
+  try{
+   const report=await analyze(this.bridge.env,c.id,key,c.context);
+   if(!report.follow_up_question&&report.intent==='bug'&&report.area==='reader'&&!report.environment.platform&&/درگ|پیمایش|اسکرول/.test(c.context))report.follow_up_question='این مشکل روی موبایل پیش میاد یا دسکتاپ؟';
+   if(!report.summary.trim()){report.summary='تصویر ارسال شده؛ شرح مشکل هنوز مشخص نشده است.';report.needs_human_review=true;report.missing_critical_info=['شرح مشکل در تصویر'];if(c.questions<c.question_limit){force=false;report.needs_clarification=true;report.next_question='عکس رسید؛ کدوم قسمت تصویر مشکل داره یا انتظار داشتی چه اتفاقی بیفته؟';}}
+   if(force)report.follow_up_question=null;
+   if(!force&&report.needs_clarification&&report.next_question&&c.questions<c.question_limit){
+    c=await this.update(c,'clarifying',c.context,report);
+    await execute(this.db,'UPDATE conversations SET questions=questions+1,question=?,options_json=? WHERE id=?',report.next_question,JSON.stringify(report.suggested_buttons.slice(0,4)),c.id);
+    await this.show(await this.load(c.id),key);return;
+   }
+   c=await this.update(c,'preview',c.context,report);await this.prepare(c,key);
+  }finally{if(!voiceProgress)await this.finishProgress(c.chat_id,progress);}
  }
  async prepare(c:Conversation,key:string):Promise<void>{
   const report=JSON.parse(c.report_json) as Report;
@@ -175,7 +184,7 @@ export class Intake {
    await this.say(key,chat.id,ui.stale);return true;
   }
   if(!m)return false;
-  const text=m.text??m.caption??'';
+  let text=m.text??m.caption??'';
   if(/^\/(start|help|new|my|continue|done|cancel|privacy|forget)(\s|$)/.test(text)){
    const command=text.split(/\s/)[0];let c=await this.current(user);
    if(command==='/my'){await this.mine(user,chat.id,key);return true;}
@@ -204,24 +213,41 @@ export class Intake {
   if(c?.state==='publishing'){await this.say(key,chat.id,ui.busy);return true;}
   if(!c)c=await this.start(user,chat.id,update.update_id);if(!c)return true;
   if(update.edited_message){await this.say(key,chat.id,ui.edit_prompt,[[this.button(c,ui.edit,'edit')]]);return true;}
-  if(m.voice||m.audio||(m.document&&!['image/png','image/jpeg','image/webp'].includes(m.document.mime_type??''))){await this.say(key,chat.id,ui.unsupported);return true;}
-  if(text.length>2800||c.context.length+text.length>7000){await this.say(key,chat.id,ui.long);return true;}
-  if(m.photo?.length||m.document){
-   const photos=m.photo??(m.document?[m.document]:[]);const result=await attachImage(this.db,this.bridge.api,c.id,key,photos);
-   if(result==='saved')await execute(this.db,"INSERT OR IGNORE INTO intake_inputs(event_id,conversation_id,text,kind) VALUES (?,?,?,'photo')",key,c.id,redact(text).text);
-   if(result!=='saved'&&text.trim())await execute(this.db,"INSERT OR IGNORE INTO intake_inputs(event_id,conversation_id,text,kind) VALUES (?,?,?,'append')",key,c.id,redact(text).text);
-   c=await this.load(c.id);await this.say(key,chat.id,result==='saved'?ui.media_saved:result==='limit'?ui.media_limit:result==='too_large'?ui.media_large:ui.media_error,[[this.button(c,ui.done,'ready')],[this.button(c,ui.cancel,'cancel')]]);return true;
+  if((m.document&&!['image/png','image/jpeg','image/webp'].includes(m.document.mime_type??'')&&!m.voice&&!m.audio)){await this.say(key,chat.id,ui.unsupported);return true;}
+  const voice=m.voice??m.audio;
+  let voiceProgress:number|undefined;
+  if(voice){
+   const ai=this.bridge.env.AI;
+   if(!ai){await this.say(key,chat.id,'فعلاً تبدیل ویس در دسترس نیست. لطفاً متن گزارش را بفرست.');return true;}
+   voiceProgress=(await this.progress(chat.id,key,'⏳ ویس رسید. دارم به متن تبدیلش می‌کنم و گزارش رو بررسی می‌کنم…'))?.message_id;
   }
-  if(!text.trim()){await this.say(key,chat.id,ui.unsupported);return true;}
-  const clean=redact(text);
-  if(c.state.startsWith('editing_')){
-   const kind=c.state==='editing_title'?'title':c.state==='editing_body'?'body':'append';
-   await execute(this.db,'INSERT OR IGNORE INTO intake_inputs(event_id,conversation_id,force_ready,text,kind) VALUES (?,?,?,?,?)',key,c.id,1,kind==='title'?clean.text.slice(0,120):clean.text,kind);
-   c=await this.load(c.id);
-   if(kind==='append')await this.evaluate(c,key,true);else await this.prepare(c,key);return true;
-  }
-  const wasQuestion=c.state==='clarifying';
-  await execute(this.db,'INSERT OR IGNORE INTO intake_inputs(event_id,conversation_id,force_ready,text) VALUES (?,?,?,?)',key,c.id,wasQuestion?1:0,clean.text);
-  c=await this.load(c.id);await this.evaluate(c,key,wasQuestion);return true;
+  try{
+   if(voice){
+    const result=await transcribeVoice(this.bridge.api,this.bridge.env.AI!,voice);
+    if('error' in result){
+     await this.say(key,chat.id,result.error==='too_long'?'این ویس برای ثبت گزارش طولانی یا حجیمه. لطفاً کوتاه‌تر بفرست یا متن رو بنویس.':'نتونستم ویس رو به متن قابل استفاده تبدیل کنم. دوباره بفرست یا متن رو بنویس.');
+     return true;
+    }
+    text=[result.text,text].filter(Boolean).join('\n');
+   }
+   if(text.length>2800||c.context.length+text.length>7000){await this.say(key,chat.id,ui.long);return true;}
+   if(!voice&&(m.photo?.length||m.document)){
+    const photos=m.photo??(m.document?[m.document]:[]);const result=await attachImage(this.db,this.bridge.api,c.id,key,photos);
+    if(result==='saved')await execute(this.db,"INSERT OR IGNORE INTO intake_inputs(event_id,conversation_id,text,kind) VALUES (?,?,?,'photo')",key,c.id,redact(text).text);
+    if(result!=='saved'&&text.trim())await execute(this.db,"INSERT OR IGNORE INTO intake_inputs(event_id,conversation_id,text,kind) VALUES (?,?,?,'append')",key,c.id,redact(text).text);
+    c=await this.load(c.id);await this.say(key,chat.id,result==='saved'?ui.media_saved:result==='limit'?ui.media_limit:result==='too_large'?ui.media_large:ui.media_error,[[this.button(c,ui.done,'ready')],[this.button(c,ui.cancel,'cancel')]]);return true;
+   }
+   if(!text.trim()){await this.say(key,chat.id,ui.unsupported);return true;}
+   const clean=redact(text);
+   if(c.state.startsWith('editing_')){
+    const kind=c.state==='editing_title'?'title':c.state==='editing_body'?'body':'append';
+    await execute(this.db,'INSERT OR IGNORE INTO intake_inputs(event_id,conversation_id,force_ready,text,kind) VALUES (?,?,?,?,?)',key,c.id,1,kind==='title'?clean.text.slice(0,120):clean.text,kind);
+    c=await this.load(c.id);
+    if(kind==='append')await this.evaluate(c,key,true,voiceProgress);else await this.prepare(c,key);return true;
+   }
+   const wasQuestion=c.state==='clarifying';
+   await execute(this.db,'INSERT OR IGNORE INTO intake_inputs(event_id,conversation_id,force_ready,text) VALUES (?,?,?,?)',key,c.id,wasQuestion?1:0,clean.text);
+   c=await this.load(c.id);await this.evaluate(c,key,wasQuestion,voiceProgress);return true;
+  }finally{if(voice)await this.finishProgress(chat.id,voiceProgress);}
  }
 }
