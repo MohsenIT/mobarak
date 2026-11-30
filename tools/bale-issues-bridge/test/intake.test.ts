@@ -83,3 +83,14 @@ test('vision instructions preserve literal faulty text instead of silently norma
  const report=validateReport({...rules('عنوان مشکل دارد'),evidence_notes:['متن معیوب: «هانبیا»؛ ه به انبیا چسبیده است.']});
  assert.match(githubDraft(report,'literal-test','شرح').body,/«هانبیا»/);
 });
+
+test('splash font report gets a specific title and its repeated description appears once',()=>{
+ const source='فونت های اسپلش پرش دارد. یعنی اول با یه فونت معمولی میاد و بعد فونتش درست میشه';
+ const report=rules(source);
+ assert.equal(report.title,'تغییر ناگهانی فونت در صفحهٔ شروع');
+ const draft=githubDraft({...report,current_behavior:source},'c4v',source);
+ assert.equal(draft.body.split(source).length,2);
+ assert.doesNotMatch(draft.body,/### Current Behavior|### Original User Report/);
+ assert.match(githubDraft(report,'c4v',source+'؛ فقط در اولین اجرا').body,/فقط در اولین اجرا/);
+ assert.doesNotMatch(compactPreview({...report,title:'فونت های اسپلش پرش دارد'},0),/پرش دارد\. یعنی/);
+});

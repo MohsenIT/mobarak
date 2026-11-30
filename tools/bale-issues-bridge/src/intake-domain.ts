@@ -40,7 +40,7 @@ export function rules(text:string):Report{
  if(/موبایل|گوشی|اندروید|آیفون/.test(s))environment.platform='موبایل';
  if(/دسکتاپ|کامپیوتر|لپ تاپ/.test(s))environment.platform=environment.platform?'موبایل و دسکتاپ':'دسکتاپ';
  if(/فایرفاکس|firefox/.test(s))environment.browser='Firefox';else if(/کروم|chrome/.test(s))environment.browser='Chrome';else if(/سافاری|safari/.test(s))environment.browser='Safari';
- return {schema_version:'intake.v1',intent,title:reportTitle(clean.text).slice(0,120),summary:clean.text.slice(0,1000),area,current_behavior:intent==='bug'?clean.text.slice(0,1400):'',expected_behavior:'',reproduction_steps:[],environment,missing_critical_info:question?['شرح رفتار']:[],needs_clarification:!!question,next_question:question,suggested_buttons:buttons,confidence:0.5,privacy_flags:clean.text.includes('[اطلاعات خصوصی حذف شد]')?[...new Set([...clean.flags,'redacted'])]:clean.flags,needs_human_review:intent==='content'};
+ return {schema_version:'intake.v1',intent,title:fallbackTitle(clean.text),summary:clean.text.slice(0,1000),area,current_behavior:intent==='bug'?clean.text.slice(0,1400):'',expected_behavior:'',reproduction_steps:[],environment,missing_critical_info:question?['شرح رفتار']:[],needs_clarification:!!question,next_question:question,suggested_buttons:buttons,confidence:0.5,privacy_flags:clean.text.includes('[اطلاعات خصوصی حذف شد]')?[...new Set([...clean.flags,'redacted'])]:clean.flags,needs_human_review:intent==='content'};
 }
 export function validateReport(value:unknown):Report{
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('invalid_report');
@@ -66,9 +66,27 @@ export function validateReport(value:unknown):Report{
  return result;
 }
 export const areaNames:Record<Report['area'],string>={reader:'نمایش قرآن',search:'جستجو',analysis:'تحلیل واژه',translation:'ترجمه',tafsir:'تفسیر',recitation:'تلاوت',settings:'تنظیمات',other:'سایر'};
+function fallbackTitle(text:string):string {
+ const normalized=normalize(text);
+ if(/اسپلش|صفحه شروع/.test(normalized)&&/فونت/.test(normalized)&&/پرش|اول.*بعد|عوض|تغییر/.test(normalized)){
+  return 'تغییر ناگهانی فونت در صفحهٔ شروع';
+ }
+ return reportTitle(text).slice(0,120);
+}
+
+function comparableText(text:string):string {
+ return normalize(text).replace(/[\p{P}\s]+/gu,'').trim();
+}
+
 export function githubDraft(report:Report,id:string,source:string,attachments:{url:string}[]=[]):{title:string;body:string;category:string;type?:string;labels:string[]}{
  const prefix=({bug:'Bug',feature:'Feature',content:'Content',documentation:'Documentation',question:'Question',other:'Report'})[report.intent];
- const section=(name:string,value:string)=>value.trim()?`### ${name}\n${value.trim()}\n\n`:'';
+ const seen=new Set<string>();
+ const section=(name:string,value:string)=>{
+  const key=comparableText(value);
+  if(!key||seen.has(key))return '';
+  seen.add(key);
+  return value.trim()?`### ${name}\n${value.trim()}\n\n`:'';
+ };
  let body=section('Summary',report.summary);
  if(report.intent==='content')body+=section('Content Type',report.area)+section('Reported Problem',report.current_behavior||report.summary)+section('Content Review Status',ui.content_review);
  else if(report.intent==='feature')body+=section('Problem / User Need',report.current_behavior)+section('Desired Outcome',report.expected_behavior);
@@ -86,8 +104,11 @@ export function usefulComment(text:string):boolean{
 }
 
 export function compactPreview(report:Report,images:number):string{
- const clean=(s:string)=>s.trim().replace(/[.!؟،]+$/,'').replace(/\s+/g,' ');
- const title=report.title.trim();const description=report.summary.trim();
- const same=clean(title)===clean(description);
+ const title=report.title.trim();
+ const summary=report.summary.trim();
+ // Hide a repeated opening sentence only if the rest adds visible detail.
+ const opening=summary.match(/^([^.!؟\n]+)[.!؟\n]+\s*(.+)$/s);
+ const description=opening&&comparableText(opening[1])===comparableText(title)?opening[2]:summary;
+ const same=comparableText(title)===comparableText(description);
  return `${report.intent==='feature'?'💡 پیشنهاد':report.intent==='content'?'📖 اشکال محتوایی':'📝 گزارش'}\n\n${title}${same?'':'\n'+description.slice(0,320)}${report.environment.platform?'\nمحیط: '+report.environment.platform:''}${images?'\n📎 '+images+' تصویر':''}${report.needs_human_review?'\n'+ui.content_review:''}`;
 }
