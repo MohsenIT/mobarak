@@ -11,14 +11,14 @@ export function intakeRequest(env:AIEnv,text:string,images:VisionImage[]=[]):Rec
  return {model:env.AI_MODEL,messages:[{role:'system',content:system},{role:'user',content:images.length?[{type:'text',text:JSON.stringify({user_report:text.slice(0,7000)||'شرح مسئله را از شواهد تصویری استخراج کن؛ اگر مبهم است فقط یک سؤال لازم بپرس.'})},...images.map(image=>({type:'image_url',image_url:{url:`data:${image.mime};base64,${image.base64}`,detail:'low'}}))]:JSON.stringify({user_report:text.slice(0,7000)})}],max_tokens:OUTPUT_RESERVE,temperature:0,response_format:{type:'json_object'},...(['low','high','max'].includes(env.AI_REASONING_EFFORT??'')?{reasoning_effort:env.AI_REASONING_EFFORT}:{} )};
 }
 const QWEN_MODEL='@cf/qwen/qwen3.8-27b';
-const FALLBACK_WAIT_MS=6000;
+const FALLBACK_WAIT_MS=8000;
 
 async function cloudflareReport(ai:NonNullable<AIEnv['AI']>,request:Record<string,unknown>):Promise<Report>{
  const {model:_,reasoning_effort:__,...input}=request;
  let timer:ReturnType<typeof setTimeout>|undefined;
  try{
   const response=await Promise.race([
-   ai.run(QWEN_MODEL,input),
+   ai.run(QWEN_MODEL,{...input,chat_template_kwargs:{enable_thinking:false}}),
    new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(Error('qwen_timeout')),FALLBACK_WAIT_MS);})
   ]) as {response?:string;choices?:{message?:{content?:string}}[]};
   const content=response.choices?.[0]?.message?.content??response.response;
@@ -75,7 +75,9 @@ export async function analyze(env:AIEnv,conversationId:string,eventKey:string,te
    state='done_qwen';
    model=QWEN_MODEL;
    input=0;output=0; // Binding does not consistently report usage; do not copy primary usage.
-  }catch{/* Keep the local report available if both providers fail. */}
+  }catch(error){
+   if(probeQwen)state=error instanceof Error&&error.message==='qwen_timeout'?'qwen_timeout':'qwen_failed';
+  }
  }
  if(state==='done'||state==='done_qwen'){
   // Objective environment is taken only from explicit user statements, never model guesses.
