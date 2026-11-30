@@ -69,9 +69,7 @@ try{
  await message('/new');await message('رفتن به سوره بعد با درگ کار نمی‌کنه ولی سوره قبل کار می‌کنه.');c=(await current())!;assert.equal(c.state,'preview');assert.equal(c.questions,0);assert.ok(JSON.parse(c.report_json).follow_up_question);await click('enrich');assert.equal((await current())!.state,'clarifying');await click('ready');assert.equal((await current())!.state,'preview','optional implementation detail must never block submission');
  await message('',1,{voice:{file_id:'voice'}});assert.ok(String(sent.at(-1)!.data.text).includes('تبدیل ویس'));
  await message('/new',8);
- const newKeyboard=sent.at(-1)!.data.reply_markup as {inline_keyboard:{callback_data:string}[][]};
- assert.ok(newKeyboard.inline_keyboard.flat().some(button=>button.callback_data.startsWith('i:cancel:')));
- assert.ok(!newKeyboard.inline_keyboard.flat().some(button=>button.callback_data.startsWith('i:ready:')));
+ assert.equal(sent.at(-1)!.data.reply_markup,undefined,'empty report prompt needs no buttons');
  await click('ready',8);
  await message('/done',8);
  assert.equal((await current(8))!.state,'collecting','empty reports cannot enter analysis through old buttons or /done');

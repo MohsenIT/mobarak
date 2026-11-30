@@ -46,8 +46,8 @@ export class Intake {
   return !!c.context.trim()||!!await one(this.db,'SELECT id FROM intake_attachments WHERE conversation_id=? LIMIT 1',c.id);
  }
  async collectingButtons(c:Conversation){
-  const cancel=this.button(c,ui.cancel,'cancel');
-  return [await this.hasReportInput(c)?[this.button(c,ui.done,'ready'),cancel]:[cancel]];
+  if(!await this.hasReportInput(c))return undefined;
+  return [[this.button(c,ui.done,'ready'),this.button(c,ui.cancel,'cancel')]];
  }
  async show(c:Conversation,key:string):Promise<void>{
   if(c.state==='clarifying'){const options=JSON.parse(c.options_json) as string[];await this.say(key,c.chat_id,c.question??ui.generic_question,[...options.slice(0,4).map((v,i)=>[this.button(c,v,'answer',String(i))]),[this.button(c,ui.without,'ready'),this.button(c,ui.cancel,'cancel')]]);return;}
