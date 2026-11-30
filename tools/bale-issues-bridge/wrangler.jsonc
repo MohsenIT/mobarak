@@ -27,12 +27,11 @@
     "GITHUB_GOVERNANCE_READY": "true",
     "AI_ENABLED": "true",
     "AI_REPORT_BUDGET_TOMAN": "0",
-    "AI_MODEL": "glm-5-3-flash",
+    "AI_MODEL": "gemini-3-8-flash",
     "AI_INPUT_TOMAN_PER_MILLION": "0",
     "AI_OUTPUT_TOMAN_PER_MILLION": "0",
     "BALE_TRANSPORT": "polling",
     "AI_ENDPOINT": "https://coarena.ai/api/v1/chat/completions",
-    "AI_REASONING_EFFORT": "low",
     "AI_TIMEOUT_MS": "45000",
     "AI_FREE_ONLY": "true",
     "AI_VISION_ENABLED": "true"
