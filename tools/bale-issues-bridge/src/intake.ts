@@ -63,9 +63,9 @@ export class Intake {
  async finishProgress(chat:number,messageId:number|undefined){
   if(messageId)await this.bridge.api.bale('deleteMessage',{chat_id:chat,message_id:messageId},false).catch(()=>undefined);
  }
- async evaluate(c:Conversation,key:string,force=false,voiceProgress?:number):Promise<void>{
+ async evaluate(c:Conversation,key:string,force=false,voiceProgress?:number,fromVoice=false):Promise<void>{
     const answer=faq(c.context);
-  if((answer||rules(c.context).intent==='question')&&!force&&c.questions===0){c=await this.update(c,'help');await execute(this.db,'UPDATE conversations SET question=? WHERE id=?',answer??ui.no_help,c.id);await this.show(await this.load(c.id),key);return;}
+  if(!fromVoice&&(answer||rules(c.context).intent==='question')&&!force&&c.questions===0){c=await this.update(c,'help');await execute(this.db,'UPDATE conversations SET question=? WHERE id=?',answer??ui.no_help,c.id);await this.show(await this.load(c.id),key);return;}
   const progress=voiceProgress??(this.bridge.env.AI_ENABLED==='true'?(await this.progress(c.chat_id,key,'⏳ دارم گزارشت رو بررسی می‌کنم. چند لحظه صبر کن…'))?.message_id:undefined);
   try{
    const report=await analyze(this.bridge.env,c.id,key,c.context);
@@ -236,6 +236,17 @@ export class Intake {
      return true;
     }
     text=[result.text,text].filter(Boolean).join('\n');
+    const transcript=redact(text).text;
+    const combined=[c.context,transcript].filter(Boolean).join('\n');
+    if(combined.length>7000){await this.say(key,chat.id,ui.long);return true;}
+    const cleaned=await analyze({...this.bridge.env,AI_TIMEOUT_MS:'10000'},c.id,key,combined);
+    const analysis=await one<{state:string}>(this.db,'SELECT state FROM ai_usage WHERE id=?','ai:'+key);
+    if(!['done','done_qwen'].includes(analysis?.state??'')||cleaned.summary.trim()===combined.trim()){
+     await this.say(key,chat.id,'ویس به متن تبدیل شد، ولی نتونستم متنش رو با اطمینان مرتب کنم. لطفاً مشکل اصلی رو در یک جمله تایپ کن یا دوباره ویس بفرست.');
+     return true;
+    }
+    text=c.state==='editing_title'?cleaned.title:cleaned.summary;
+
    }
    if(text.length>2800||c.context.length+text.length>7000){await this.say(key,chat.id,ui.long);return true;}
    if(!voice&&(m.photo?.length||m.document)){
@@ -250,11 +261,11 @@ export class Intake {
     const kind=c.state==='editing_title'?'title':c.state==='editing_body'?'body':'append';
     await execute(this.db,'INSERT OR IGNORE INTO intake_inputs(event_id,conversation_id,force_ready,text,kind) VALUES (?,?,?,?,?)',key,c.id,1,kind==='title'?clean.text.slice(0,120):clean.text,kind);
     c=await this.load(c.id);
-    if(kind==='append')await this.evaluate(c,key,true,voiceProgress);else await this.prepare(c,key);return true;
+    if(kind==='append')await this.evaluate(c,key,true,voiceProgress,!!voice);else await this.prepare(c,key);return true;
    }
    const wasQuestion=c.state==='clarifying';
    await execute(this.db,'INSERT OR IGNORE INTO intake_inputs(event_id,conversation_id,force_ready,text) VALUES (?,?,?,?)',key,c.id,wasQuestion?1:0,clean.text);
-   c=await this.load(c.id);await this.evaluate(c,key,wasQuestion,voiceProgress);return true;
+   c=await this.load(c.id);await this.evaluate(c,key,voice?false:wasQuestion,voiceProgress,!!voice);return true;
   }finally{if(voice)await this.finishProgress(chat.id,voiceProgress);}
  }
 }

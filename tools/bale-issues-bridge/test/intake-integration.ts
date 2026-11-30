@@ -73,13 +73,15 @@ try{
  await click('ready',8);
  await message('/done',8);
  assert.equal((await current(8))!.state,'collecting','empty reports cannot enter analysis through old buttons or /done');
+ const savedFlags={AI_ENABLED:env.AI_ENABLED,AI_API_TOKEN:env.AI_API_TOKEN,AI_ENDPOINT:env.AI_ENDPOINT,AI_MODEL:env.AI_MODEL,AI_VISION_ENABLED:env.AI_VISION_ENABLED,AI_INPUT_TOMAN_PER_MILLION:env.AI_INPUT_TOMAN_PER_MILLION,AI_OUTPUT_TOMAN_PER_MILLION:env.AI_OUTPUT_TOMAN_PER_MILLION,AI_REPORT_BUDGET_TOMAN:env.AI_REPORT_BUDGET_TOMAN};
+ Object.assign(env,{AI_ENABLED:'true',AI_API_TOKEN:'mock',AI_ENDPOINT:'https://model.test/v1/chat/completions',AI_MODEL:'mock',AI_INPUT_TOMAN_PER_MILLION:'800',AI_OUTPUT_TOMAN_PER_MILLION:'4600',AI_REPORT_BUDGET_TOMAN:'100'});
  let transcriptions=0;
  env.AI={run:async(model,input)=>{
   assert.equal(model,'@cf/openai/whisper-large-v3-turbo');
   assert.equal(input.language,'fa');
   assert.ok(sent.some(s=>s.data.chat_id===7&&String(s.data.text).startsWith('⏳ ویس رسید')));
   transcriptions++;
-  return {text:'وقتی پنل تحلیل را می‌بندم، موقعیت مطالعه به ابتدای صفحه می‌رود.'};
+  return {text:'پنل تخلیل بسته میسه جای مطالعه اول میره'};
  }};
  const voiceUpdate=await message('',7,{voice:{file_id:'voice',duration:1000}});
  assert.equal((await current(7))!.state,'preview');
@@ -90,9 +92,15 @@ try{
  assert.equal(transcriptions,1,'duplicate voice does not transcribe again');
  await message('',7,{voice:{file_id:'second-voice',duration:15000}});
  assert.equal(transcriptions,2,'undocumented Bale duration must not reject short downloads');
+ aiBad=true;
+ await message('',9,{voice:{file_id:'garbled'}});
+ assert.equal((await current(9))!.state,'collecting');
+ assert.equal((await current(9))!.context,'','raw transcription is never offered for approval');
+ assert.ok(sent.some(s=>s.data.chat_id===9&&String(s.data.text).includes('با اطمینان مرتب کنم')));
+ aiBad=false;
  delete env.AI;
  // Photo-only intake must reach the model when the user finishes, without a caption form.
- const savedFlags={AI_ENABLED:env.AI_ENABLED,AI_API_TOKEN:env.AI_API_TOKEN,AI_ENDPOINT:env.AI_ENDPOINT,AI_MODEL:env.AI_MODEL,AI_VISION_ENABLED:env.AI_VISION_ENABLED,AI_INPUT_TOMAN_PER_MILLION:env.AI_INPUT_TOMAN_PER_MILLION,AI_OUTPUT_TOMAN_PER_MILLION:env.AI_OUTPUT_TOMAN_PER_MILLION,AI_REPORT_BUDGET_TOMAN:env.AI_REPORT_BUDGET_TOMAN};
+
  Object.assign(env,{AI_ENABLED:'true',AI_API_TOKEN:'mock',AI_ENDPOINT:'https://model.test/v1/chat/completions',AI_MODEL:'mock',AI_VISION_ENABLED:'true',AI_INPUT_TOMAN_PER_MILLION:'800',AI_OUTPUT_TOMAN_PER_MILLION:'4600',AI_REPORT_BUDGET_TOMAN:'100'});
  await message('',5,{photo:[{file_id:'photo-only',file_size:6,width:100,height:100}]});assert.equal((await current(5))!.context,'');const beforeImage=paid;await click('ready',5);assert.equal(paid,beforeImage+1);assert.equal((await current(5))!.state,'preview');aiVagueImage=true;await message('',6,{photo:[{file_id:'ambiguous-photo',file_size:6,width:100,height:100}]});await click('ready',6);assert.equal((await current(6))!.state,'clarifying','finishing uploads is not consent to skip a core ambiguity');await click('ready',6);assert.equal((await current(6))!.state,'preview','explicit skip still continues with known information');aiVagueImage=false;Object.assign(env,savedFlags);paid=0;
  const aiEnv={...env,AI_ENABLED:'true',AI_API_TOKEN:'mock',AI_ENDPOINT:'https://model.test/v1/chat/completions',AI_MODEL:'mock-small',AI_INPUT_TOMAN_PER_MILLION:'800',AI_OUTPUT_TOMAN_PER_MILLION:'4600',AI_REPORT_BUDGET_TOMAN:'100'};
