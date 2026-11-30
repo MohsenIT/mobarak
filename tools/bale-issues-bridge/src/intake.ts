@@ -225,7 +225,7 @@ export class Intake {
    if(voice){
     const result=await transcribeVoice(this.bridge.api,this.bridge.env.AI!,voice);
     if('error' in result){
-     await this.say(key,chat.id,result.error==='too_long'?'این ویس برای ثبت گزارش طولانی یا حجیمه. لطفاً کوتاه‌تر بفرست یا متن رو بنویس.':'نتونستم ویس رو به متن قابل استفاده تبدیل کنم. دوباره بفرست یا متن رو بنویس.');
+     await this.say(key,chat.id,result.error==='too_large'?'حجم ویس بیشتر از ۱ مگابایته. لطفاً ویس کوچک‌تری بفرست.':result.error==='transcript_too_long'?'متن ویس از ظرفیت یک گزارش بیشتره. لطفاً کوتاه‌تر بفرست.':'نتونستم ویس رو به متن قابل استفاده تبدیل کنم. دوباره بفرست یا متن رو بنویس.');
      return true;
     }
     text=[result.text,text].filter(Boolean).join('\n');

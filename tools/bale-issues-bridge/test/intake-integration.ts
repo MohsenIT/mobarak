@@ -76,15 +76,15 @@ try{
   transcriptions++;
   return {text:'وقتی پنل تحلیل را می‌بندم، موقعیت مطالعه به ابتدای صفحه می‌رود.'};
  }};
- const voiceUpdate=await message('',7,{voice:{file_id:'voice',duration:8}});
+ const voiceUpdate=await message('',7,{voice:{file_id:'voice',duration:1000}});
  assert.equal((await current(7))!.state,'preview');
  assert.match((await current(7))!.context,/موقعیت مطالعه/);
  assert.equal(issues,1,'voice still requires approval before publication');
  assert.ok(sent.some(s=>s.method==='deleteMessage'&&s.data.chat_id===7));
  await bridge.onBale(voiceUpdate);
  assert.equal(transcriptions,1,'duplicate voice does not transcribe again');
- await message('',7,{voice:{file_id:'long-voice',duration:100}});
- assert.equal(transcriptions,1);
+ await message('',7,{voice:{file_id:'second-voice',duration:15000}});
+ assert.equal(transcriptions,2,'undocumented Bale duration must not reject short downloads');
  delete env.AI;
  // Photo-only intake must reach the model when the user finishes, without a caption form.
  const savedFlags={AI_ENABLED:env.AI_ENABLED,AI_API_TOKEN:env.AI_API_TOKEN,AI_ENDPOINT:env.AI_ENDPOINT,AI_MODEL:env.AI_MODEL,AI_VISION_ENABLED:env.AI_VISION_ENABLED,AI_INPUT_TOMAN_PER_MILLION:env.AI_INPUT_TOMAN_PER_MILLION,AI_OUTPUT_TOMAN_PER_MILLION:env.AI_OUTPUT_TOMAN_PER_MILLION,AI_REPORT_BUDGET_TOMAN:env.AI_REPORT_BUDGET_TOMAN};
