@@ -18,7 +18,7 @@ async function cloudflareReport(ai:NonNullable<AIEnv['AI']>,request:Record<strin
  let timer:ReturnType<typeof setTimeout>|undefined;
  try{
   const response=await Promise.race([
-   ai.run(QWEN_MODEL,{...input,chat_template_kwargs:{enable_thinking:false}}),
+   ai.run(QWEN_MODEL,{...input,reasoning_effort:'low',store:false}),
    new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(Error('qwen_timeout')),FALLBACK_WAIT_MS);})
   ]) as {response?:string;choices?:{message?:{content?:string}}[]};
   const content=response.choices?.[0]?.message?.content??response.response;
@@ -76,7 +76,11 @@ export async function analyze(env:AIEnv,conversationId:string,eventKey:string,te
    model=QWEN_MODEL;
    input=0;output=0; // Binding does not consistently report usage; do not copy primary usage.
   }catch(error){
-   if(probeQwen)state=error instanceof Error&&error.message==='qwen_timeout'?'qwen_timeout':'qwen_failed';
+   if(probeQwen){
+    const message=error instanceof Error?error.message:'';
+    const code=message.match(/\b[15]\d{3,4}\b/)?.[0];
+    state=message==='qwen_timeout'?'qwen_timeout':message==='qwen_invalid_response'?'qwen_invalid_response':code?'qwen_error_'+code:error instanceof SyntaxError?'qwen_invalid_json':'qwen_failed';
+   }
   }
  }
  if(state==='done'||state==='done_qwen'){
