@@ -406,6 +406,22 @@ test('a named context jumps to its reading range and استجابت finds the re
   await expect(surface.locator('[data-search-address="2:186"]')).toBeVisible();
 });
 
+for (const width of [320, 390, 1024]) {
+  test(`search settings fit in the surah browser at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/s/2');
+    await expect(page.locator('.startup-splash')).toHaveCount(0);
+    const surface = page.locator('[data-search-workspace]');
+    if (!await surface.isVisible()) await page.locator('.reader-surah-link').click();
+    await surface.locator('.phase3-settings-trigger').click();
+    await expect.poll(() => surface.evaluate(element => {
+      const panel = element.getBoundingClientRect();
+      const menu = element.querySelector('.phase3-settings > .reader-display-menu').getBoundingClientRect();
+      return menu.left >= panel.left && menu.right <= panel.right;
+    })).toBe(true);
+  });
+}
+
 test('search settings travel with the query while research visibility remains a local preference', async ({ page }) => {
   await page.goto(`/q?q=${encodeURIComponent('صبر نصر')}&h=0`);
   const surface = page.locator('[data-search-workspace]');

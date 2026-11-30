@@ -2038,14 +2038,15 @@ html[data-app-update] .reader-toolbar { padding-top:0.5rem !important; }
 
 /* The search surface and its internal columns respond independently. */
 [data-search-workspace] .search-and-go-body { container: search-workspace / inline-size; }
-[data-search-workspace] .search-and-go-header { position: relative; }
+[data-search-workspace] .search-and-go-header { position: relative; container-type: inline-size; }
 .search-workspace-settings-host { flex: none; }
 [data-search-workspace] .search-page-input:has(.search-workspace-settings-host) { padding-inline-end: 6px; }
 .phase3-settings > .reader-display-menu {
   position: absolute;
   inset-block-start: calc(100% + 7px);
   inset-inline-end: 4px;
-  width: min(300px, calc(100vw - 76px));
+  /* Leave room for the help button, grid gap, and trigger inset. */
+  width: min(300px, calc(100cqi - 56px));
   max-height: min(420px, calc(var(--search-and-go-height, 100dvh) - 72px));
   z-index: 8;
 }

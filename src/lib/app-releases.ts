@@ -3,9 +3,10 @@ export type ReleaseChangeKind=typeof RELEASE_CHANGE_KINDS[number]
 export interface AppRelease { version:string; date:string; title:string; changes:string[];changeKinds?:ReleaseChangeKind[] }
 /** Newest first. Append a versioned entry for each user-facing release; retain history. */
 export const APP_RELEASES:AppRelease[]=[{
-  version:'0.6.2',date:'2026-11-30',title:'شروع پایدار مطالعه در اتصال ضعیف',changeKinds:['fix','fix'],changes:[
+  version:'0.6.2',date:'2026-11-30',title:'شروع پایدار مطالعه در اتصال ضعیف',changeKinds:['fix','fix','fix'],changes:[
     'وقتی فایل‌های مطالعه روی دستگاه موجودند، برنامه بدون انتظار برای پاسخ سرور باز می‌شود.',
     'متن صفحهٔ آغازین با قلم اصلی ظاهر می‌شود و در صورت نبود فایل‌های لازم، امکان تلاش دوباره وجود دارد.',
+    'پنل تنظیمات جست‌وجو در صفحه‌های باریک به‌طور کامل دیده می‌شود.',
   ],
 },{
   version:'0.6.1',date:'2026-11-28',title:'منوی خلوت‌تر، دسترسی ساده‌تر',changeKinds:['improvement','improvement','feature','feature'],changes:[

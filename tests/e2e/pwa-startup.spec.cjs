@@ -2,6 +2,11 @@ const { test, expect } = require('@playwright/test');
 const { createServer, request } = require('node:http');
 
 test.use({ serviceWorkers: 'allow' });
+test.beforeEach(async ({ request }) => {
+  const version = await request.get('/api/version');
+  test.skip(version.status() === 404, 'The static installer has no version endpoint or service worker.');
+  expect(version.ok()).toBe(true);
+});
 
 async function readerProxy(baseURL, legacyURL) {
   const current = new URL(baseURL);
