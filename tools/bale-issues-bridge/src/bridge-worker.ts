@@ -1,3 +1,4 @@
+import {transcribeNevisa} from './nevisa.ts';
 import {probeNova,transcribeBytes} from './voice.ts';
 import {analyze} from './ai-intake.ts';
 import {mediaResponse} from './attachments.ts';
@@ -27,6 +28,11 @@ async function admin(request:Request,env:BridgeEnv,ctx:Context,path:string):Prom
   if(source instanceof Response&&!source.ok)return json({error:'sample_unavailable',status:source.status},502);
   const bytes=await body(source);
   const mode=request.headers.get('X-ASR-Probe');
+  if(mode==='nevisa'&&source instanceof Response){
+   if(!env.NEVISA_API_KEY)return json({error:'nevisa_key_unavailable'},503);
+   const text=await transcribeNevisa(env.DB,'probe-'+crypto.randomUUID(),env.NEVISA_API_KEY,bytes,env.NEVISA_ASR_ENGINE,30000);
+   return json({state:text?'done':'unavailable',text,latency_ms:Date.now()-started});
+  }
   const result=mode==='nova'&&source instanceof Response
    ?await probeNova(env.AI,bytes).catch(()=>({error:'unavailable'}))
    :await transcribeBytes(env.AI,bytes,mode==='baseline');
@@ -73,7 +79,7 @@ export default {
  async fetch(request:Request,env:BridgeEnv,ctx:Context):Promise<Response>{
   const path=new URL(request.url).pathname;
   if(env.INTAKE_ENABLED==='true'&&path.startsWith('/media/')&&request.method==='GET')return mediaResponse(env.DB,path.slice(7));
-  if(path==='/health'&&request.method==='GET')return json({service:'bale-github-bridge',stage:'bridge',bridge_enabled:env.BRIDGE_ENABLED==='true',bale_transport:env.BALE_TRANSPORT??'webhook',intake_enabled:env.INTAKE_ENABLED==='true',ai_enabled:env.AI_ENABLED==='true'&&!!env.AI_API_TOKEN&&!!env.AI_ENDPOINT&&(Number(env.AI_REPORT_BUDGET_TOMAN)>0||env.AI_FREE_ONLY==='true')});
+  if(path==='/health'&&request.method==='GET')return json({service:'bale-github-bridge',stage:'bridge',speech_provider:env.NEVISA_ASR_ENABLED==='true'&&!!env.NEVISA_API_KEY?'nevisa':env.AI?'whisper':'unavailable',bridge_enabled:env.BRIDGE_ENABLED==='true',bale_transport:env.BALE_TRANSPORT??'webhook',intake_enabled:env.INTAKE_ENABLED==='true',ai_enabled:env.AI_ENABLED==='true'&&!!env.AI_API_TOKEN&&!!env.AI_ENDPOINT&&(Number(env.AI_REPORT_BUDGET_TOMAN)>0||env.AI_FREE_ONLY==='true')});
   try{
    if(path.startsWith('/admin/'))return await admin(request,env,ctx,path);
    if(request.method!=='POST')return json({error:'not_found'},404);

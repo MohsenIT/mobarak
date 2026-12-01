@@ -350,12 +350,12 @@ export class Intake {
   let voiceProgress:number|undefined;
   if(voice){
    const ai=this.bridge.env.AI;
-   if(!ai){await this.say(key,chat.id,'فعلاً تبدیل پیام صوتی در دسترس نیست. لطفاً متن گزارش رو بفرست.');return true;}
+   if(!ai&&!(this.bridge.env.NEVISA_ASR_ENABLED==='true'&&this.bridge.env.NEVISA_API_KEY)){await this.say(key,chat.id,'فعلاً تبدیل پیام صوتی در دسترس نیست. لطفاً متن گزارش رو بفرست.');return true;}
    voiceProgress=(await this.progress(chat.id,key,'⏳ پیام صوتی رسید. دارم متنش رو آماده می‌کنم…'))?.message_id;
   }
   try{
    if(voice){
-    const result=await transcribeVoice(this.bridge.api,this.bridge.env.AI!,voice);
+    const result=await transcribeVoice(this.bridge.api,this.bridge.env,voice,key);
     if('error' in result){
      await this.say(key,chat.id,result.error==='too_large'?'حجم پیام صوتی بیشتر از ۱ مگابایته. لطفاً پیام کوتاه‌تری بفرست.':result.error==='transcript_too_long'?'متن پیام صوتی برای یک گزارش طولانیه. لطفاً کوتاه‌ترش کن.':'نتونستم پیام صوتی رو به متن تبدیل کنم. دوباره بفرست یا توضیحت رو بنویس.');
      return true;

@@ -1,3 +1,4 @@
+import {transcribeNevisa} from './nevisa.ts';
 import type {APIs} from './api.ts';
 import type {AIEnv} from './ai-intake.ts';
 import {downloadBaleFile,encodeBase64} from './attachments.ts';
@@ -5,13 +6,17 @@ import {downloadBaleFile,encodeBase64} from './attachments.ts';
 export interface VoiceFile {file_id:string;file_size?:number;duration?:number}
 const MAX_BYTES=1024*1024;
 
-export async function transcribeVoice(api:APIs,ai:NonNullable<AIEnv['AI']>,file:VoiceFile):Promise<{text:string}|{error:'too_large'|'transcript_too_long'|'unavailable'}>{
+export async function transcribeVoice(api:APIs,env:AIEnv,file:VoiceFile,event:string):Promise<{text:string}|{error:'too_large'|'transcript_too_long'|'unavailable'}>{
  // Bale Voice does not document duration units; enforce size while downloading.
  if(typeof file.file_id!=='string'||!file.file_id)return {error:'unavailable'};
  const audio=await downloadBaleFile(api,file.file_id,MAX_BYTES,6000);
  if(typeof audio==='string')return {error:audio==='too_large'?'too_large':'unavailable'};
  if(!audio.length)return {error:'unavailable'};
- return transcribeBytes(ai,audio);
+ if(env.NEVISA_ASR_ENABLED==='true'&&env.NEVISA_API_KEY){
+  const text=await transcribeNevisa(env.DB,event,env.NEVISA_API_KEY,audio,env.NEVISA_ASR_ENGINE);
+  if(text)return text.length>2800?{error:'transcript_too_long'}:{text};
+ }
+ return env.AI?transcribeBytes(env.AI,audio):{error:'unavailable'};
 }
 
 export async function transcribeBytes(ai:NonNullable<AIEnv['AI']>,audio:Uint8Array,baseline=false):Promise<{text:string}|{error:'too_large'|'transcript_too_long'|'unavailable'}>{

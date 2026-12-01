@@ -1,3 +1,4 @@
+import {transcribeNevisa} from '../src/nevisa.ts';
 // Local only. No public messages, real credentials or paid model calls.
 import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
 import {readFile} from 'node:fs/promises';
@@ -16,6 +17,30 @@ try{
  const env:BridgeEnv={DB:countedDB,BALE_TOKEN:'test',GITHUB_TOKEN:'test',GITHUB_REPO:'example/project',BALE_CHANNEL_ID:'100',BALE_GROUP_ID:'200',BALE_CHANNEL_USERNAME:'channel',BALE_BOT_ID:'99',BALE_WEBHOOK_SECRET:'b',GITHUB_WEBHOOK_SECRET:'g',ADMIN_SECRET:'a',BRIDGE_ENABLED:'true',INTAKE_ENABLED:'true',PUBLIC_BASE_URL:'https://bridge.test',GITHUB_GOVERNANCE_READY:'true'};
  const sent:{method:string;data:Record<string,unknown>}[]=[];let sequence=100,issues=0,paid=0;let denyCreate=false;let aiBad=false;let aiBalance=false;let aiVagueImage=false;let comments=0;let photoBytes=new Uint8Array([255,216,255,1,2,3]);let photoPath='photos/test.jpg';
  const issue={id:50,number:42,title:'',body:'',state:'open',html_url:'https://github.com/example/project/issues/42',labels:[],updated_at:'2026-11-11T12:00:00Z'};
+ let nevisaUploads=0,nevisaPolls=0;
+ const modelFetch=globalThis.fetch;
+ globalThis.fetch=async(input,init)=>{
+  const url=new URL(String(input));
+  if(url.origin!=='https://persianspeech.com')return modelFetch(input,init);
+  assert.equal(new Headers(init?.headers).get('X-API-Key'),'nevisa-test-key');
+  assert.equal(init?.redirect,'manual');
+  if(url.pathname==='/api/jobs/upload/'){
+   nevisaUploads++;
+   assert.ok(init?.body instanceof FormData);
+   assert.equal(init.body.get('language'),'fa');
+   assert.equal(init.body.get('engine'),'nevisa-file');
+   assert.equal((init.body.get('audio') as File).name,'report.ogg');
+   return Response.json({created:[{job_key:'job-test'}],errors:[]});
+  }
+  assert.equal(url.pathname,'/api/jobs/job-test/');
+  nevisaPolls++;
+  return Response.json(nevisaPolls===1?{status:'processing'}:{status:'completed',result_text:'متن نمونه'});
+ };
+ const audioFixture=new TextEncoder().encode('OggS-test-data');
+ assert.equal(await transcribeNevisa(env.DB,'sample-audio','nevisa-test-key',audioFixture),'متن نمونه');
+ assert.equal(await transcribeNevisa(env.DB,'sample-audio','nevisa-test-key',audioFixture),'متن نمونه');
+ assert.equal(nevisaUploads,1,'provider upload must not consume credit twice on replay');
+ globalThis.fetch=modelFetch;
  globalThis.fetch=async(input:RequestInfo|URL,init?:RequestInit)=>{
   const url=new URL(String(input));const data=typeof init?.body==='string'?JSON.parse(init.body):{};
   if(url.hostname==='model.test'||url.hostname==='coarena.ai'){assert.equal(init?.redirect,'manual');paid++;if(aiBalance)return Response.json({error:{code:'insufficient_balance'}},{status:429});if(aiBad)return new Response('bad',{status:503});return Response.json({choices:[{message:{content:JSON.stringify({...rules('وقتی پنل تحلیل بسته می‌شود موقعیت مطالعه به ابتدای صفحه می‌رود.'),environment:{browser:'imaginary'},...(aiVagueImage?{needs_clarification:true,next_question:'کدام قسمت تصویر مشکل دارد؟',missing_critical_info:['شرح مشکل']}: {})})}}],usage:{prompt_tokens:120,completion_tokens:80}});}

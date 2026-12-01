@@ -2,7 +2,7 @@ import {visionImages,type VisionImage} from './attachments.ts';
 import {execute,one,type Database} from './db.ts';
 import {relevantKnowledge} from './knowledge.ts';
 import {rules,validateReport,type Report} from './intake-domain.ts';
-export interface AIEnv {DB:Database;AI?:{run(model:string,input:Record<string,unknown>):Promise<unknown>};AI_ENABLED?:string;AI_API_TOKEN?:string;AI_ENDPOINT?:string;AI_MODEL?:string;AI_INPUT_TOMAN_PER_MILLION?:string;AI_OUTPUT_TOMAN_PER_MILLION?:string;AI_REPORT_BUDGET_TOMAN?:string;AI_REASONING_EFFORT?:string;AI_TIMEOUT_MS?:string;AI_FREE_ONLY?:string;AI_VISION_ENABLED?:string;}
+export interface AIEnv {DB:Database;NEVISA_API_KEY?:string;NEVISA_ASR_ENABLED?:string;NEVISA_ASR_ENGINE?:'nevisa-file'|'nevisa-fusion'|'nevisa-live';AI?:{run(model:string,input:Record<string,unknown>):Promise<unknown>};AI_ENABLED?:string;AI_API_TOKEN?:string;AI_ENDPOINT?:string;AI_MODEL?:string;AI_INPUT_TOMAN_PER_MILLION?:string;AI_OUTPUT_TOMAN_PER_MILLION?:string;AI_REPORT_BUDGET_TOMAN?:string;AI_REASONING_EFFORT?:string;AI_TIMEOUT_MS?:string;AI_FREE_ONLY?:string;AI_VISION_ENABLED?:string;}
 export const INPUT_RESERVE=6500,OUTPUT_RESERVE=1100;
 const number=(v:string|undefined)=>{const n=Number(v);return Number.isFinite(n)&&n>0?n:0;};
 export function intakeRequest(env:AIEnv,text:string,images:VisionImage[]=[]):Record<string,unknown>{

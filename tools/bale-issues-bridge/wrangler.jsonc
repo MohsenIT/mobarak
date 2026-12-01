@@ -26,6 +26,7 @@
     "INTAKE_ENABLED": "true",
     "PUBLIC_BASE_URL": "https://mobarak-issues-bridge.mobarak-issues-cbf441aa.workers.dev",
     "GITHUB_GOVERNANCE_READY": "true",
+    "NEVISA_ASR_ENABLED": "true",
     "AI_ENABLED": "true",
     "AI_REPORT_BUDGET_TOMAN": "0",
     "AI_MODEL": "gemini-3-8-flash",
