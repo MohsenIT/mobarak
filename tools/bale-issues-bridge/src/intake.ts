@@ -48,10 +48,10 @@ export class Intake {
   const reports=await rows<{number:number;title:string;state_reason:string|null;url:string}>(this.db,
    `SELECT number,title,state_reason,url FROM (SELECT i.* ${related}) WHERE state=? ORDER BY updated_at DESC,number DESC LIMIT 8 OFFSET ?`,chat,user,user,state,page*8);
   const buttons:Button[][]=reports.map(r=>[{text:'#'+r.number,url:r.url}]);
-  buttons.push([{text:state==='open'?`بسته‌ها (${closed})`:`بازها (${open})`,callback_data:state==='open'?'menu:closed:0':'menu:open:0'}]);
+  buttons.push([{text:state==='open'?`⚪ بسته‌ها (${closed})`:`🟢 بازها (${open})`,callback_data:state==='open'?'menu:closed:0':'menu:open:0'}]);
   const nav:Button[]=[];
-  if(page>0)nav.push({text:'قبلی',callback_data:`menu:${state}:${page-1}`});
-  if((page+1)*8<(state==='open'?open:closed))nav.push({text:'بعدی',callback_data:`menu:${state}:${page+1}`});
+  if(page>0)nav.push({text:'◀ قبلی',callback_data:`menu:${state}:${page-1}`});
+  if((page+1)*8<(state==='open'?open:closed))nav.push({text:'▶ بعدی',callback_data:`menu:${state}:${page+1}`});
   if(nav.length)buttons.push(nav);
   await this.say(key,chat,`📋 پیگیری‌های من\n${open} باز · ${closed} بسته‌شده\n\n`+reports.map(r=>`${state==='open'?'🟢 باز':r.state_reason==='completed'?'✅ انجام‌شده':'⚪ بسته‌شده'} #${r.number} — ${r.title.slice(0,120)}`).join('\n'),buttons);
  }
@@ -67,8 +67,10 @@ export class Intake {
   await this.clearButtons(c.chat_id,recent?.message_id);
  }
  async showEditor(c:Conversation,key:string){
-  const report=JSON.parse(c.report_json) as Report;
-  await this.say(key,c.chat_id,`متن زیر رو کپی کن، تغییر بده و برام بفرست.\n\n${report.title}\n\n${report.summary}`,[[this.button(c,ui.back,'back')]]);
+  await this.say(key,c.chat_id,ui.edit_prompt,[
+   [this.button(c,ui.title,'title'),this.button(c,ui.body,'body')],
+   [this.button(c,ui.back,'back')]
+  ]);
  }
  async hasReportInput(c:Conversation):Promise<boolean>{
   return !!c.context.trim()||!!await one(this.db,'SELECT id FROM intake_attachments WHERE conversation_id=? LIMIT 1',c.id);
@@ -82,7 +84,13 @@ export class Intake {
   if(c.state==='clarifying'){const options=JSON.parse(c.options_json) as string[];await this.say(key,c.chat_id,c.question??ui.generic_question,[...options.slice(0,4).map((v,i)=>[this.button(c,v,'answer',String(i))]),[this.button(c,ui.without,'ready'),this.button(c,ui.cancel,'cancel')]]);return;}
   if(c.state==='help'){await this.say(key,c.chat_id,(c.question??ui.no_help)+'\n\n'+ui.help_check,[[this.button(c,ui.solved,'solved'),this.button(c,ui.unresolved,'unresolved')]]);return;}
   if(c.state==='editing_full'){await this.showEditor(c,key);return;}
-  if(c.state.startsWith('editing_')){await this.say(key,c.chat_id,c.state==='editing_title'?ui.edit_title:c.state==='editing_body'?ui.edit_body:ui.edit_other,[[this.button(c,ui.back,'back')]]);return;}
+  if(c.state.startsWith('editing_')){
+   const report=JSON.parse(c.report_json) as Report;
+   const field=c.state==='editing_title'?report.title:c.state==='editing_body'?report.summary:'';
+   const prompt=c.state==='editing_title'?ui.edit_title:c.state==='editing_body'?ui.edit_body:ui.edit_other;
+   await this.say(key,c.chat_id,field?'متن فعلی:\n'+field+'\n\n────────\n'+prompt:prompt,[[this.button(c,ui.back,'back')]]);
+   return;
+  }
   if(c.state==='publishing'){await this.say(key,c.chat_id,ui.busy);return;}
   if(c.state==='preview'){await this.preview(c,key);return;}
   await this.say(key,c.chat_id,ui.send,await this.collectingButtons(c));
@@ -147,14 +155,14 @@ export class Intake {
   if(match&&!c.ignore_duplicate){
    const url=match.url;
    buttons=[[this.button(c,ui.same,'duplicate',String(match.number)),this.button(c,ui.different,'different')],[{text:ui.view,url}],[this.button(c,ui.cancel,'cancel')]];
-   await this.say('review:'+c.id+':'+key+':confirm',c.chat_id,summary+'\n\n'+ui.similar+`\n#${match.number} — ${match.title}\n\n`+ui.preview_notice,buttons);return;
+   await this.say('review:'+c.id+':'+key+':confirm',c.chat_id,summary+'\n\n'+ui.similar+`\n#${match.number} — ${match.title}\n\n`+'────────\n'+ui.preview_notice,buttons);return;
   }
   buttons=actions;
   if(c.state==='clarifying')for(const [i,label] of (JSON.parse(c.options_json) as string[]).entries())buttons.push([this.button(c,label,'answer',String(i))]);
   if(report.follow_up_question&&c.questions<c.question_limit)buttons.splice(1,0,[this.button(c,'💬 تکمیل','enrich')]);
   if(links.length)buttons.push([this.button(c,ui.remove_media,'remove_media')]);
   if(report.needs_clarification&&c.questions>=2&&c.question_limit===2)buttons.push([this.button(c,ui.more,'more')]);
-  await this.say('review:'+c.id+':'+key+':confirm',c.chat_id,summary+'\n\n'+(c.state==='clarifying'?(c.question??ui.generic_question)+' اگه نمی‌دونی، همین گزارش رو ثبت کن.\n\n':'')+ui.preview_notice+(report.privacy_flags.length?'\n'+ui.redacted:''),buttons);
+  await this.say('review:'+c.id+':'+key+':confirm',c.chat_id,summary+'\n\n'+(c.state==='clarifying'?(c.question??ui.generic_question)+' اگه نمی‌دونی، همین گزارش رو ثبت کن.\n\n':'')+'────────\n'+ui.preview_notice+(report.privacy_flags.length?'\n'+ui.redacted:''),buttons);
  }
  async publish(c:Conversation,event:number):Promise<void>{
   await execute(this.db,"UPDATE conversations SET state='publishing' WHERE id=? AND state IN ('preview','clarifying') AND revision=?",c.id,c.revision);
@@ -243,8 +251,8 @@ export class Intake {
     await this.clearButtons(chat.id,q.message?.message_id);
     c=await this.update(c,'editing_full');await this.showEditor(c,key);return true;
    }
-   if(['title','body','other'].includes(action)&&c.state==='preview'){c=await this.update(c,'editing_'+action);await this.show(c,key);return true;}
-   if(action==='back'&&(c.state.startsWith('editing_')||c.state==='preview')){c=await this.update(c,'preview');await this.prepare(c,key);return true;}
+   if(['title','body','other'].includes(action)&&['preview','editing_full'].includes(c.state)){await this.clearButtons(chat.id,q.message?.message_id);c=await this.update(c,'editing_'+action);await this.show(c,key);return true;}
+   if(action==='back'&&(c.state.startsWith('editing_')||c.state==='preview')){await this.clearButtons(chat.id,q.message?.message_id);c=await this.update(c,'preview');await this.prepare(c,key);return true;}
    if(action==='solved'&&c.state==='help'){await this.update(c,'resolved');await this.say(key,chat.id,ui.resolved,this.menu());return true;}
    if(action==='unresolved'&&c.state==='help'){const r=rules(c.context);r.intent='bug';r.needs_clarification=true;r.next_question=ui.generic_question;c=await this.update(c,'clarifying',c.context,r);await execute(this.db,'UPDATE conversations SET question=?,questions=questions+1 WHERE id=?',ui.generic_question,c.id);await this.show(await this.load(c.id),key);return true;}
    if(action==='answer'&&c.state==='clarifying'){
@@ -363,7 +371,7 @@ export class Intake {
    const clean=redact(text);
    await execute(this.db,'UPDATE conversations SET expires_at=? WHERE id=?',time()+86400,c.id);
    const replace=clean.text.match(/^(?:عبارت|کلمه)?\s*«([^»]+)»\s*(?:رو|را)?\s*(?:با|به)\s*«([^»]+)»\s*(?:عوض کن|تغییر بده|جایگزین کن)[.!؟]?$/u);
-   if(replace&&['preview','clarifying'].includes(c.state)){
+   if(replace&&['preview','clarifying','editing_full'].includes(c.state)){
     const [,before,after]=replace;
     const report=JSON.parse(c.report_json) as Report;
     if(!report.title.includes(before)&&!report.summary.includes(before)){
@@ -375,17 +383,7 @@ export class Intake {
     c=await this.update(c,'preview',change(c.context),revised);
     await this.prepare(c,key);return true;
    }
-   if(c.state==='editing_full'&&!voice){
-    const [title,...body]=clean.text.split('\n');
-    const summary=body.join('\n').trim();
-    if(!title.trim()||title.length>120||!summary){await this.showEditor(c,key);return true;}
-    const report=JSON.parse(c.report_json) as Report;
-    if(summary!==report.summary){
-     report.current_behavior='';report.expected_behavior='';report.reproduction_steps=[];
-    }
-    c=await this.update(c,'preview',summary,{...report,title:title.trim(),summary});
-    await this.prepare(c,key);return true;
-   }
+   if(c.state==='editing_full'){await this.showEditor(c,key);return true;}
    if(c.state.startsWith('editing_')){
     const kind=c.state==='editing_title'?'title':c.state==='editing_body'?'body':'append';
     await execute(this.db,'INSERT OR IGNORE INTO intake_inputs(event_id,conversation_id,force_ready,text,kind) VALUES (?,?,?,?,?)',key,c.id,1,kind==='title'?clean.text.slice(0,120):clean.text,kind);

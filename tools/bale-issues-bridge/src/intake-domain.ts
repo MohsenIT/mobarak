@@ -110,5 +110,5 @@ export function compactPreview(report:Report,images:number):string{
  const opening=summary.match(/^([^.!؟\n]+)[.!؟\n]+\s*(.+)$/s);
  const description=opening&&comparableText(opening[1])===comparableText(title)?opening[2]:summary;
  const same=comparableText(title)===comparableText(description);
- return `${report.intent==='feature'?'💡 پیشنهاد':report.intent==='content'?'📖 اشکال محتوایی':'📝 گزارش'}\n\n${title}${same?'':'\n'+description.slice(0,320)}${report.environment.platform?'\nمحیط: '+report.environment.platform:''}${images?'\n📎 '+images+' تصویر':''}${report.needs_human_review?'\n'+ui.content_review:''}`;
+ return `${report.intent==='feature'?'💡 پیشنهاد':report.intent==='content'?'📖 اشکال محتوایی':'📝 گزارش'}\n\nعنوان: ${title}${same?'':'\n\nتوضیح:\n'+description.slice(0,320)}${report.environment.platform?'\nمحیط: '+report.environment.platform:''}${images?'\n📎 '+images+' تصویر':''}${report.needs_human_review?'\n'+ui.content_review:''}`;
 }

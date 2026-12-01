@@ -171,7 +171,7 @@ export class Bridge {
   let saved:IssueRow|undefined;
   try{saved=await this.syncIssue(issue,'report:'+id,draft.chat_id);}catch{/* Independent sync event retries safely. */}
 
-  await this.say('report-result:'+id,draft.chat_id,this.env.INTAKE_ENABLED==='true'?`${ui.success}\nشماره گزارش: #${issue.number}${saved?.channel_post_id?'':'\nلینک گفت‌وگو هنوز آماده نیست.'}`:`گزارش #${issue.number} ثبت شد.\n${issue.html_url}\n${this.postLink(saved?.channel_post_id??0)}\nنتیجه و تغییر وضعیت را همین‌جا دریافت می‌کنید.`,this.env.INTAKE_ENABLED==='true'?[[{text:ui.view,url:issue.html_url},{text:'کانال گزارش‌ها',url:this.postLink(saved?.channel_post_id??0)},{text:ui.mine,callback_data:'menu:mine'}],[{text:ui.new_short,callback_data:'menu:new'}]]:undefined);
+  await this.say('report-result:'+id,draft.chat_id,this.env.INTAKE_ENABLED==='true'?`${ui.success}\nشماره گزارش: #${issue.number}${saved?.channel_post_id?'':'\nلینک گفت‌وگو هنوز آماده نیست.'}`:`گزارش #${issue.number} ثبت شد.\n${issue.html_url}\n${this.postLink(saved?.channel_post_id??0)}\nنتیجه و تغییر وضعیت را همین‌جا دریافت می‌کنید.`,this.env.INTAKE_ENABLED==='true'?[[{text:ui.view,url:issue.html_url},{text:'📢 کانال گزارش‌ها',url:this.postLink(saved?.channel_post_id??0)},{text:ui.mine,callback_data:'menu:mine'}],[{text:ui.new_short,callback_data:'menu:new'}]]:undefined);
  }
  async isReporter(number:number,chat:number):Promise<boolean>{
   return !!await one(this.env.DB,'SELECT number FROM issues WHERE number=? AND reporter_chat_id=?',number,chat);
