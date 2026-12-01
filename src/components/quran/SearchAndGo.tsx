@@ -16,7 +16,7 @@ import SurahShortcuts from './SurahShortcuts'
 import { DictationInput } from './DictationInput'
 import QuranSearch from './QuranSearch'
 import QuranText from './QuranText'
-import { searchPopupName } from './search-popup'
+import { searchPopupName, watchSearchPopupOutside } from './search-popup'
 import { usePinPress } from './usePinPress'
 
 const searchExamples = ['س 20', 'اسما الحسنی', 'طه 40', 'صبر', 'صفحه 42', 'جزء 30', 'لا تخف', 'سیاق طه:3']
@@ -135,23 +135,7 @@ export default function SearchAndGo({ meta, currentSurah, pinned, recent, onTogg
   const [settingsHost, setSettingsHost] = useState<HTMLDivElement | null>(null)
   useEffect(() => {
     if (!surface || !SEARCH_AND_GO_PHASE_3) return
-    const dismissOutside = (event: MouseEvent | PointerEvent) => {
-      const popup = surface.querySelector<HTMLDetailsElement>(`details[name="${searchPopupName}"][open]`)
-      if (!popup || !(event.target instanceof Node) || popup.contains(event.target)) return
-      event.preventDefault()
-      event.stopPropagation()
-      // Keep the popup open through pointerdown so the click cannot land on the control behind it.
-      if (event.type === 'click') {
-        popup.open = false
-        popup.querySelector('summary')?.focus({ preventScroll: true })
-      }
-    }
-    document.addEventListener('pointerdown', dismissOutside, true)
-    document.addEventListener('click', dismissOutside, true)
-    return () => {
-      document.removeEventListener('pointerdown', dismissOutside, true)
-      document.removeEventListener('click', dismissOutside, true)
-    }
+    return watchSearchPopupOutside(surface)
   }, [surface])
   const back = useRef<HTMLButtonElement>(null)
   const trigger = useRef<HTMLElement>(null)

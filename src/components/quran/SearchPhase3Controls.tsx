@@ -65,17 +65,42 @@ function positionFilterPopup(event: ToggleEvent<HTMLDetailsElement>) {
 
 export function SearchWorkspaceSort({ config, onConfig }: WorkspaceConfigProps) {
   const sort = config.sorts[0] ?? 'mushaf'
-  const reversed = config.reverseSort ?? false
-  const isRelevance = sort === 'relevance'
-  const SortIcon = isRelevance ? (reversed ? ArrowDownNarrowWide : ArrowDownWideNarrow) : reversed ? ArrowDown10 : ArrowDown01
-  const directionLabel = t(isRelevance ? reversed ? 'searchP3.lowToHigh' : 'searchP3.mostRelevantFirst' : reversed ? 'searchP3.reverse' : 'searchP3.forward')
+  return <ResultSort value={sort} reversed={config.reverseSort ?? false} numeric={sort === 'relevance'}
+    forwardLabel={sort === 'relevance' ? t('searchP3.mostRelevantFirst') : undefined}
+    options={(['mushaf', 'relevance'] as const).map(value => ({
+      value,
+      shortLabel: t(`searchP3.sortShort.${value}`),
+      label: t(`searchP3.sort.${value}`),
+      buttonLabel: t(value === 'relevance' ? 'searchP3.sort.relevance' : 'searchP3.sortShort.mushaf'),
+    }))}
+    onSort={value => onConfig({ ...config, sorts: [value, value === 'mushaf' ? 'relevance' : 'mushaf'] })}
+    onReverse={reverse => onConfig({ ...config, reverseSort: reverse || undefined })} />
+}
+
+export function ResultSort<Sort extends string>({ value, options, reversed, numeric, forwardLabel, onSort, onReverse }: {
+  value: Sort
+  options: readonly { value: Sort; label: string; shortLabel?: string; buttonLabel?: string }[]
+  reversed: boolean
+  numeric: boolean
+  forwardLabel?: string
+  onSort: (value: Sort) => void
+  onReverse: (reverse: boolean) => void
+}) {
+  const icons = numeric ? [ArrowDownWideNarrow, ArrowDownNarrowWide] : [ArrowDown01, ArrowDown10]
+  const directions = numeric
+    ? [t('searchP3.highToLow'), t('searchP3.lowToHigh')]
+    : [t('searchP3.forward'), t('searchP3.reverse')]
+  const SortIcon = icons[Number(reversed)]
+  const directionLabel = reversed ? directions[1] : forwardLabel ?? directions[0]
+  const selectedLabel = options.find(option => option.value === value)?.label
   return <details name={searchPopupName} className="phase3-sort" data-phase3-sort onKeyDown={dismissPopup}>
     <summary className="chip"
-      aria-label={`${t('searchP3.sort')}، ${t(`searchP3.sort.${sort}`)}، ${directionLabel}`}>
+      aria-label={`${t('searchP3.sort')}، ${selectedLabel}، ${directionLabel}`}>
       <SortIcon className="phase3-sort-icon" size={16} aria-hidden="true" />
       <span className="phase3-sort-value" aria-hidden="true">
-        {(['mushaf', 'relevance'] as const).map(value =>
-          <span key={value} data-inactive={sort !== value || undefined}>{t(`searchP3.sortShort.${value}`)}</span>)}
+        {options.map(option => <span key={option.value} data-inactive={value !== option.value || undefined}>
+          {option.shortLabel ?? option.label}
+        </span>)}
       </span>
     </summary>
     <div className="reader-display-menu">
@@ -83,30 +108,28 @@ export function SearchWorkspaceSort({ config, onConfig }: WorkspaceConfigProps) 
         <section>
           <h3><ArrowDownUp size={16} aria-hidden="true" />{t('searchP3.sort')}</h3>
           <div className="reader-display-modes" role="group" aria-label={t('searchP3.sort')}>
-            {(['mushaf', 'relevance'] as const).map(value => <button type="button" key={value}
-              aria-label={t(`searchP3.sort.${value}`)} aria-pressed={sort === value}
+            {options.map(option => <button type="button" key={option.value}
+              aria-label={option.label} aria-pressed={value === option.value}
               onClick={event => {
-                onConfig({ ...config, sorts: [value, value === 'mushaf' ? 'relevance' : 'mushaf'] })
+                onSort(option.value)
                 const popup = event.currentTarget.closest('details')
                 if (popup) {
                   popup.open = false
                   popup.querySelector('summary')?.focus()
                 }
               }}>
-              {t(value === 'relevance' ? 'searchP3.sort.relevance' : 'searchP3.sortShort.mushaf')}
+              {option.buttonLabel ?? option.label}
             </button>)}
           </div>
         </section>
         <section>
           <div className="reader-display-modes phase3-sort-directions" role="group" aria-label={directionLabel}>
             {[false, true].map(reverse => {
-              const Icon = isRelevance ? (reverse ? ArrowDownNarrowWide : ArrowDownWideNarrow) : (reverse ? ArrowDown10 : ArrowDown01)
+              const Icon = icons[Number(reverse)]
               return <button type="button" key={String(reverse)}
-              aria-pressed={reversed === reverse} onClick={() => onConfig({ ...config, reverseSort: reverse || undefined })}>
+              aria-pressed={reversed === reverse} onClick={() => onReverse(reverse)}>
               <Icon className="phase3-sort-icon" size={16} aria-hidden="true" />
-              {isRelevance
-                ? t(reverse ? 'searchP3.lowToHigh' : 'searchP3.highToLow')
-                : t(reverse ? 'searchP3.reverse' : 'searchP3.forward')}
+              {directions[Number(reverse)]}
             </button>})}
           </div>
         </section>

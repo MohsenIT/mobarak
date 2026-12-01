@@ -37,9 +37,9 @@ export function OccurrencePickerHeading({ onClose, onFull, disabled, operation =
   </div>
 }
 
-export default function OccurrencePicker({ open, onOpenChange, items, index, surah, groupKey, label, title, onSelect, onFull, operation = 'exact', scopes = ['surah','quran'] }: {
+export default function OccurrencePicker({ open, onOpenChange, items, index, surah, tokens: sharedTokens, groupKey, label, title, onSelect, onFull, operation = 'exact', scopes = ['surah','quran'] }: {
   open: boolean; onOpenChange: (open: boolean) => void; items: AnalysisLocation[]; index: number
-  surah: SurahData | null; groupKey: string; label: string; title: ReactNode
+  surah: SurahData | null; tokens?: ContextToken[]; groupKey: string; label: string; title: ReactNode
   onSelect: (location: AnalysisLocation) => void; onFull?: (scope: OccurrenceScope) => void
   /** Shared contract: tabs only supply the operation and supported scopes. */
   operation?: PickerOperation; scopes?: readonly Extract<OccurrenceScope, 'surah' | 'quran'>[]
@@ -51,7 +51,7 @@ export default function OccurrencePicker({ open, onOpenChange, items, index, sur
   // rather than in render because a ref must not be mutated while rendering.
   const offset = useRef<number | null>(null)
   useEffect(() => { offset.current = null }, [groupKey])
-  const tokens = useMemo(() => surah ? occurrenceTokens(surah) : [], [surah])
+  const tokens = useMemo(() => sharedTokens ?? (surah ? occurrenceTokens(surah) : []), [sharedTokens, surah])
   const groups = useMemo(() => groupOccurrencesByAyah(items), [items])
   return <Popover open={open} onOpenChange={onOpenChange}>
     <PopoverTrigger asChild><button className="analysis-position-button" disabled={index < 0 || !items.length} aria-label={label}>{title}</button></PopoverTrigger>

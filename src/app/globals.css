@@ -962,36 +962,31 @@ input[type='range'].page-slider::-moz-range-thumb {
   width: 3px;
   background: var(--gold-deep);
 }
-.idx-row::before {
-  /* faint vertical "score" strip on the right edge */
-  content: '';
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 0;
-  width: 4px;
-  background: linear-gradient(to top, var(--gold-faint), var(--sage));
-  opacity: 0.85;
-}
-.idx-rank {
+.idx-row .analysis-position-button {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
   flex: none;
-  width: 28px;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 700;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--paper);
+  white-space: nowrap;
+}
+.idx-row .analysis-position-button[data-state='open'] {
+  background: var(--word-selected);
+  border-color: var(--word-active);
+}
+.idx-keyword-score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  margin-inline-start: auto;
   color: var(--ink-faint);
+  font-size: 10px;
 }
-.idx-bar-track {
-  flex: 1;
-  height: 6px;
-  border-radius: 4px;
-  background: var(--line);
-  overflow: hidden;
-}
-.idx-bar-fill {
-  height: 100%;
-  background: var(--gold-deep);
-  border-radius: 4px;
-}
+.idx-keyword-score[data-tier='core'] { color: var(--gold-deep); font-weight: 700; }
+.idx-keyword-score[data-tier='key'] { color: var(--sage); font-weight: 700; }
 .idx-gauge {
   width: 64px;
   height: 6px;
@@ -999,28 +994,11 @@ input[type='range'].page-slider::-moz-range-thumb {
   background: var(--line);
   overflow: hidden;
   position: relative;
-  direction: rtl;
 }
 .idx-gauge-fill {
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  border-radius: 4px;
-  background: linear-gradient(to inline-end,
-    color-mix(in srgb, var(--gold) 75%, var(--paper-3)),
-    var(--gold-deep) 35%,
-    var(--sage) 100%
-  );
-  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-@supports not (background: linear-gradient(to inline-end, red, blue)) {
-  .idx-gauge-fill {
-    background: linear-gradient(to left,
-      color-mix(in srgb, var(--gold) 75%, var(--paper-3)),
-      var(--gold-deep) 35%,
-      var(--sage) 100%
-    );
-  }
+  inset: 0;
+  background: linear-gradient(to right, var(--ink-faint), var(--ink-faint) 15%, var(--sage) 40%, var(--gold) 72%, var(--gold-deep));
 }
 
 

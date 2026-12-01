@@ -510,10 +510,7 @@ export default function Home() {
     })
   }, [revealVerse])
 
-  // SurahIndex: pick a root from the index page → open RootPanel for first occurrence
-  // NOTE: the index STAYS OPEN — user wants to return to the same scroll position
-  // after closing the panel. The RootPanel renders at a higher z-index than the
-  // drawer so it overlays the index.
+  // Open the comparison's root panel at its first occurrence.
   const pickRootFromIndex = useCallback((root: string, sourceSurah?: number) => {
     // curSurahN is already "the surah on screen" in both modes (page's first
     // surah in mushaf, the reading surah in flow).
@@ -525,7 +522,6 @@ export default function Home() {
       const w = d.v[a - 1]?.w[pos - 1]
       if (!w) return
       setSel({ s: targetSurah, a, pos, ...wordTarget(w), root })
-      // deliberately NOT calling setShowIndex(false) — index stays open
       setFlash({ s: targetSurah, a, pos })
     })
   }, [curSurahN])
@@ -841,10 +837,6 @@ export default function Home() {
       )}
       {settingsOpen && <SettingsScreen meta={meta} theme={theme} onTheme={setTheme} mode={mode} onMode={switchMode} translator={translator} onTranslator={setTranslator} scale={scale} onScale={setScale} onClose={() => setSettingsOpen(false)} />}
 
-      {/* ===== Sorted Surah Index drawer =====
-          Rendered as a right-side drawer that stays open while the
-          RootPanel is open. The activeRoot prop highlights the currently
-          selected row in the list so the user knows where they are. */}
       {showComparison && (
         <RangeComparison key={comparisonSurah} surahN={comparisonSurah} meta={meta}
           onRangeChange={comparison.setRange}
@@ -855,11 +847,22 @@ export default function Home() {
       )}
       {showIndex && (
         <SurahIndex
+          key={curSurahN}
           surahN={curSurahN}
           meta={meta}
-          activeRoot={sel?.root ?? null}
+          active={analysisSelection ?? sel}
           onClose={() => setShowIndex(false)}
-          onPickRoot={pickRootFromIndex}
+          onPickOccurrence={(selection, page) => {
+            setDesktopSurah(selection.s)
+            setPanelMax(false)
+            setSel(selection)
+            panelJump(selection.s, selection.a, selection.pos, page)
+          }}
+          onOpenOccurrences={(selection, scope) => {
+            setShowIndex(false)
+            setSel(null)
+            openOccurrences(selection, scope)
+          }}
         />
       )}
     </div>}
