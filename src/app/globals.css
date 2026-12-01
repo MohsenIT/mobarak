@@ -895,17 +895,6 @@ input[type='range'].page-slider::-moz-range-thumb {
 .has-overlay .zoom-fab { opacity: 0; pointer-events: none; }
 
 /* ============ Surah Index — right-side drawer ============ */
-/*
- * Reframed as a right-side drawer (like NavDrawer) rather than a
- * full-page overlay. This is so the index can STAY OPEN while the
- * user opens the RootPanel by tapping a root — the panel overlays
- * the index, and when the user closes the panel the index is still
- * there at the same scroll position.
- *
- * The user's flow is: open index → tap root → RootPanel opens →
- * read root info → close RootPanel → back to index at same scroll
- * position → tap another root → ... → close index → back to Quran.
- */
 .surah-index-drawer {
   position: fixed;
   inset-block: 0;
@@ -920,6 +909,7 @@ input[type='range'].page-slider::-moz-range-thumb {
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
 }
+.surah-index-drawer[hidden] { display: none; }
 @keyframes drawerIn {
   from { transform: translateX(100%); }
   to { transform: none; }
@@ -930,10 +920,33 @@ input[type='range'].page-slider::-moz-range-thumb {
 .surah-index-drawer .dictation-field { margin-block-end: 0; }
 .surah-index-drawer .dictation-input-shell { min-height: 26px; }
 
-.idx-row {
-  display: flex;
+.idx-controls { position: relative; z-index: 1; }
+.idx-controls [data-keyword-filters] > .idx-filter-menu {
+  display: grid;
+  gap: 8px;
+  inset-inline-end: 0;
+  inline-size: min(232px, 100%);
+}
+.idx-filter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
   align-items: center;
-  gap: 12px;
+}
+.idx-filter > .page-slider { grid-column: 1 / -1; margin-block: 9px; }
+.idx-filter > .page-slider:focus-visible { outline: 2px solid var(--sage); outline-offset: 4px; }
+.idx-filter-menu > button { justify-self: start; }
+.idx-filter-menu > button:disabled { opacity: .55; cursor: default; }
+.idx-results {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  gap: 6px 8px;
+}
+.idx-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
   width: 100%;
   padding: 10px 12px;
   border-radius: 12px;
@@ -965,8 +978,8 @@ input[type='range'].page-slider::-moz-range-thumb {
 .idx-row .analysis-position-button {
   display: inline-flex;
   align-items: baseline;
+  justify-content: space-between;
   gap: 5px;
-  flex: none;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: var(--paper);
@@ -981,14 +994,13 @@ input[type='range'].page-slider::-moz-range-thumb {
   flex-direction: column;
   align-items: flex-end;
   gap: 4px;
-  margin-inline-start: auto;
   color: var(--ink-faint);
   font-size: 10px;
 }
 .idx-keyword-score[data-tier='core'] { color: var(--gold-deep); font-weight: 700; }
 .idx-keyword-score[data-tier='key'] { color: var(--sage); font-weight: 700; }
 .idx-gauge {
-  width: 64px;
+  width: min(64px, 100%);
   height: 6px;
   border-radius: 4px;
   background: var(--line);
@@ -997,9 +1009,11 @@ input[type='range'].page-slider::-moz-range-thumb {
 }
 .idx-gauge-fill {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(to right, var(--ink-faint), var(--ink-faint) 15%, var(--sage) 40%, var(--gold) 72%, var(--gold-deep));
+  inset-block: 0;
+  right: 0;
+  border-radius: inherit;
 }
+:dir(ltr) :is(.idx-first-occurrence svg, .idx-return-arrow) { transform: scaleX(-1); }
 
 
 

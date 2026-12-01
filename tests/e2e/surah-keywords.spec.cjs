@@ -4,13 +4,17 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('mubarak.ui-language.v1', 'fa'))
   await page.route('**/api/version', route => route.fulfill({ json: { version: 'fixture', releases: [] } }))
   await page.route('**/offline-manifest.json', route => route.fulfill({ json: { groups: { core: [] } } }))
-  await page.goto('/s/2/a/27/w/20')
-  await page.getByRole('button', { name: 'منوی برنامه' }).click()
-  await page.getByRole('button', { name: 'فهرست کلیدواژه‌های سوره' }).click()
 })
 
+async function openKeywords(page, path) {
+  await page.goto(path)
+  await page.getByRole('button', { name: 'منوی برنامه' }).click()
+  await page.getByRole('button', { name: 'فهرست کلیدواژه‌های سوره' }).click()
+  return page.getByRole('dialog', { name: 'فهرست کلیدواژه‌های سوره' })
+}
+
 test('a keyword chip counts root occurrences and opens the shared verse picker', async ({ page }) => {
-  const drawer = page.getByRole('dialog', { name: 'فهرست کلیدواژه‌های سوره' })
+  const drawer = await openKeywords(page, '/s/2/a/27/w/20')
   await drawer.getByPlaceholder('جستجوی ریشه').fill('خسر')
   const chip = drawer.getByRole('button', { name: /خسر.*۳ از ۶۵/ })
   await expect(chip).toContainText('۳ از ۶۵')
@@ -26,19 +30,20 @@ test('a keyword chip counts root occurrences and opens the shared verse picker',
 })
 
 test('the sort popup reverses the order without changing a keyword’s score scale', async ({ page }) => {
-  const drawer = page.getByRole('dialog', { name: 'فهرست کلیدواژه‌های سوره' })
+  const drawer = await openKeywords(page, '/s/21/a/1')
   const chips = drawer.locator('.analysis-position-button')
   const first = await chips.first().getAttribute('aria-label')
   const last = await chips.last().getAttribute('aria-label')
   expect(first).not.toBe(last)
   const colors = async () => drawer.locator('.idx-gauge-fill').evaluateAll(nodes => [nodes[0], nodes.at(-1)].map(node => {
     const style = getComputedStyle(node)
-    return [style.backgroundImage, style.width, style.clipPath]
+    return [style.backgroundColor, parseFloat(style.width), style.right]
   }))
   const [high, low] = await colors()
-  expect(high[0]).toContain('linear-gradient(to right')
-  expect(high.slice(0, 2)).toEqual(low.slice(0, 2))
-  expect(high[2]).not.toBe(low[2])
+  expect(high[0]).not.toBe(low[0])
+  expect(high[1]).toBeGreaterThan(low[1])
+  expect(high[2]).toBe('0px')
+  expect(low[2]).toBe('0px')
 
   const sort = drawer.locator('[data-phase3-sort]')
   await sort.locator('summary').click()
@@ -51,4 +56,50 @@ test('the sort popup reverses the order without changing a keyword’s score sca
   await expect.poll(colors).toEqual([low, high])
   await page.keyboard.press('Escape')
   await expect(sort).not.toHaveAttribute('open', '')
+})
+
+test('the keyword toolbar aligns below search and filters the roots by minimum values', async ({ page }) => {
+  const drawer = await openKeywords(page, '/s/21/a/1')
+  await expect(drawer.getByRole('heading', { name: 'کلیدواژه‌های سوره انبیاء' })).toBeVisible()
+  await expect(drawer.getByText('۲۸۴ ریشه', { exact: true })).toBeVisible()
+  const search = drawer.getByPlaceholder('جستجوی ریشه')
+  const sort = drawer.locator('[data-phase3-sort] summary')
+  const filter = drawer.locator('[data-keyword-filters] summary')
+  const [field, trigger] = await Promise.all([search.boundingBox(), sort.boundingBox()])
+  expect(trigger.y).toBeGreaterThan(field.y + field.height)
+
+  const chips = drawer.locator('.analysis-position-button')
+  expect(new Set(await chips.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().width))).size).toBe(1)
+  await expect(drawer.getByText('کلیدواژهٔ محوری', { exact: true }).first()).toBeVisible()
+  await filter.click()
+  await expect(drawer.getByRole('slider', { name: 'کلیدواژگی' })).toBeVisible()
+  await expect(drawer.getByRole('slider', { name: 'پراکندگی' })).toBeVisible()
+  await drawer.getByRole('slider', { name: 'فراوانی' }).fill('9')
+  await expect(drawer.getByRole('button', { name: /فعل.*۹ از ۱۰۸/ })).toBeVisible()
+  await expect(drawer.getByRole('button', { name: /نجو.*۷ از ۸۴/ })).toHaveCount(0)
+  await drawer.getByRole('button', { name: 'حذف فیلترها' }).click()
+  await expect(chips).toHaveCount(284)
+  await page.keyboard.press('Escape')
+  await expect(filter.locator('..')).not.toHaveAttribute('open', '')
+})
+
+test('the row arrow selects the first occurrence and keeps the keyword list available', async ({ page }) => {
+  const drawer = await openKeywords(page, '/s/21/a/1')
+  const field = drawer.getByPlaceholder('جستجوی ریشه')
+  await field.fill('فعل')
+  await drawer.getByRole('button', { name: /انبیاء.*۱۷/ }).click()
+  await expect(page).toHaveURL(/\/s\/21\/a\/17\/w\/11$/)
+  const analysis = page.locator('.root-panel')
+  await expect(analysis).toBeVisible()
+  if (page.viewportSize().width >= 1024) {
+    await expect(drawer).toBeVisible()
+    const [panelBox, listBox] = await Promise.all([analysis.boundingBox(), drawer.boundingBox()])
+    expect(panelBox.x + panelBox.width).toBeLessThan(listBox.x)
+  } else {
+    await expect(drawer).toBeHidden()
+    await analysis.getByRole('button', { name: 'بازگشت به کلیدواژه‌ها' }).click()
+    await expect(analysis).toHaveCount(0)
+    await expect(drawer).toBeVisible()
+    await expect(field).toHaveValue('فعل')
+  }
 })

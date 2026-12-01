@@ -41,6 +41,8 @@ interface Props {
   maximized: boolean
   onToggleMax: () => void
   onClose: () => void
+  returnToKeywords?: boolean
+  keywordJump?: boolean
   /** jump inside current surah — panel stays open */
   onJump: (s: number, a: number, pos: number, page: number) => void
   /** jump to a root occurrence in another surah — panel retargets */
@@ -61,10 +63,10 @@ export default function RootPanel(props: Props) {
 
 function RootPanelContent({
   sel: anchor, onSelectionChange, onCompareContext, onOpenOccurrences, meta, translator, maximized, onToggleMax, onClose, onJump, onJumpSurah,
-  playbackTarget, stackedOverIndex = false, comparisonRange, sheetH, onSheetHeightChange: setSheetH,
+  playbackTarget, stackedOverIndex = false, returnToKeywords, keywordJump, comparisonRange, sheetH, onSheetHeightChange: setSheetH,
 }: Props) {
   const {work:studyWorkspace}=useStudyWorkspace()
-  const [tab, setTab] = useState<AnalysisTab>(() => { const saved = readAnalysisView().tab ?? 'root'; return (!anchor.root || anchor.part === 'prefix') && (saved === 'root' || saved === 'form') ? 'word' : saved })
+  const [tab, setTab] = useState<AnalysisTab>(() => { const saved = keywordJump ? 'root' : readAnalysisView().tab ?? 'root'; return (!anchor.root || anchor.part === 'prefix') && (saved === 'root' || saved === 'form') ? 'word' : saved })
   const [targets, setTargets] = useState<Record<AnalysisTab, Selection>>({ root: anchor, form: anchor, word: anchor, verse: anchor, context: anchor, surah: anchor })
   const [pickerOpen, setPickerOpen] = useState(false)
   useEffect(()=>{
@@ -85,14 +87,19 @@ function RootPanelContent({
   const [formAvailable, setFormAvailable] = useState<boolean | null>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const navigationRef = useRef<HTMLElement>(null)
-  const [minimized, setMinimized] = useState(() => readAnalysisView().minimized ?? false)
+  const [minimized, setMinimized] = useState(() => !keywordJump && (readAnalysisView().minimized ?? false))
   const [minimumHeight, setMinimumHeight] = useState(180)
   const [previousAnchor, setPreviousAnchor] = useState(anchor)
   // Retarget an existing sheet without remounting its DOM or replaying sheetUp.
   if (anchor !== previousAnchor) {
     setPreviousAnchor(anchor)
     setTargets({ root: anchor, form: anchor, word: anchor, verse: anchor, context: anchor, surah: anchor })
-    setTab(current => (!anchor.root || anchor.part === 'prefix') && (current === 'root' || current === 'form') ? 'word' : current)
+    if (keywordJump && anchor.root) {
+      setTab('root')
+      setMinimized(false)
+    } else {
+      setTab(current => (!anchor.root || anchor.part === 'prefix') && (current === 'root' || current === 'form') ? 'word' : current)
+    }
     setPickerOpen(false)
   }
   useEffect(() => { saveAnalysisView({ tab, minimized }) }, [tab, minimized])
@@ -284,6 +291,7 @@ function RootPanelContent({
   }
 
   const panelClass = `root-panel${minimized && !maximized ? ' minimized' : ''}${maximized ? ' maximized' : ''}${stackedOverIndex ? ' stacked' : ''}`
+  const closeLabel = t(returnToKeywords ? 'keywords.back' : 'ui.313cbecb4d')
 
   return (
     <>
@@ -325,8 +333,8 @@ function RootPanelContent({
               title={maximized ? t("ui.9499dae92d") : t("ui.5c3a293ccf")}>
               {maximized ? <IconRestore /> : <IconMaximize />}
             </button>
-            <button className="icon-btn sm" onClick={onClose} aria-label={t("ui.313cbecb4d")} title={t("ui.313cbecb4d")}>
-              <IconClose />
+            <button className="icon-btn sm" onClick={onClose} aria-label={closeLabel} title={closeLabel}>
+              {returnToKeywords ? <ChevronRight className="idx-return-arrow" size={18} aria-hidden="true" /> : <IconClose />}
             </button>
           </div>
         </div>

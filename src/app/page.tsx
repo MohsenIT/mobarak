@@ -188,7 +188,10 @@ export default function Home() {
   const [playbackTarget, setPlaybackTarget] = useState<{s:number;a:number}|null>(null)
   const [panelMax, setPanelMax] = useState(false)
   const [sheetH, setSheetH] = useState(46)
-  const [showIndex, setShowIndex] = useState(false)
+  const [keywordIndex, setKeywordIndex] = useState<{ surah: number; jumped?: AnalysisSelection } | null>(null)
+  const showIndex = keywordIndex !== null
+  const hideIndexForAnalysis = !wideReader && !!keywordIndex?.jumped && !!sel
+  const indexVisible = showIndex && !hideIndexForAnalysis
   // Range comparison is one owned piece of state; see useComparison.ts.
   const comparison = useComparison({ selected: !!sel, analysisSelection })
   const {
@@ -216,7 +219,7 @@ export default function Home() {
     return()=>{observer.disconnect();app.style.removeProperty('--reader-toolbar-height');document.documentElement.style.removeProperty('--reader-toolbar-height')}
   },[!!meta])
   const followingVerse=!!(audioOpen&&audioVerse&&flash?.s===audioVerse.s&&flash?.a===audioVerse.a)
-  useVisibleSelection(mainRef, flash ?? analysisSelection ?? sel, (!!sel||followingVerse) && !panelMax && !showIndex && !showComparison, `${mode}:${page}:${surah}:${showTrans}:${loadingPage}:${mushafContentRevision}:${!!sel}:${audioOpen}:${audioControlsVisible}`, followingVerse||analysisSelection?.tab==='verse'||analysisSelection?.tab==='context')
+  useVisibleSelection(mainRef, flash ?? analysisSelection ?? sel, (!!sel||followingVerse) && !panelMax && (!indexVisible || !!keywordIndex?.jumped) && !showComparison, `${mode}:${page}:${surah}:${showTrans}:${loadingPage}:${mushafContentRevision}:${!!sel}:${audioOpen}:${audioControlsVisible}`, followingVerse||analysisSelection?.tab==='verse'||analysisSelection?.tab==='context')
   const focusComparisonRoot = useCallback((root: string) => { soloComparisonRoot(root); setSel(null) }, [soloComparisonRoot])
   useComparisonHold(mainRef, !!comparisonRange && Object.keys(comparisonRoots).length > 0 && !showComparison && !showIndex, focusComparisonRoot)
   const pinchRef = useRef<{ d: number; s: number } | null>(null)
@@ -593,12 +596,17 @@ export default function Home() {
       sheetH={sheetH}
       onSheetHeightChange={setSheetH}
       onToggleMax={() => setPanelMax(v => !v)}
-      onClose={() => setSel(null)}
+      onClose={() => {
+        setSel(null)
+        if (keywordIndex?.jumped) setKeywordIndex({ surah: keywordIndex.surah })
+      }}
+      returnToKeywords={hideIndexForAnalysis}
+      keywordJump={!!sel && sel === keywordIndex?.jumped}
       onJump={panelJump}
       onJumpSurah={jumpSurahRoot}
       /* When the index drawer is also open, the panel needs to sit on top of
          it — passed as a flag so the panel can bump its z-index. */
-      stackedOverIndex={showIndex || showComparison}
+      stackedOverIndex={indexVisible || showComparison}
       comparisonRange={comparisonRange}
     />
   ) : null
@@ -634,7 +642,7 @@ export default function Home() {
   return (
     <>
     {!startupComplete && <StartupSplash leaving={startupLeaving} failed={splash.failed} fontsReady={splash.fontsReady} onHoldChange={setStartupHeld} />}
-    {meta && <div className={`reader-app h-dvh overflow-hidden flex flex-col relative${drawerOpen || showIndex || showComparison ? ' has-overlay' : ''}`} data-search-docked={navigationDocked || undefined} inert={wideReader && SEARCH_AND_GO_PHASE_3 && search.searchAndGoOpen && !navigationDockOpen || undefined} data-side-navigation={drawerOpen||showIndex||showComparison?'open':undefined} data-portaled-analysis={sel&&(showIndex||showComparison)&&!panelMax?'open':undefined} style={{ visibility: splash.fontsReady ? undefined : 'hidden', background: 'var(--paper)', ['--desktop-navigation-width' as string]: `${desktopPaneWidths.navigation}px`, ['--desktop-analysis-width' as string]: `${desktopPaneWidths.analysis}px` }}>
+    {meta && <div className={`reader-app h-dvh overflow-hidden flex flex-col relative${drawerOpen || indexVisible || showComparison ? ' has-overlay' : ''}`} data-search-docked={navigationDocked || undefined} inert={wideReader && SEARCH_AND_GO_PHASE_3 && search.searchAndGoOpen && !navigationDockOpen || undefined} data-side-navigation={drawerOpen||indexVisible||showComparison?'open':undefined} data-portaled-analysis={sel&&(indexVisible||showComparison)&&!panelMax?'open':undefined} style={{ visibility: splash.fontsReady ? undefined : 'hidden', background: 'var(--paper)', ['--desktop-navigation-width' as string]: `${desktopPaneWidths.navigation}px`, ['--desktop-analysis-width' as string]: `${desktopPaneWidths.analysis}px` }}>
       <CarStudySync reader={mainRef} revision={`${mode}:${surah}:${page}:${mushafContentRevision}:${showTrans}:${flowSurah?.n}:${loadingPage}`} />
       <PatternBG />
 
@@ -777,7 +785,7 @@ export default function Home() {
           </ReaderSearchHighlights>
         </main>
 
-        {sel && (showIndex || showComparison
+        {sel && (indexVisible || showComparison
           ? createPortal(rootPanel, document.body)
           : rootPanel
         )}      </div>
@@ -819,7 +827,7 @@ export default function Home() {
           onClearRecent={() => { setRecentSurahs([]); writeStored('mushaf.recent-surahs', []) }}
           onAdvancedSearch={() => { setDrawerOpen(false); setSel(null); openAdvancedSearch() }}
           onOpenSettings={() => { setDrawerOpen(false); setSettingsOpen(true) }}
-          onOpenKeywords={() => { setDrawerOpen(false); setShowIndex(true) }}
+          onOpenKeywords={() => { setDrawerOpen(false); setKeywordIndex({ surah: curSurahN }) }}
           onOpenComparison={() => { setDrawerOpen(false); setSel(null); comparison.open(curSurahN) }}
           theme={theme}
           translator={translator}
@@ -845,21 +853,24 @@ export default function Home() {
           onClose={() => { comparison.closeSheet(); setSel(null) }}
           onPickRoot={root => { setComparisonRoot(root); setPanelMax(false); pickRootFromIndex(root, comparisonSurah) }} />
       )}
-      {showIndex && (
+      {keywordIndex && (
         <SurahIndex
-          key={curSurahN}
-          surahN={curSurahN}
+          key={keywordIndex.surah}
+          surahN={keywordIndex.surah}
           meta={meta}
+          hidden={hideIndexForAnalysis}
           active={analysisSelection ?? sel}
-          onClose={() => setShowIndex(false)}
-          onPickOccurrence={(selection, page) => {
+          onClose={() => setKeywordIndex(null)}
+          onPickOccurrence={(selection, page, jumpToFirst) => {
+            setKeywordIndex({ surah: keywordIndex.surah, jumped: jumpToFirst ? selection : undefined })
             setDesktopSurah(selection.s)
             setPanelMax(false)
+            setPlaybackTarget(null)
             setSel(selection)
             panelJump(selection.s, selection.a, selection.pos, page)
           }}
           onOpenOccurrences={(selection, scope) => {
-            setShowIndex(false)
+            setKeywordIndex(null)
             setSel(null)
             openOccurrences(selection, scope)
           }}
