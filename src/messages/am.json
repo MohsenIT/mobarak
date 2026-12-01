@@ -492,6 +492,8 @@
   "ui.0d5fe88e5d": "ስርጭት",
   "keywords.title": "የ{surah} ሱራ ቁልፍ ቃላት",
   "keywords.back": "ወደ ቁልፍ ቃላት ተመለስ",
+  "keywords.important": "አስፈላጊ ቁልፍ ቃል",
+  "keywords.secondary": "ዳርቻ",
   "keywords.core": "ዋና ቁልፍ ቃል",
   "ui.cc9c59a2c4": "የሱራ ቁልፍ ቃላት ዝርዝር",
   "ui.142ea1f41f": "መነሻ · በቅደም ተከተል",

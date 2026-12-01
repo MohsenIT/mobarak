@@ -492,6 +492,8 @@
   "ui.0d5fe88e5d": "বন্টন",
   "keywords.title": "সূরা {surah}-এর কীওয়ার্ড",
   "keywords.back": "কীওয়ার্ডে ফিরে যান",
+  "keywords.important": "গুরুত্বপূর্ণ কিওয়ার্ড",
+  "keywords.secondary": "পার্শ্ববর্তী",
   "keywords.core": "মূল কীওয়ার্ড",
   "ui.cc9c59a2c4": "সূরার কী-ওয়ার্ড তালিকা",
   "ui.142ea1f41f": "মূলশব্দ · ক্রম অনুসারে",

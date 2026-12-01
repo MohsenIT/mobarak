@@ -491,6 +491,8 @@
   "ui.0d5fe88e5d": "Dağılım",
   "keywords.title": "{surah} sûresinin anahtar kelimeleri",
   "keywords.back": "Anahtar kelimelere dön",
+  "keywords.important": "Önemli kelime",
+  "keywords.secondary": "Marjinal",
   "keywords.core": "Anahtar kelime",
   "ui.cc9c59a2c4": "Sure anahtar kelimeleri listesi",
   "ui.142ea1f41f": "Kök · Sıralama ölçütü",

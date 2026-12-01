@@ -492,6 +492,8 @@
   "ui.0d5fe88e5d": "Usambazaji",
   "keywords.title": "Maneno muhimu ya Sura {surah}",
   "keywords.back": "Rudi kwenye maneno muhimu",
+  "keywords.important": "Neno muhimu",
+  "keywords.secondary": "Pembezoni",
   "keywords.core": "Neno kuu",
   "ui.cc9c59a2c4": "Orodha ya maneno muhimu ya Sura",
   "ui.142ea1f41f": "Mzizi · Panga kulingana na",

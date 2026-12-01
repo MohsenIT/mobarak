@@ -492,6 +492,8 @@
   "ui.0d5fe88e5d": "वितरण",
   "keywords.title": "सूरा {surah} के कीवर्ड",
   "keywords.back": "कीवर्ड पर वापस जाएँ",
+  "keywords.important": "महत्वपूर्ण कीवर्ड",
+  "keywords.secondary": "हाशिए पर",
   "keywords.core": "मुख्य कीवर्ड",
   "ui.cc9c59a2c4": "सूरत कीवर्ड सूची",
   "ui.142ea1f41f": "मूल · क्रमबद्ध",

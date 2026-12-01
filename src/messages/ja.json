@@ -490,6 +490,8 @@
   "ui.0d5fe88e5d": "分布",
   "keywords.title": "{surah}章のキーワード",
   "keywords.back": "キーワードに戻る",
+  "keywords.important": "重要なキーワード",
+  "keywords.secondary": "周辺的",
   "keywords.core": "中心的なキーワード",
   "ui.cc9c59a2c4": "章のキーワード一覧",
   "ui.142ea1f41f": "語根 · 並び替え",

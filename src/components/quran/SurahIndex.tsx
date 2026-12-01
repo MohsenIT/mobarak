@@ -162,7 +162,7 @@ export default function SurahIndex({ surahN, meta, hidden, active, onClose, onPi
                 }}>{t('ui.1c36b0e132')}</button>
               </div>
             </details>
-            <ResultSort value={sort} reversed={reversed} numeric={sort !== 'alpha'}
+            <ResultSort radioOptions value={sort} reversed={reversed} numeric={sort !== 'alpha'}
               options={(Object.keys(sortLabels) as SortKey[]).map(value => ({ value, label: t(sortLabels[value]) }))}
               onSort={setSort} onReverse={setReversed} />
           </div>
@@ -207,7 +207,7 @@ export default function SurahIndex({ surahN, meta, hidden, active, onClose, onPi
                           backgroundColor: `color-mix(in srgb, var(--gold-deep) ${percent}%, var(--ink-faint))`,
                         }} />
                       </span>
-                      <span>{tier.tier === 'core' ? t('keywords.core') : tier.label}</span>
+                      <span>{t(tier.tier === 'core' ? 'keywords.core' : tier.tier === 'key' ? 'keywords.important' : 'keywords.secondary')}</span>
                     </span>
                     <button type="button" className="icon-btn sm idx-first-occurrence"
                       aria-label={t('ui.a55b5ca0c4', { p0: surahName, p1: toFa(row.items[0][0]) })}

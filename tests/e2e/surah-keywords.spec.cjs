@@ -9,8 +9,8 @@ test.beforeEach(async ({ page }) => {
 async function openKeywords(page, path) {
   await page.goto(path)
   await page.getByRole('button', { name: 'منوی برنامه' }).click()
-  await page.getByRole('button', { name: 'فهرست کلیدواژه‌های سوره' }).click()
-  return page.getByRole('dialog', { name: 'فهرست کلیدواژه‌های سوره' })
+  await page.getByRole('button', { name: 'ریشه‌های کلیدی سوره' }).click()
+  return page.getByRole('dialog', { name: 'ریشه‌های کلیدی سوره' })
 }
 
 test('a keyword chip counts root occurrences and opens the shared verse picker', async ({ page }) => {
@@ -47,20 +47,23 @@ test('the sort popup reverses the order without changing a keyword’s score sca
 
   const sort = drawer.locator('[data-phase3-sort]')
   await sort.locator('summary').click()
-  await expect(sort.getByRole('button', { name: 'فراوانی', exact: true })).toBeVisible()
-  await expect(sort.getByRole('button', { name: 'الفبا', exact: true })).toBeVisible()
-  await expect(sort.getByRole('button', { name: 'پراکندگی', exact: true })).toBeVisible()
+  await expect(sort.getByRole('radio', { name: 'فراوانی', exact: true })).toBeVisible()
+  await expect(sort.getByRole('radio', { name: 'الفبا', exact: true })).toBeVisible()
+  await expect(sort.getByRole('radio', { name: 'پراکندگی', exact: true })).toBeVisible()
   await sort.getByRole('button', { name: 'کم به زیاد' }).click()
   await expect(chips.first()).toHaveAttribute('aria-label', last)
   await expect(chips.last()).toHaveAttribute('aria-label', first)
   await expect.poll(colors).toEqual([low, high])
   await page.keyboard.press('Escape')
   await expect(sort).not.toHaveAttribute('open', '')
+  await sort.locator('summary').click()
+  await sort.getByRole('radio', { name: 'الفبا' }).check()
+  await expect(sort.getByRole('radio', { name: 'الفبا' })).toBeChecked()
 })
 
 test('the keyword toolbar aligns below search and filters the roots by minimum values', async ({ page }) => {
   const drawer = await openKeywords(page, '/s/21/a/1')
-  await expect(drawer.getByRole('heading', { name: 'کلیدواژه‌های سوره انبیاء' })).toBeVisible()
+  await expect(drawer.getByRole('heading', { name: 'ریشه‌های کلیدی سوره انبیاء' })).toBeVisible()
   await expect(drawer.getByText('۲۸۴ ریشه', { exact: true })).toBeVisible()
   const search = drawer.getByPlaceholder('جستجوی ریشه')
   const sort = drawer.locator('[data-phase3-sort] summary')
@@ -70,7 +73,7 @@ test('the keyword toolbar aligns below search and filters the roots by minimum v
 
   const chips = drawer.locator('.analysis-position-button')
   expect(new Set(await chips.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().width))).size).toBe(1)
-  await expect(drawer.getByText('کلیدواژهٔ محوری', { exact: true }).first()).toBeVisible()
+  await expect(drawer.getByText('محوری', { exact: true }).first()).toBeVisible()
   await filter.click()
   await expect(drawer.getByRole('slider', { name: 'کلیدواژگی' })).toBeVisible()
   await expect(drawer.getByRole('slider', { name: 'پراکندگی' })).toBeVisible()
@@ -97,7 +100,7 @@ test('the row arrow selects the first occurrence and keeps the keyword list avai
     expect(panelBox.x + panelBox.width).toBeLessThan(listBox.x)
   } else {
     await expect(drawer).toBeHidden()
-    await analysis.getByRole('button', { name: 'بازگشت به کلیدواژه‌ها' }).click()
+    await analysis.getByRole('button', { name: 'بازگشت به ریشه‌های کلیدی' }).click()
     await expect(analysis).toHaveCount(0)
     await expect(drawer).toBeVisible()
     await expect(field).toHaveValue('فعل')

@@ -492,6 +492,8 @@
   "ui.0d5fe88e5d": "Dispersión",
   "keywords.title": "Palabras clave de la sura {surah}",
   "keywords.back": "Volver a las palabras clave",
+  "keywords.important": "Palabra clave importante",
+  "keywords.secondary": "Marginal",
   "keywords.core": "Palabra clave central",
   "ui.cc9c59a2c4": "Lista de palabras clave de la sura",
   "ui.142ea1f41f": "Raíz · Ordenado por",

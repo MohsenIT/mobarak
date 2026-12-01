@@ -490,6 +490,8 @@
   "ui.0d5fe88e5d": "Dispersion",
   "keywords.title": "Mots-clés de la sourate {surah}",
   "keywords.back": "Retour aux mots-clés",
+  "keywords.important": "Mot-clé important",
+  "keywords.secondary": "Marginal",
   "keywords.core": "Mot-clé central",
   "ui.cc9c59a2c4": "Liste des mots-clés de la sourate",
   "ui.142ea1f41f": "Racine · Trié par",

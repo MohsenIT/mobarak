@@ -492,6 +492,8 @@
   "ui.0d5fe88e5d": "การกระจายตัว",
   "keywords.title": "คำสำคัญของซูเราะห์ {surah}",
   "keywords.back": "กลับไปยังคำสำคัญ",
+  "keywords.important": "คำสำคัญ",
+  "keywords.secondary": "ส่วนขอบ",
   "keywords.core": "คำสำคัญหลัก",
   "ui.cc9c59a2c4": "รายการคำสำคัญของซูเราะห์",
   "ui.142ea1f41f": "รากศัพท์ · เรียงตาม",

@@ -492,6 +492,8 @@
   "ui.0d5fe88e5d": "Tarqalish",
   "keywords.title": "{surah} surasining kalit so‘zlari",
   "keywords.back": "Kalit so‘zlarga qaytish",
+  "keywords.important": "Muhim kalit so'z",
+  "keywords.secondary": "Hoshiyaviy",
   "keywords.core": "Asosiy kalit so‘z",
   "ui.cc9c59a2c4": "Sura kalit so'zlari ro'yxati",
   "ui.142ea1f41f": "O'zak · tartib bo'yicha",

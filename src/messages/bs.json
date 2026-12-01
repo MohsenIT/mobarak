@@ -491,6 +491,8 @@
   "ui.0d5fe88e5d": "Rasprostranjenost",
   "keywords.title": "Ključne riječi sure {surah}",
   "keywords.back": "Povratak na ključne riječi",
+  "keywords.important": "Važna riječ",
+  "keywords.secondary": "Marginalno",
   "keywords.core": "Glavna ključna riječ",
   "ui.cc9c59a2c4": "Popis ključnih riječi sure",
   "ui.142ea1f41f": "Korijen · poredano prema",

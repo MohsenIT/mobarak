@@ -489,6 +489,8 @@
   "ui.0d5fe88e5d": "വിതരണം",
   "keywords.title": "{surah} സൂറത്തിലെ കീവേഡുകൾ",
   "keywords.back": "കീവേഡുകളിലേക്ക് മടങ്ങുക",
+  "keywords.important": "പ്രധാന കീവേഡ്",
+  "keywords.secondary": "അരികിലുള്ളത്",
   "keywords.core": "പ്രധാന കീവേഡ്",
   "ui.cc9c59a2c4": "സൂറ കീവേഡ് പട്ടിക",
   "ui.142ea1f41f": "മൂലരൂപം · ക്രമീകരിച്ചത്",

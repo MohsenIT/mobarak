@@ -491,6 +491,8 @@
   "ui.0d5fe88e5d": "Distribuzione",
   "keywords.title": "Parole chiave della sura {surah}",
   "keywords.back": "Torna alle parole chiave",
+  "keywords.important": "Parola chiave importante",
+  "keywords.secondary": "Marginale",
   "keywords.core": "Parola chiave centrale",
   "ui.cc9c59a2c4": "Elenco delle rilevanze della Sura",
   "ui.142ea1f41f": "Radice · Ordinato per",

@@ -492,6 +492,8 @@
   "ui.0d5fe88e5d": "Verspreiding",
   "keywords.title": "Trefwoorden van soera {surah}",
   "keywords.back": "Terug naar de trefwoorden",
+  "keywords.important": "Belangrijk trefwoord",
+  "keywords.secondary": "Marginaal",
   "keywords.core": "Kernwoord",
   "ui.cc9c59a2c4": "Lijst met trefwoorden van de soera",
   "ui.142ea1f41f": "Wortel · Gesorteerd op",

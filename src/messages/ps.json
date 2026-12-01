@@ -492,6 +492,8 @@
   "ui.0d5fe88e5d": "وېش",
   "keywords.title": "د {surah} سورت کلیدي کلمې",
   "keywords.back": "کلیدي کلمو ته بېرته ستنېدل",
+  "keywords.important": "مهمه کلیمه",
+  "keywords.secondary": "حاشیوي",
   "keywords.core": "اصلي کلیمه",
   "ui.cc9c59a2c4": "د سورت د کلیدي کلمو لېست",
   "ui.142ea1f41f": "رېښه · ترتیب پر بنسټ",

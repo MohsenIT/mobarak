@@ -492,6 +492,8 @@
   "ui.0d5fe88e5d": "分布",
   "keywords.title": "{surah}章的关键词",
   "keywords.back": "返回关键词",
+  "keywords.important": "重要关键词",
+  "keywords.secondary": "边缘",
   "keywords.core": "核心关键词",
   "ui.cc9c59a2c4": "章节关键词列表",
   "ui.142ea1f41f": "词根 · 排序依据",

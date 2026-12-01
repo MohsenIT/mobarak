@@ -517,6 +517,8 @@
   "ui.0d5fe88e5d": "Distribuição",
   "keywords.title": "Palavras-chave da sura {surah}",
   "keywords.back": "Voltar às palavras-chave",
+  "keywords.important": "Palavra-chave importante",
+  "keywords.secondary": "Marginal",
   "keywords.core": "Palavra-chave principal",
   "ui.cc9c59a2c4": "Lista de palavras-chave da Sura",
   "ui.142ea1f41f": "Raiz · Ordenar por",

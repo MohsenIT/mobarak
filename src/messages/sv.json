@@ -491,6 +491,8 @@
   "ui.0d5fe88e5d": "Spridning",
   "keywords.title": "Nyckelord för sura {surah}",
   "keywords.back": "Tillbaka till nyckelorden",
+  "keywords.important": "Viktigt nyckelord",
+  "keywords.secondary": "Marginal",
   "keywords.core": "Centralt nyckelord",
   "ui.cc9c59a2c4": "Lista över surans nyckelord",
   "ui.142ea1f41f": "Rot · Sorterad efter",

@@ -492,6 +492,8 @@
   "ui.0d5fe88e5d": "Distribuție",
   "keywords.title": "Cuvintele-cheie ale surei {surah}",
   "keywords.back": "Înapoi la cuvintele-cheie",
+  "keywords.important": "Cuvânt cheie important",
+  "keywords.secondary": "Marginal",
   "keywords.core": "Cuvânt-cheie central",
   "ui.cc9c59a2c4": "Lista cuvintelor cheie ale surei",
   "ui.142ea1f41f": "Rădăcină · Sortat după",

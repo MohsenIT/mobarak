@@ -492,6 +492,8 @@
   "ui.0d5fe88e5d": "پھیلاؤ",
   "keywords.title": "سورہ {surah} کے کلیدی الفاظ",
   "keywords.back": "کلیدی الفاظ پر واپس جائیں",
+  "keywords.important": "اہم کلیدی لفظ",
+  "keywords.secondary": "حاشیائی",
   "keywords.core": "مرکزی کلیدی لفظ",
   "ui.cc9c59a2c4": "سورہ کے کلیدی الفاظ کی فہرست",
   "ui.142ea1f41f": "جڑ (Root) · ترتیب بلحاظ",

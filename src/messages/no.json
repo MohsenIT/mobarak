@@ -492,6 +492,8 @@
   "ui.0d5fe88e5d": "Distribusjon",
   "keywords.title": "Nøkkelord for sura {surah}",
   "keywords.back": "Tilbake til nøkkelordene",
+  "keywords.important": "Viktig nøkkelord",
+  "keywords.secondary": "Marginal",
   "keywords.core": "Sentralt nøkkelord",
   "ui.cc9c59a2c4": "Liste over sura-nøkkelord",
   "ui.142ea1f41f": "Rot · Sortert etter",

@@ -492,6 +492,8 @@
   "ui.0d5fe88e5d": "Rozptyl",
   "keywords.title": "Klíčová slova súry {surah}",
   "keywords.back": "Zpět na klíčová slova",
+  "keywords.important": "Důležité slovo",
+  "keywords.secondary": "Okrajové",
   "keywords.core": "Hlavní klíčové slovo",
   "ui.cc9c59a2c4": "Seznam klíčových slov súry",
   "ui.142ea1f41f": "Kořen · Seřadit podle",

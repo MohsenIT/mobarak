@@ -492,6 +492,8 @@
   "ui.0d5fe88e5d": "Shpërndarja",
   "keywords.title": "Fjalët kyçe të sures {surah}",
   "keywords.back": "Kthehu te fjalët kyçe",
+  "keywords.important": "Fjalë kyçe",
+  "keywords.secondary": "Margjinale",
   "keywords.core": "Fjalë kyçe kryesore",
   "ui.cc9c59a2c4": "Lista e fjalëve kyçe të sures",
   "ui.142ea1f41f": "Rrënjë · Renditur sipas",

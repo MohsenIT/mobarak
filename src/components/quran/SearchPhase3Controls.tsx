@@ -77,15 +77,17 @@ export function SearchWorkspaceSort({ config, onConfig }: WorkspaceConfigProps) 
     onReverse={reverse => onConfig({ ...config, reverseSort: reverse || undefined })} />
 }
 
-export function ResultSort<Sort extends string>({ value, options, reversed, numeric, forwardLabel, onSort, onReverse }: {
+export function ResultSort<Sort extends string>({ value, options, reversed, numeric, forwardLabel, radioOptions, onSort, onReverse }: {
   value: Sort
   options: readonly { value: Sort; label: string; shortLabel?: string; buttonLabel?: string }[]
   reversed: boolean
   numeric: boolean
   forwardLabel?: string
+  radioOptions?: boolean
   onSort: (value: Sort) => void
   onReverse: (reverse: boolean) => void
 }) {
+  const radioName = useId()
   const icons = numeric ? [ArrowDownWideNarrow, ArrowDownNarrowWide] : [ArrowDown01, ArrowDown10]
   const directions = numeric
     ? [t('searchP3.highToLow'), t('searchP3.lowToHigh')]
@@ -107,7 +109,12 @@ export function ResultSort<Sort extends string>({ value, options, reversed, nume
       <div className="reader-display-controls">
         <section>
           <h3><ArrowDownUp size={16} aria-hidden="true" />{t('searchP3.sort')}</h3>
-          <div className="reader-display-modes" role="group" aria-label={t('searchP3.sort')}>
+          {radioOptions ? <div role="radiogroup" aria-label={t('searchP3.sort')}>
+            {options.map(option => <label key={option.value} className="phase3-relation-option">
+              <input type="radio" name={radioName} checked={value === option.value} onChange={() => onSort(option.value)} />
+              {option.label}
+            </label>)}
+          </div> : <div className="reader-display-modes" role="group" aria-label={t('searchP3.sort')}>
             {options.map(option => <button type="button" key={option.value}
               aria-label={option.label} aria-pressed={value === option.value}
               onClick={event => {
@@ -120,7 +127,7 @@ export function ResultSort<Sort extends string>({ value, options, reversed, nume
               }}>
               {option.buttonLabel ?? option.label}
             </button>)}
-          </div>
+          </div>}
         </section>
         <section>
           <div className="reader-display-modes phase3-sort-directions" role="group" aria-label={directionLabel}>

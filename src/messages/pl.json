@@ -492,6 +492,8 @@
   "ui.0d5fe88e5d": "Rozproszenie",
   "keywords.title": "Słowa kluczowe sury {surah}",
   "keywords.back": "Wróć do słów kluczowych",
+  "keywords.important": "Ważne słowo kluczowe",
+  "keywords.secondary": "Marginalne",
   "keywords.core": "Główne słowo kluczowe",
   "ui.cc9c59a2c4": "Lista słów kluczowych sury",
   "ui.142ea1f41f": "Rdzeń · Sortuj według",

@@ -491,6 +491,8 @@
   "ui.0d5fe88e5d": "بڵاوبوونەوە",
   "keywords.title": "وشە سەرەکییەکانی سوورەتی {surah}",
   "keywords.back": "گەڕانەوە بۆ وشە سەرەکییەکان",
+  "keywords.important": "وشەی گرنگ",
+  "keywords.secondary": "پەراوێزی",
   "keywords.core": "وشەی سەرەکی",
   "ui.cc9c59a2c4": "پێڕستی وشە سەرەکییەکانی سوورەت",
   "ui.142ea1f41f": "ڕیشە · ڕیزبەندی بەپێی",
