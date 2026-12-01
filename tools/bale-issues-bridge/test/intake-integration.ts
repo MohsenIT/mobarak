@@ -69,7 +69,7 @@ try{
  const visual=await visionImages(env.DB,c.id);assert.equal(visual.length,2);assert.equal(visual[0].mime,'image/jpeg');assert.ok(visual[0].base64.length>700000);
  photoBytes=new Uint8Array([255,216,255,1,2,3]);photoPath='photos/test.jpg';
  await message('/new');await message('رفتن به سوره بعد با درگ کار نمی‌کنه ولی سوره قبل کار می‌کنه.');c=(await current())!;assert.equal(c.state,'preview');assert.equal(c.questions,0);assert.ok(JSON.parse(c.report_json).follow_up_question);await click('enrich');assert.equal((await current())!.state,'clarifying');await click('ready');assert.equal((await current())!.state,'preview','optional implementation detail must never block submission');
- await message('',1,{voice:{file_id:'voice'}});assert.ok(String(sent.at(-1)!.data.text).includes('تبدیل ویس'));
+ await message('',1,{voice:{file_id:'voice'}});assert.ok(String(sent.at(-1)!.data.text).includes('تبدیل پیام صوتی'));
  await message('/new',8);
  assert.equal(sent.at(-1)!.data.reply_markup,undefined,'empty report prompt needs no buttons');
  await click('ready',8);
@@ -81,7 +81,7 @@ try{
  env.AI={run:async(model,input)=>{
   assert.equal(model,'@cf/openai/whisper-large-v3-turbo');
   assert.equal(input.language,'fa');
-  assert.ok(sent.some(s=>s.data.chat_id===7&&String(s.data.text).startsWith('⏳ ویس رسید')));
+  assert.ok(sent.some(s=>s.data.chat_id===7&&String(s.data.text).startsWith('⏳ پیام صوتی رسید')));
   transcriptions++;
   return {text:'پنل تخلیل بسته میسه جای مطالعه اول میره'};
  }};
@@ -98,7 +98,12 @@ try{
  await message('',9,{voice:{file_id:'garbled'}});
  assert.equal((await current(9))!.state,'collecting');
  assert.equal((await current(9))!.context,'','raw transcription is never offered for approval');
- assert.ok(sent.some(s=>s.data.chat_id===9&&String(s.data.text).includes('با اطمینان مرتب کنم')));
+  const audioRecovery=sent.find(s=>s.data.chat_id===9&&String(s.data.text).includes('جاهای اشتباه رو درست کن'));
+ assert.ok(audioRecovery);
+ assert.match(String(audioRecovery.data.text),/پنل تخلیل/);
+ assert.equal(audioRecovery.data.reply_markup,undefined,'private transcription cannot be published directly');
+ await message('وقتی پنل تحلیل بسته می‌شود جای مطالعه به ابتدای صفحه می‌رود.',9);
+ assert.equal((await current(9))!.state,'preview','corrected text continues the same report when AI is unavailable');
  aiBad=false;
  delete env.AI;
  // Photo-only intake must reach the model when the user finishes, without a caption form.

@@ -320,14 +320,14 @@ export class Intake {
   let voiceProgress:number|undefined;
   if(voice){
    const ai=this.bridge.env.AI;
-   if(!ai){await this.say(key,chat.id,'فعلاً تبدیل ویس در دسترس نیست. لطفاً متن گزارش را بفرست.');return true;}
-   voiceProgress=(await this.progress(chat.id,key,'⏳ ویس رسید. دارم به متن تبدیلش می‌کنم و گزارش رو بررسی می‌کنم…'))?.message_id;
+   if(!ai){await this.say(key,chat.id,'فعلاً تبدیل پیام صوتی در دسترس نیست. لطفاً متن گزارش رو بفرست.');return true;}
+   voiceProgress=(await this.progress(chat.id,key,'⏳ پیام صوتی رسید. دارم متنش رو آماده می‌کنم…'))?.message_id;
   }
   try{
    if(voice){
     const result=await transcribeVoice(this.bridge.api,this.bridge.env.AI!,voice);
     if('error' in result){
-     await this.say(key,chat.id,result.error==='too_large'?'حجم ویس بیشتر از ۱ مگابایته. لطفاً ویس کوچک‌تری بفرست.':result.error==='transcript_too_long'?'متن ویس از ظرفیت یک گزارش بیشتره. لطفاً کوتاه‌تر بفرست.':'نتونستم ویس رو به متن قابل استفاده تبدیل کنم. دوباره بفرست یا متن رو بنویس.');
+     await this.say(key,chat.id,result.error==='too_large'?'حجم پیام صوتی بیشتر از ۱ مگابایته. لطفاً پیام کوتاه‌تری بفرست.':result.error==='transcript_too_long'?'متن پیام صوتی برای یک گزارش طولانیه. لطفاً کوتاه‌ترش کن.':'نتونستم پیام صوتی رو به متن تبدیل کنم. دوباره بفرست یا توضیحت رو بنویس.');
      return true;
     }
     text=[result.text,text].filter(Boolean).join('\n');
@@ -336,8 +336,9 @@ export class Intake {
     if(combined.length>7000){await this.say(key,chat.id,ui.long);return true;}
     const cleaned=await analyze({...this.bridge.env,AI_TIMEOUT_MS:'10000'},c.id,key,combined);
     const analysis=await one<{state:string}>(this.db,'SELECT state FROM ai_usage WHERE id=?','ai:'+key);
-    if(!['done','done_qwen'].includes(analysis?.state??'')||cleaned.summary.trim()===combined.trim()){
-     await this.say(key,chat.id,'ویس به متن تبدیل شد، ولی نتونستم متنش رو با اطمینان مرتب کنم. لطفاً مشکل اصلی رو در یک جمله تایپ کن یا دوباره ویس بفرست.');
+    if(!['done','done_qwen'].includes(analysis?.state??'')){
+     // Recover the transcript privately. No public draft or publish button is created.
+     await this.say(key,chat.id,ui.audio_review+'\n\n'+transcript);
      return true;
     }
     text=c.state==='editing_title'?cleaned.title:cleaned.summary;
