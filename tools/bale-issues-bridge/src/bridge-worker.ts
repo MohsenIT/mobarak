@@ -1,3 +1,4 @@
+import {transcribeBytes} from './voice.ts';
 import {analyze} from './ai-intake.ts';
 import {mediaResponse} from './attachments.ts';
 import {Bridge,drain,type BridgeEnv} from './bridge.ts';
@@ -8,7 +9,7 @@ import {pollBale} from './bale-polling.ts';
 import {routingUpdate} from './worker.ts';
 interface Context {waitUntil(promise:Promise<unknown>):void;}
 const json=(v:unknown,status=200)=>Response.json(v,{status,headers:{'Cache-Control':'no-store'}});
-async function body(request:Request):Promise<Uint8Array<ArrayBuffer>>{
+async function body(request:Request|Response):Promise<Uint8Array<ArrayBuffer>>{
  const reader=request.body?.getReader();if(!reader)throw new Error('missing_body');
  const parts:Uint8Array[]=[];let length=0;
  while(true){const {done,value}=await reader.read();if(done)break;length+=value.length;if(length>262144){await reader.cancel();throw new Error('body_too_large');}parts.push(value);}
@@ -17,10 +18,20 @@ async function body(request:Request):Promise<Uint8Array<ArrayBuffer>>{
 const parse=(bytes:Uint8Array)=>JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)) as Record<string,unknown>;
 async function admin(request:Request,env:BridgeEnv,ctx:Context,path:string):Promise<Response>{
  if(!await secretMatches(request.headers.get('Authorization')?.replace(/^Bearer /,'')??'',env.ADMIN_SECRET))return json({error:'not_found'},404);
+ if(path==='/admin/audio-check'&&request.method==='POST'){
+  if(!env.AI)return json({error:'ai_unavailable'},503);
+  const started=Date.now();
+  const source=request.headers.get('X-ASR-Source')==='public-sample'
+   ?await fetch('https://upload.wikimedia.org/wikipedia/commons/2/2e/Persian_language_sample_voice_by_male.mp3',{redirect:'manual',signal:AbortSignal.timeout(6000),headers:{'User-Agent':'MobarakBridgeTest/1.0 (public Persian sample)'}})
+   :request;
+  if(source instanceof Response&&!source.ok)return json({error:'sample_unavailable',status:source.status},502);
+  const result=await transcribeBytes(env.AI,await body(source),request.headers.get('X-ASR-Probe')==='baseline');
+  return json({...result,latency_ms:Date.now()-started});
+ }
  if(path==='/admin/ai-check'&&request.method==='POST'){
   const id='probe-'+crypto.randomUUID();
   await execute(env.DB,'INSERT INTO conversations(id,user_id,chat_id,expires_at) VALUES (?,0,0,unixepoch()+3600)',id);
-  await analyze(env,id,id,'وقتی در موبایل پنل تحلیل را می‌بندم جای مطالعه قبلی از دست می‌رود.',request.headers.get('X-AI-Probe')==='qwen');
+  await analyze(env,id,id,'وقتی در موبایل پنل تحلیل را می‌بندم جای مطالعه قبلی از دست می‌رود.',request.headers.get('X-AI-Probe')==='qwen'?'qwen':request.headers.get('X-AI-Probe')==='cloudflare'?'cloudflare':false);
   return json(await one(env.DB,'SELECT state,input_tokens,output_tokens,latency_ms FROM ai_usage WHERE conversation_id=?',id)??{state:'disabled_or_budget_blocked'});
  }
  if(path==='/admin/poll'&&request.method==='POST'){await pollBale(env);return json({ok:true});}

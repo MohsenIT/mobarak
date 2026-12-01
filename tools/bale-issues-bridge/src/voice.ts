@@ -11,11 +11,21 @@ export async function transcribeVoice(api:APIs,ai:NonNullable<AIEnv['AI']>,file:
  const audio=await downloadBaleFile(api,file.file_id,MAX_BYTES,6000);
  if(typeof audio==='string')return {error:audio==='too_large'?'too_large':'unavailable'};
  if(!audio.length)return {error:'unavailable'};
+ return transcribeBytes(ai,audio);
+}
+
+export async function transcribeBytes(ai:NonNullable<AIEnv['AI']>,audio:Uint8Array,baseline=false):Promise<{text:string}|{error:'too_large'|'transcript_too_long'|'unavailable'}>{
+ if(!audio.length||audio.length>MAX_BYTES)return {error:audio.length?'too_large':'unavailable'};
+ const options=baseline?{beam_size:1}:{
+  beam_size:5,
+  condition_on_previous_text:false,
+  initial_prompt:'گفتار فارسی. نام محصول: قرآن مبارک.'
+ };
  let timer:ReturnType<typeof setTimeout>|undefined;
  try{
   const result=await Promise.race([
-   ai.run('@cf/openai/whisper-large-v3-turbo',{audio:encodeBase64(audio),language:'fa',task:'transcribe',beam_size:1,vad_filter:true}),
-   new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(Error('voice_timeout')),10000);})
+   ai.run('@cf/openai/whisper-large-v3-turbo',{audio:encodeBase64(audio),language:'fa',task:'transcribe',vad_filter:true,...options}),
+   new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(Error('voice_timeout')),12000);})
   ]) as {text?:unknown};
   if(typeof result.text!=='string'||!result.text.trim())return {error:'unavailable'};
   const text=result.text.trim();

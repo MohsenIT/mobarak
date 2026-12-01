@@ -336,7 +336,7 @@ export class Intake {
     if(combined.length>7000){await this.say(key,chat.id,ui.long);return true;}
     const cleaned=await analyze({...this.bridge.env,AI_TIMEOUT_MS:'10000'},c.id,key,combined);
     const analysis=await one<{state:string}>(this.db,'SELECT state FROM ai_usage WHERE id=?','ai:'+key);
-    if(!['done','done_qwen'].includes(analysis?.state??'')){
+    if(!['done','done_qwen','done_mistral'].includes(analysis?.state??'')){
      // Recover the transcript privately. No public draft or publish button is created.
      await this.say(key,chat.id,ui.audio_review+'\n\n'+transcript);
      return true;

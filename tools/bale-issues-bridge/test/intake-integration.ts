@@ -81,6 +81,8 @@ try{
  env.AI={run:async(model,input)=>{
   assert.equal(model,'@cf/openai/whisper-large-v3-turbo');
   assert.equal(input.language,'fa');
+  assert.equal(input.beam_size,5);
+  assert.equal(input.condition_on_previous_text,false);
   assert.ok(sent.some(s=>s.data.chat_id===7&&String(s.data.text).startsWith('⏳ پیام صوتی رسید')));
   transcriptions++;
   return {text:'پنل تخلیل بسته میسه جای مطالعه اول میره'};
@@ -123,7 +125,7 @@ try{
  let qwenCalls=0;
  const withQwen={...freeEnv,AI:{run:async(model:string)=>{
   assert.equal(model,'@cf/qwen/qwen3.8-27b');qwenCalls++;
-  return {response:JSON.stringify({...rules(c.context),title:'عنوان از مدل پشتیبان'})};
+  return {response:JSON.stringify({title:'عنوان از مدل پشتیبان',summary:'شرح کوتاه گزارش',intent:'bug',area:'reader'})};
  }}};
  await analyze(withQwen,c.id,'primary-with-standby',c.context);
  assert.equal(qwenCalls,0);
@@ -131,6 +133,13 @@ try{
  assert.equal((await analyze(withQwen,c.id,'standby-on-error',c.context)).title,'عنوان از مدل پشتیبان');
  await analyze(withQwen,c.id,'standby-on-error',c.context);
  assert.equal(qwenCalls,1);
+ await db.prepare("INSERT INTO conversations(id,user_id,chat_id,expires_at) VALUES ('standby-test',0,0,unixepoch()+60)").run();
+ const standby=await analyze({...freeEnv,AI:{run:async model=>{
+  if(model.includes('qwen'))throw Error('qwen_unavailable');
+  assert.match(model,/mistral-small/);
+  return {response:JSON.stringify({title:'عنوان پشتیبان میسترال',summary:'شرح خوانا',intent:'bug',area:'reader'})};
+ }}},'standby-test','standby-mistral',c.context);
+ assert.equal(standby.title,'عنوان پشتیبان میسترال');
  aiBad=false;
  await message('در نمایش قرآن بعد از بستن پنل، صفحه به ابتدای سوره برمی‌گردد.',10);
  let partial=(await current(10))!;
