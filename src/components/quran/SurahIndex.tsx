@@ -102,7 +102,7 @@ export default function SurahIndex({ surahN, meta, active, onClose, onPickOccurr
         <div className="flex items-center justify-between px-4 pt-4 pb-2">
           <div>
             <p className="font-bold text-base" style={{ color: 'var(--ink)' }}>{t('ui.cc9c59a2c4')}{' — '}{meta.surahs[surahN - 1]?.fa}</p>
-            <p className="text-xs mt-0.5" style={{ color: 'var(--ink-faint)' }}>{toFa(rows.length)}{' '}{t('ui.142ea1f41f')}</p>
+            <p className="text-xs mt-0.5" style={{ color: 'var(--ink-faint)' }}>{toFa(rows.length)}{' '}{t('ui.eecfc08eb8')}</p>
           </div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label={t('ui.313cbecb4d')}><IconClose /></button>
         </div>
