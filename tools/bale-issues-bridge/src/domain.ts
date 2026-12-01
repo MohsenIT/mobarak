@@ -49,7 +49,7 @@ export function categoryForIssue(issue:PublicIssue,available:Category[]):Categor
 }
 export function statusText(issue:PublicIssue):string {
  if(issue.state==='closed'&&issue.state_reason==='duplicate')return '⚪ بسته‌شده — گزارش تکراری';
- if(issue.state==='closed')return issue.state_reason==='not_planned'?'⚪ بسته‌شده — برنامه‌ریزی نشده':'🟢 بسته‌شده — انجام‌شده';
+ if(issue.state==='closed')return issue.state_reason==='not_planned'?'⚪ بسته‌شده — برنامه‌ریزی نشده':issue.state_reason==='completed'?'🟢 بسته‌شده — انجام‌شده':'⚪ بسته‌شده';
  const labels=issue.labels.map(l=>typeof l==='string'?l:l.name);
  if(labels.includes('needs-info'))return '🟡 نیاز به اطلاعات بیشتر';
  if(labels.includes('blocked'))return '⚪ متوقف';

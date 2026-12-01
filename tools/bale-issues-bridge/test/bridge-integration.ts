@@ -98,7 +98,7 @@ try{
  await send(privateMessage(46,'/still 42 خطا در نسخه جدید هنوز دیده می‌شود'));
  assert.equal(issue.state,'closed','consent required to reopen');
  await send({update_id:47,callback_query:{...approved.callback_query,id:'still-approve',data:'approve:d46'}});
- assert.equal(issue.state,'open');
+ assert.equal(issue.state,'closed','recurrence is recorded without reopening');
  assert.equal(commentCreates,4);
  env.INTAKE_ENABLED='false';
  const failed=await db.prepare("SELECT id,error_code FROM events WHERE state IN ('failed','uncertain')").all();

@@ -72,3 +72,5 @@ RUN_AI_LIVE=approved-1000-toman AI_LIVE_MODEL=glm-5-3-flash AI_LIVE_CASE=image R
 ```
 
 Reception runs independently of analysis through the authenticated self service binding; cron polls on a bounded three-second cadence. This is a scheduling target, not a promise of instant replies.
+
+بازطراحی تجربهٔ کاربری و محدودیت‌های نسخه در [گزارش UX v1](docs/intake/05-ux-v1-implementation.fa.md) و مراحل کار در [برنامهٔ بازطراحی](docs/superpowers/plans/2026-12-01-mobarak-ux.fa.md) مستند شده‌اند.

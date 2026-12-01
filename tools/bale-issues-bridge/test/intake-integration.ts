@@ -14,7 +14,7 @@ try{
  const db=await mf.getD1Database('DB');for(const file of ['0001_phase_zero.sql','0002_bridge.sql','0003_transport.sql','0004_intake.sql','0005_comment_replies.sql'])await db.exec((await readFile('migrations/'+file,'utf8')).replaceAll('\n',' '));
  let queries=0;const realDB=db as unknown as Database;const countedDB:Database={prepare(sql:string){queries++;return realDB.prepare(sql);}};
  const env:BridgeEnv={DB:countedDB,BALE_TOKEN:'test',GITHUB_TOKEN:'test',GITHUB_REPO:'example/project',BALE_CHANNEL_ID:'100',BALE_GROUP_ID:'200',BALE_CHANNEL_USERNAME:'channel',BALE_BOT_ID:'99',BALE_WEBHOOK_SECRET:'b',GITHUB_WEBHOOK_SECRET:'g',ADMIN_SECRET:'a',BRIDGE_ENABLED:'true',INTAKE_ENABLED:'true',PUBLIC_BASE_URL:'https://bridge.test',GITHUB_GOVERNANCE_READY:'true'};
- const sent:{method:string;data:Record<string,unknown>}[]=[];let sequence=100,issues=0,paid=0;let aiBad=false;let aiBalance=false;let aiVagueImage=false;let comments=0;let photoBytes=new Uint8Array([255,216,255,1,2,3]);let photoPath='photos/test.jpg';
+ const sent:{method:string;data:Record<string,unknown>}[]=[];let sequence=100,issues=0,paid=0;let denyCreate=false;let aiBad=false;let aiBalance=false;let aiVagueImage=false;let comments=0;let photoBytes=new Uint8Array([255,216,255,1,2,3]);let photoPath='photos/test.jpg';
  const issue={id:50,number:42,title:'',body:'',state:'open',html_url:'https://github.com/example/project/issues/42',labels:[],updated_at:'2026-11-11T12:00:00Z'};
  globalThis.fetch=async(input:RequestInfo|URL,init?:RequestInit)=>{
   const url=new URL(String(input));const data=typeof init?.body==='string'?JSON.parse(init.body):{};
@@ -22,7 +22,7 @@ try{
   if(url.pathname.startsWith('/file/'))return new Response(photoBytes,{headers:{'Content-Type':'image/jpeg'}});
   if(url.hostname==='tapi.bale.ai'){const method=url.pathname.split('/').at(-1)!;sent.push({method,data});return Response.json({ok:true,result:method==='sendMessage'?{message_id:sequence++}:method==='getFile'?{file_path:photoPath,file_size:photoBytes.length}:true});}
   if(url.pathname==='/search/issues')return Response.json({items:issues?[issue]:[]});
-  if(url.pathname.endsWith('/issues')&&init?.method==='POST'){issues++;Object.assign(issue,data);assert.equal(data.type,'Bug');return Response.json(issue);}
+  if(url.pathname.endsWith('/issues')&&init?.method==='POST'){if(denyCreate)return Response.json({}, {status:422});issues++;Object.assign(issue,data);assert.equal(data.type,'Bug');return Response.json(issue);}
   if(url.pathname.endsWith('/comments')&&init?.method==='POST'){comments++;return Response.json({id:900+comments,body:data.body,html_url:'https://github.com/example/project/issues/42#issuecomment-901',user:{login:'bridge'}});}
   if(url.pathname.endsWith('/issues/42'))return Response.json(issue);
   throw Error('Unexpected synthetic route '+url.pathname);
@@ -38,11 +38,13 @@ try{
  const approve=await click('publish');await intake.handle(approve);assert.equal(issues,1);assert.equal((await current())!.state,'published');
  assert.ok(sent.filter(s=>s.method==='sendMessage'&&s.data.chat_id===1&&s.data.reply_markup).every(s=>((s.data.reply_markup as {inline_keyboard:unknown[][]}).inline_keyboard).every(row=>row.length<=2)),'buttons must have at most two columns');
  assert.equal(sent.filter(s=>s.method==='sendMessage'&&s.data.chat_id===100).length,1,'one channel post');
- await message(first.message.text,3);await click('duplicate',3,'42');assert.equal(issues,1);assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM subscriptions WHERE user_id=3 AND issue_number=42').first<{n:number}>())!.n,1);
+
  const post=sent.find(s=>s.data.chat_id===100)!;
  await bridge.onBale({update_id:++event,message:{message_id:500,from:{id:99,is_bot:true,username:'channel'},chat:{id:200,type:'group'},text:String(post.data.text)}});
  await bridge.onBale({update_id:++event,message:{message_id:501,message_thread_id:500,from:{id:4,is_bot:false},chat:{id:200,type:'group'},text:'ممنون'}});assert.equal(comments,0);
  await bridge.onBale({update_id:++event,message:{message_id:502,message_thread_id:500,from:{id:4,is_bot:false},chat:{id:200,type:'group'},text:'در مرورگر فایرفاکس هم همین خطا رخ می‌دهد و تلفن 09123456789 است.'}});assert.equal(comments,1);
+ await message(first.message.text,3);await click('duplicate',3,'42');assert.equal(issues,1);assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM subscriptions WHERE user_id=3 AND issue_number=42').first<{n:number}>())!.n,1);
+ assert.equal(comments,2,'consented duplicate adds one comment, not an issue');
  Object.assign(issue,{labels:['bug','area:reader'],updated_at:'2026-11-11T12:01:00Z'});await bridge.onGitHub({repository:{full_name:'example/project'},issue},'issues','minor-label');
  assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM events WHERE kind='status'").first<{n:number}>())!.n,0,'minor technical labels do not notify');
  Object.assign(issue,{state:'closed',state_reason:'completed',updated_at:'2026-11-11T12:02:00Z'});await bridge.onGitHub({repository:{full_name:'example/project'},issue},'issues','closed');
@@ -50,14 +52,14 @@ try{
  assert.ok(sent.some(s=>s.data.chat_id===3&&String(s.data.text).includes('بسته‌شده')));assert.equal(sent.some(s=>s.data.chat_id===4),false,'group participation alone cannot trigger private messages');
  await message('/new');await message('جستجو خرابه.');c=(await current())!;assert.equal(c.state,'clarifying');assert.equal(c.questions,1);
  await click('answer',1,'1');c=(await current())!;assert.equal(c.state,'preview');assert.equal(c.questions,1);
- const old={...c};await click('details');assert.ok(sent.some(s=>String(s.data.text).includes('### Summary')));await click('edit');await click('title');await message('عنوان اصلاح‌شده');c=(await current())!;assert.equal(JSON.parse(c.report_json).title,'عنوان اصلاح‌شده');assert.ok(c.context.includes('جستجو'));
+ const old={...c};await click('details');assert.ok(sent.some(s=>String(s.data.text).includes('### Summary')));await click('edit');assert.equal((await current())!.state,'editing_full');await message('عنوان اصلاح‌شده\n\n'+JSON.parse(c.report_json).summary);c=(await current())!;assert.equal(JSON.parse(c.report_json).title,'عنوان اصلاح‌شده');assert.ok(c.context.includes('جستجو'));
  await click('publish',1,undefined,old);assert.equal(issues,1,'stale button cannot publish');
- await message('/new');await message('چطور ترجمه رو عوض کنم؟');assert.equal((await current())!.state,'help');await click('solved');assert.equal((await current())!.state,'resolved');assert.equal(issues,1);
+ env.INTAKE_SUPPORT_ENABLED='true';await message('/new');await message('چطور ترجمه رو عوض کنم؟');assert.equal((await current())!.state,'help');await click('solved');assert.equal((await current())!.state,'resolved');assert.equal(issues,1);delete env.INTAKE_SUPPORT_ENABLED;
  await message('/new');await message('ترجمه آیه ۱۴ سوره طه یه مشکلی داره.');c=(await current())!;assert.equal(c.state,'clarifying');await message('بخشی از جمله نمایش داده نمی‌شود و با منبع چاپی فرق دارد.');c=(await current())!;assert.equal(c.state,'preview');assert.equal(JSON.parse(c.report_json).needs_human_review,true);
  await message('/new');await message('جستجو خرابه.');c=(await current())!;await db.prepare('UPDATE conversations SET questions=2 WHERE id=?').bind(c.id).run();await intake.evaluate(await intake.load(c.id),'cap');assert.equal((await current())!.state,'preview');assert.equal((await current())!.questions,2);
  await message('/new');await message('موقع بستن پنل تحلیل به جای قبلی مطالعه برنمی‌گردم. ایمیل a@example.com و تلفن 09123456789');c=(await current())!;assert.equal(c.context.includes('example.com'),false);assert.equal(c.report_json.includes('091234'),false);
  await message('/start');assert.ok(sent.some(s=>String(s.data.text).includes('نیمه‌تمام')));await message('/continue');assert.equal((await current())!.id,c.id);
- await message('',1,{photo:[{file_id:'test-photo',file_size:6,width:100,height:100}]});c=(await current())!;assert.equal(c.state,'collecting');await click('ready');
+ await message('',1,{photo:[{file_id:'test-photo',file_size:6,width:100,height:100}]});c=(await current())!;assert.ok(['preview','clarifying'].includes(c.state));
  const media=await db.prepare('SELECT id,published FROM intake_attachments WHERE conversation_id=?').bind(c.id).first<{id:string;published:number}>();assert.ok(media);assert.equal((await mediaResponse(env.DB,media.id)).status,404);
  await db.prepare('UPDATE intake_attachments SET published=1 WHERE id=?').bind(media.id).run();assert.equal((await mediaResponse(env.DB,media.id)).status,200);
  const big=new Uint8Array(700*1024);big.set([255,216,255]);photoBytes=big;photoPath='photos/test+file=.jpg';
@@ -102,7 +104,7 @@ try{
  // Photo-only intake must reach the model when the user finishes, without a caption form.
 
  Object.assign(env,{AI_ENABLED:'true',AI_API_TOKEN:'mock',AI_ENDPOINT:'https://model.test/v1/chat/completions',AI_MODEL:'mock',AI_VISION_ENABLED:'true',AI_INPUT_TOMAN_PER_MILLION:'800',AI_OUTPUT_TOMAN_PER_MILLION:'4600',AI_REPORT_BUDGET_TOMAN:'100'});
- await message('',5,{photo:[{file_id:'photo-only',file_size:6,width:100,height:100}]});assert.equal((await current(5))!.context,'');const beforeImage=paid;await click('ready',5);assert.equal(paid,beforeImage+1);assert.equal((await current(5))!.state,'preview');aiVagueImage=true;await message('',6,{photo:[{file_id:'ambiguous-photo',file_size:6,width:100,height:100}]});await click('ready',6);assert.equal((await current(6))!.state,'clarifying','finishing uploads is not consent to skip a core ambiguity');await click('ready',6);assert.equal((await current(6))!.state,'preview','explicit skip still continues with known information');aiVagueImage=false;Object.assign(env,savedFlags);paid=0;
+ await message('',5,{photo:[{file_id:'photo-only',file_size:6,width:100,height:100}]});assert.equal((await current(5))!.context,'');assert.ok(paid>0,'photo is analyzed immediately');assert.equal((await current(5))!.state,'preview');aiVagueImage=true;await message('',6,{photo:[{file_id:'ambiguous-photo',file_size:6,width:100,height:100}]});assert.equal((await current(6))!.state,'clarifying','finishing uploads is not consent to skip a core ambiguity');await click('ready',6);assert.equal((await current(6))!.state,'preview','explicit skip still continues with known information');aiVagueImage=false;Object.assign(env,savedFlags);paid=0;
  const aiEnv={...env,AI_ENABLED:'true',AI_API_TOKEN:'mock',AI_ENDPOINT:'https://model.test/v1/chat/completions',AI_MODEL:'mock-small',AI_INPUT_TOMAN_PER_MILLION:'800',AI_OUTPUT_TOMAN_PER_MILLION:'4600',AI_REPORT_BUDGET_TOMAN:'100'};
  const r=await analyze(aiEnv,c.id,'ai-first',c.context);assert.equal(r.environment.browser,undefined);await analyze(aiEnv,c.id,'ai-first',c.context);assert.equal(paid,1,'replayed event must not pay again');
  aiBad=true;await analyze(aiEnv,c.id,'ai-failure',c.context);assert.equal(paid,2);await analyze(aiEnv,c.id,'ai-third',c.context);await analyze(aiEnv,c.id,'ai-fourth',c.context);assert.equal(paid,3,'normal report capped at three calls');
@@ -125,6 +127,25 @@ try{
  await analyze(withQwen,c.id,'standby-on-error',c.context);
  assert.equal(qwenCalls,1);
  aiBad=false;
+ await message('در نمایش قرآن بعد از بستن پنل، صفحه به ابتدای سوره برمی‌گردد.',10);
+ let partial=(await current(10))!;
+ if(JSON.parse(partial.candidates_json).length){await click('different',10);partial=(await current(10))!;}
+ await click('cancel',10);assert.equal((await current(10))!.state,'cancelled');
+ const cancelled=await db.prepare("SELECT * FROM conversations WHERE id=?").bind(partial.id).first<Conversation>();
+ await click('restore',10,undefined,cancelled!);
+ assert.equal(JSON.parse((await current(10))!.report_json).summary,JSON.parse(partial.report_json).summary);
+ denyCreate=true;
+ await click('publish',10);assert.equal((await current(10))!.state,'publish_failed','definite failure releases active conversation');
+ denyCreate=false;
+ await message('کاش موقع خواندن می‌شد آیه را نشان‌گذاری کرد.',10);
+ assert.notEqual((await current(10))!.id,partial.id);
+ const queued={update_id:event+2,message:{message_id:event+2,text:'جزئیات بعدی',from:{id:11},chat:{id:11,type:'private'}}};
+ await db.prepare("INSERT INTO events(id,source,kind,payload_json) VALUES ('bale:test-queued','bale','update',?)").bind(JSON.stringify(queued)).run();
+ await message('در صفحهٔ قرآن دکمهٔ تحلیل باز نمی‌شود.',11);
+ assert.equal((await current(11))!.state,'collecting','known newer input suppresses earlier preview');
+ await db.prepare("DELETE FROM events WHERE id='bale:test-queued'").run();
+ await bridge.onBale(queued);
+ assert.match((await current(11))!.context,/جزئیات بعدی/);
  await message('/my');assert.ok(sent.some(s=>String(s.data.text).includes('#42')));
  await message('/forget');assert.equal((await current())!.context,'');assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM subscriptions WHERE user_id=1').first<{n:number}>())!.n,0);
  console.log('PASS: zero-question report, one-question clarification, cap, consent, ownership, replay, correction, FAQ, content review, resume, privacy, image publication gate, AI fallback and budget, subscriptions and forget');

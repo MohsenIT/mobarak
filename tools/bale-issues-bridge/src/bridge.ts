@@ -13,7 +13,7 @@ export interface BridgeEnv extends AIEnv {
  DB:Database; BALE_TOKEN:string; GITHUB_TOKEN:string; GITHUB_REPO:string;
  BALE_CHANNEL_ID:string; BALE_GROUP_ID:string; BALE_CHANNEL_USERNAME:string; BALE_BOT_ID:string;
  BALE_WEBHOOK_SECRET:string; GITHUB_WEBHOOK_SECRET:string; ADMIN_SECRET:string;
- INTAKE_ENABLED?:string;PUBLIC_BASE_URL?:string;GITHUB_GOVERNANCE_READY?:string; CATEGORIES_JSON?:string; BRIDGE_ENABLED?:string; BALE_TRANSPORT?:'webhook'|'polling';
+ INTAKE_ENABLED?:string;INTAKE_SUPPORT_ENABLED?:string;PUBLIC_BASE_URL?:string;GITHUB_GOVERNANCE_READY?:string; CATEGORIES_JSON?:string; BRIDGE_ENABLED?:string; BALE_TRANSPORT?:'webhook'|'polling';
 }
 export interface EventRow {id:string;source:string;kind:string;payload_json:string;attempts:number;}
 interface IssueRow {number:number;github_id:number;title:string;body:string|null;labels_json:string;state:string;state_reason:string|null;url:string;channel_post_id:number|null;group_root_id:number|null;canonical_text:string|null;reporter_chat_id:number|null;updated_at:string;}
@@ -97,7 +97,7 @@ export class Bridge {
   await execute(this.env.DB,`INSERT OR IGNORE INTO drafts(id,user_id,chat_id,body,title,category,mode,target_issue,candidates_json,expires_at,reply_group_message_id) VALUES (?,?,?,?,?,?,?,?,?,?,?)`,id,user.id,message.chat.id,text,title,category.key,mode,target??null,JSON.stringify(similar.items),now()+86400,replyTo??null);
   if(replyTo||mode==='persists'){
    await this.say('draft-preview:'+id,message.chat.id,
-    `${replyTo?'پاسخ به دیدگاه':'ادامهٔ مشکل در'} گزارش #${target}\n\n${text}\n\n${replyTo?'با تأیید، پاسخ زیر همان دیدگاه و در GitHub منتشر می‌شود.':'با تأیید، توضیح در GitHub و بله منتشر می‌شود. اگر گزارش به‌عنوان انجام‌شده بسته شده باشد، دوباره باز می‌شود.'}`,
+    `${replyTo?'پاسخ به دیدگاه':'ادامهٔ مشکل در'} گزارش #${target}\n\n${text}\n\n${replyTo?'با تأیید، پاسخ زیر همان دیدگاه و در GitHub منتشر می‌شود.':'با تأیید، توضیح در GitHub و بله منتشر می‌شود. تیم توسعه دربارهٔ وضعیت گزارش تصمیم می‌گیرد.'}`,
     [[{text:'انتشار پاسخ',callback_data:`approve:${id}`},{text:'لغو',callback_data:`cancel:${id}`}]]);
    return;
   }
@@ -147,15 +147,8 @@ export class Bridge {
    const current=await this.issue(number);
    const saved=await this.syncIssue(current,'persists:'+id);
    await this.createBaleComment('persists:'+id,saved,draft.body,q.from.id);
-   const reopened=await effect(this.env.DB,'reopen:'+id,async()=>{
-    const latest=await this.issue(number);
-    const duplicate=latest.labels.some(label=>typeof label==='string'?label.toLowerCase()==='duplicate':label.name.toLowerCase()==='duplicate');
-    if(!canReopen(latest,duplicate))return false;
-    await this.api.github(this.api.repo('/issues/'+number),'PATCH',{state:'open',state_reason:'reopened'});
-    return true;
-   },true);
    await execute(this.env.DB,"UPDATE drafts SET state='created',issue_number=? WHERE id=?",number,id);
-   await this.say('persists-result:'+id,draft.chat_id,reopened?'توضیح ثبت شد و گزارش دوباره باز شد.':'توضیح ثبت شد.\n'+current.html_url);
+   await this.say('persists-result:'+id,draft.chat_id,'توضیحت برای بررسی تیم در همان گزارش ثبت شد.\n'+current.html_url);
    return;
   }
   if(draft.mode==='comment'){
@@ -172,9 +165,13 @@ export class Bridge {
   const issue=await effect<GitIssue>(this.env.DB,'github-create:'+id,()=>this.api.github(this.api.repo('/issues'),'POST',{
    title:draft.title,body:draft.body+`\n\n<!-- mobarak-bridge:report:${id} -->`,labels:[cat.label,...(structured&&this.env.GITHUB_GOVERNANCE_READY==='true'?structured.labels:[])],...(structured?.type?{type:structured.type}:{})
   }));
-  const saved=await this.syncIssue(issue,'report:'+id,draft.chat_id);
+  await this.saveIssue(issue,draft.chat_id);
   await execute(this.env.DB,"UPDATE drafts SET state='created',issue_number=? WHERE id=?",issue.number,id);
-  await this.say('report-result:'+id,draft.chat_id,this.env.INTAKE_ENABLED==='true'?`${ui.success}\nشماره گزارش: #${issue.number}`:`گزارش #${issue.number} ثبت شد.\n${issue.html_url}\n${this.postLink(saved.channel_post_id!)}\nنتیجه و تغییر وضعیت را همین‌جا دریافت می‌کنید.`,this.env.INTAKE_ENABLED==='true'?[[{text:ui.view,url:issue.html_url},{text:'کانال گزارش‌ها',url:this.postLink(saved.channel_post_id!)},{text:ui.mine,callback_data:'menu:mine'}],[{text:ui.new_short,callback_data:'menu:new'}]]:undefined);
+  await this.queue('report-sync:'+id,'internal','sync',{number:issue.number});
+  let saved:IssueRow|undefined;
+  try{saved=await this.syncIssue(issue,'report:'+id,draft.chat_id);}catch{/* Independent sync event retries safely. */}
+
+  await this.say('report-result:'+id,draft.chat_id,this.env.INTAKE_ENABLED==='true'?`${ui.success}\nشماره گزارش: #${issue.number}${saved?.channel_post_id?'':'\nلینک گفت‌وگو هنوز آماده نیست.'}`:`گزارش #${issue.number} ثبت شد.\n${issue.html_url}\n${this.postLink(saved?.channel_post_id??0)}\nنتیجه و تغییر وضعیت را همین‌جا دریافت می‌کنید.`,this.env.INTAKE_ENABLED==='true'?[[{text:ui.view,url:issue.html_url},{text:'کانال گزارش‌ها',url:this.postLink(saved?.channel_post_id??0)},{text:ui.mine,callback_data:'menu:mine'}],[{text:ui.new_short,callback_data:'menu:new'}]]:undefined);
  }
  async isReporter(number:number,chat:number):Promise<boolean>{
   return !!await one(this.env.DB,'SELECT number FROM issues WHERE number=? AND reporter_chat_id=?',number,chat);
@@ -299,6 +296,17 @@ export class Bridge {
   const issue=await this.issue(given.number);
   const reportMatch=issue.body?.match(/<!-- mobarak-bridge:report:(d[a-z0-9]+) -->/);
   const draft=reportMatch?await one<Draft>(this.env.DB,'SELECT * FROM drafts WHERE id=?',reportMatch[1]):undefined;
+  if(draft?.state==='publishing'){
+   const recovered=await execute(this.env.DB,`UPDATE conversations SET state='published',issue_number=?,revision=revision+1
+    WHERE draft_id=? AND state='publish_unknown'`,issue.number,draft.id);
+   if(recovered){
+    await this.saveIssue(issue,draft.chat_id);
+    await execute(this.env.DB,"UPDATE drafts SET state='created',issue_number=? WHERE id=?",issue.number,draft.id);
+    await execute(this.env.DB,'UPDATE intake_attachments SET published=1 WHERE conversation_id=(SELECT id FROM conversations WHERE draft_id=?)',draft.id);
+    await execute(this.env.DB,'INSERT OR IGNORE INTO subscriptions(user_id,chat_id,issue_number) VALUES (?,?,?)',draft.user_id,draft.chat_id,issue.number);
+    await this.queue('recovered:'+draft.id,'internal','notice',{chat_id:draft.chat_id,number:issue.number,text:`✅ ثبت گزارش #${issue.number} در گیت‌هاب تأیید شد.\n${issue.html_url}`});
+   }
+  }
   const saved=await this.syncIssue(issue,key,draft?.chat_id);
   if(kind!=='issue_comment')return;
   const comment=payload.comment as GHComment|undefined;const action=payload.action;
@@ -317,6 +325,12 @@ export class Bridge {
   if(!saved.group_root_id)throw new Retryable('await_group_root',15);
   const result=await effect<{message_id:number}>(this.env.DB,'github-mirror:'+comment.id,()=>this.api.bale('sendMessage',{chat_id:Number(this.env.BALE_GROUP_ID),reply_to_message_id:saved.group_root_id,text:content}));
   await execute(this.env.DB,'INSERT OR IGNORE INTO comment_links(source,source_id,issue_number,github_comment_id,bale_message_id) VALUES (?,?,?,?,?)','github',String(comment.id),issue.number,comment.id,result.message_id);
+  if(action==='created'&&saved.reporter_chat_id){
+   await this.queue('github-comment-notice:'+comment.id,'internal','comment-notice',{
+    number:issue.number,chat_id:saved.reporter_chat_id,group_message_id:result.message_id,
+    text:`💬 پیام تازه دربارهٔ گزارش #${issue.number}\n\n${redact(content).text.slice(0,2500)}\n\nبرای جواب، به همین پیام پاسخ بده.`
+   });
+  }
  }
  async handle(event:EventRow):Promise<void>{
   const payload=JSON.parse(event.payload_json);
