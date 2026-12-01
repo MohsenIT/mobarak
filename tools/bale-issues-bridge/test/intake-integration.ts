@@ -51,7 +51,7 @@ try{
  for(let n=0;n<6;n++)await drain(env);
  assert.ok(sent.some(s=>s.data.chat_id===3&&String(s.data.text).includes('بسته‌شده')));assert.equal(sent.some(s=>s.data.chat_id===4),false,'group participation alone cannot trigger private messages');
  await message('/new');await message('جستجو خرابه.');c=(await current())!;assert.equal(c.state,'clarifying');assert.equal(c.questions,1);
- await click('answer',1,'1');c=(await current())!;assert.equal(c.state,'preview');assert.equal(c.questions,1);
+ await click('answer',1,'1');assert.ok(sent.some(s=>s.method==='editMessageText'&&s.data.message_id===1&&String(s.data.text).includes('انتخابت: ⚠️ نتیجه اشتباهه')));c=(await current())!;assert.equal(c.state,'preview');assert.equal(c.questions,1);
  const old={...c};await click('details');assert.ok(sent.some(s=>String(s.data.text).includes('### Summary')));await click('edit');assert.equal((await current())!.state,'editing_full');await click('title');await message('عنوان اصلاح‌شده');c=(await current())!;assert.equal(JSON.parse(c.report_json).title,'عنوان اصلاح‌شده');assert.ok(c.context.includes('جستجو'));assert.equal(JSON.parse(c.report_json).summary,JSON.parse(old.report_json).summary);await click('edit');await click('body');await click('back');assert.equal(JSON.parse((await current())!.report_json).summary,JSON.parse(old.report_json).summary);
  await click('publish',1,undefined,old);assert.equal(issues,1,'stale button cannot publish');
  env.INTAKE_SUPPORT_ENABLED='true';await message('/new');await message('چطور ترجمه رو عوض کنم؟');assert.equal((await current())!.state,'help');await click('solved');assert.equal((await current())!.state,'resolved');assert.equal(issues,1);delete env.INTAKE_SUPPORT_ENABLED;

@@ -19,7 +19,7 @@ export async function transcribeBytes(ai:NonNullable<AIEnv['AI']>,audio:Uint8Arr
  const options=baseline?{beam_size:1}:{
   beam_size:5,
   condition_on_previous_text:false,
-  initial_prompt:'گفتار فارسی. نام محصول: قرآن مبارک.'
+  initial_prompt:'گزارش کاربر دربارهٔ برنامهٔ قرآن مبارک. واژگان محصول: مصحف، آیه، سوره، ترجمه، تفسیر، جست‌وجوی پیشرفته، ریشه و بن‌واژه.'
  };
  let timer:ReturnType<typeof setTimeout>|undefined;
  try{
@@ -32,4 +32,13 @@ export async function transcribeBytes(ai:NonNullable<AIEnv['AI']>,audio:Uint8Arr
   return text.length>2800?{error:'transcript_too_long'}:{text};
  }catch{return {error:'unavailable'};}
  finally{clearTimeout(timer);}
+}
+
+export async function probeNova(ai:NonNullable<AIEnv['AI']>,audio:Uint8Array){
+ const packet=new Blob([new Uint8Array(audio)],{type:'audio/mpeg'});
+ const result=await ai.run('@cf/deepgram/nova-3',{
+  audio:{body:packet.stream(),contentType:packet.type},language:'fa',punctuate:true
+ }) as {results?:{channels?:{alternatives?:{transcript?:string}[]}[]}};
+ const text=result.results?.channels?.[0]?.alternatives?.[0]?.transcript;
+ return text?.trim()?{text}:{error:'unavailable'};
 }

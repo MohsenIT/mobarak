@@ -37,7 +37,7 @@ export class Intake {
   await execute(this.db,'UPDATE conversations SET state=?,context=?,report_json=?,revision=revision+1,updated_at=unixepoch() WHERE id=? AND revision=?',state,context,report?JSON.stringify(report):c.report_json,c.id,c.revision);
   return this.load(c.id);
  }
- menu():Button[][]{return [[{text:ui.mine,callback_data:'menu:mine'},{text:ui.about,callback_data:'menu:about'}]];}
+ menu():Button[][]{return [[{text:ui.mine,callback_data:'menu:mine'},{text:ui.about,callback_data:'menu:start'}]];}
  async mine(user:number,chat:number,key:string,filter?:'open'|'closed',page=0):Promise<void>{
   const related=`FROM issues i WHERE i.reporter_chat_id=? OR EXISTS(SELECT 1 FROM subscriptions s WHERE s.issue_number=i.number AND s.user_id=?) OR EXISTS(SELECT 1 FROM participants p WHERE p.issue_number=i.number AND p.user_id=?)`;
   const counts=await rows<{state:string;n:number}>(this.db,`SELECT state,count(*) n ${related} GROUP BY state`,chat,user,user);
@@ -72,6 +72,28 @@ export class Intake {
    [this.button(c,ui.back,'back')]
   ]);
  }
+ async welcome(user:number,chat:number,key:string,c?:Conversation){
+   const returning=!!await one(this.db,'SELECT user_id FROM intake_users WHERE user_id=?',user);
+   await execute(this.db,'INSERT OR IGNORE INTO intake_users(user_id) VALUES (?)',user);
+   await effect(this.db,'intake:welcome:'+key,()=>this.bridge.api.bale('sendMessage',{
+    chat_id:chat,text:returning?ui.returning:ui.welcome,
+    reply_markup:{keyboard:[[{text:ui.mine},{text:ui.about}]],resize_keyboard:true,one_time_keyboard:false}
+   }));
+   if(c&&await this.hasReportInput(c))await this.say(key+':resume',chat,ui.unfinished,[[this.button(c,ui.resume,'resume')]]);
+ }
+ answerLabel(option:string):string{
+  const icons:Record<string,string>={[ui.search_none]:'🔍',[ui.search_wrong]:'⚠️',[ui.search_error]:'❗',[ui.free]:'✍️',موبایل:'📱',دسکتاپ:'💻','مطمئن نیستم':'🤷'};
+  return /^\p{Extended_Pictographic}/u.test(option)?option:(icons[option]??'✅')+' '+option;
+ }
+ async markAnswer(c:Conversation,message:IntakeMessage|undefined,option:string):Promise<void>{
+  if(!message?.message_id)return;
+  const question=(message.text??c.question??ui.generic_question).trim();
+  const choice=/^\p{Extended_Pictographic}/u.test(option)?option:'✅ '+option;
+  await this.bridge.api.bale('editMessageText',{
+   chat_id:c.chat_id,message_id:message.message_id,text:question+'\n\nانتخابت: '+choice,
+   reply_markup:{inline_keyboard:[]}
+  },false).catch(()=>undefined);
+ }
  async hasReportInput(c:Conversation):Promise<boolean>{
   return !!c.context.trim()||!!await one(this.db,'SELECT id FROM intake_attachments WHERE conversation_id=? LIMIT 1',c.id);
  }
@@ -81,7 +103,7 @@ export class Intake {
  }
  async show(c:Conversation,key:string):Promise<void>{
   if(c.state==='clarifying'&&c.draft_id){await this.preview(c,key);return;}
-  if(c.state==='clarifying'){const options=JSON.parse(c.options_json) as string[];await this.say(key,c.chat_id,c.question??ui.generic_question,[...options.slice(0,4).map((v,i)=>[this.button(c,v,'answer',String(i))]),[this.button(c,ui.without,'ready'),this.button(c,ui.cancel,'cancel')]]);return;}
+  if(c.state==='clarifying'){const options=JSON.parse(c.options_json) as string[];await this.say(key,c.chat_id,c.question??ui.generic_question,[...options.slice(0,4).map((v,i)=>[this.button(c,this.answerLabel(v),'answer',String(i))]),[this.button(c,ui.without,'ready'),this.button(c,ui.cancel,'cancel')]]);return;}
   if(c.state==='help'){await this.say(key,c.chat_id,(c.question??ui.no_help)+'\n\n'+ui.help_check,[[this.button(c,ui.solved,'solved'),this.button(c,ui.unresolved,'unresolved')]]);return;}
   if(c.state==='editing_full'){await this.showEditor(c,key);return;}
   if(c.state.startsWith('editing_')){
@@ -111,7 +133,7 @@ export class Intake {
    AND (json_type(payload_json,'$.message.photo') IS NOT NULL
     OR json_type(payload_json,'$.message.voice') IS NOT NULL
     OR json_type(payload_json,'$.message.audio') IS NOT NULL
-    OR trim(coalesce(json_extract(payload_json,'$.message.text'),'')) NOT IN ('','📋 پیگیری‌ها','❔ راهنما')
+    OR trim(coalesce(json_extract(payload_json,'$.message.text'),'')) NOT IN ('','📋 پیگیری‌ها','❔ راهنما','🏠 شروع')
       AND substr(trim(json_extract(payload_json,'$.message.text')),1,1)<>'/')
    LIMIT 1`,event,user);
  }
@@ -158,7 +180,7 @@ export class Intake {
    await this.say('review:'+c.id+':'+key+':confirm',c.chat_id,summary+'\n\n'+ui.similar+`\n#${match.number} — ${match.title}\n\n`+'────────\n'+ui.preview_notice,buttons);return;
   }
   buttons=actions;
-  if(c.state==='clarifying')for(const [i,label] of (JSON.parse(c.options_json) as string[]).entries())buttons.push([this.button(c,label,'answer',String(i))]);
+  if(c.state==='clarifying')for(const [i,label] of (JSON.parse(c.options_json) as string[]).entries())buttons.push([this.button(c,this.answerLabel(label),'answer',String(i))]);
   if(report.follow_up_question&&c.questions<c.question_limit)buttons.splice(1,0,[this.button(c,'💬 تکمیل','enrich')]);
   if(links.length)buttons.push([this.button(c,ui.remove_media,'remove_media')]);
   if(report.needs_clarification&&c.questions>=2&&c.question_limit===2)buttons.push([this.button(c,ui.more,'more')]);
@@ -206,7 +228,7 @@ export class Intake {
    if(q.data.startsWith('menu:')){
     const [,action,offset]=q.data.split(':');
     if(action==='open'||action==='closed'){await this.clearButtons(chat.id,q.message?.message_id);await this.mine(user,chat.id,key,action,Math.min(500,Math.max(0,Number(offset)||0)));}
-    else if(action==='mine')await this.mine(user,chat.id,key);else if(action==='about')await this.say(key,chat.id,ui.quick_help,this.menu());
+    else if(action==='mine')await this.mine(user,chat.id,key);else if(action==='start'||action==='about')await this.welcome(user,chat.id,key,await this.current(user));
     else if(action==='new'){const c=await this.start(user,chat.id,update.update_id);if(c)await this.show(c,key);}
     return true;
    }
@@ -257,7 +279,12 @@ export class Intake {
    if(action==='unresolved'&&c.state==='help'){const r=rules(c.context);r.intent='bug';r.needs_clarification=true;r.next_question=ui.generic_question;c=await this.update(c,'clarifying',c.context,r);await execute(this.db,'UPDATE conversations SET question=?,questions=questions+1 WHERE id=?',ui.generic_question,c.id);await this.show(await this.load(c.id),key);return true;}
    if(action==='answer'&&c.state==='clarifying'){
     const option=(JSON.parse(c.options_json) as string[])[Number(arg)];if(!option)return true;
-    if(option===ui.free){await this.say(key,chat.id,ui.free_prompt,[[this.button(c,ui.without,'ready')]]);return true;}
+    if(option===ui.free){
+     await this.markAnswer(c,q.message,this.answerLabel(option));
+     c=await this.update(c,'clarifying');
+     await this.say(key,chat.id,ui.free_prompt,[[this.button(c,ui.without,'ready')]]);return true;
+    }
+    await this.markAnswer(c,q.message,this.answerLabel(option));
     c=await this.update(c,'collecting',c.context+'\n'+option);await this.evaluate(c,key,true);return true;
    }
    if(action==='ready'&&['collecting','clarifying'].includes(c.state)){if(!await this.hasReportInput(c)){await this.show(c,key);return true;}await this.evaluate(c,key,c.state==='clarifying');return true;}
@@ -279,6 +306,7 @@ export class Intake {
   }
   if(!m)return false;
   let text=m.text??m.caption??'';
+  if(text===ui.about||text==='❔ راهنما')text='/start';
   if(/^\/(start|help|new|my|continue|done|cancel|privacy|forget)(\s|$)/.test(text)){
    const command=text.split(/\s/)[0];let c=await this.current(user);
    if(command==='/help'){await this.say(key,chat.id,ui.quick_help,this.menu());return true;}
@@ -305,17 +333,11 @@ export class Intake {
    }
    if(command==='/done'){if(c&&['collecting','clarifying'].includes(c.state)&&await this.hasReportInput(c))await this.evaluate(c,key,c.state==='clarifying');else if(c)await this.show(c,key);else await this.say(key,chat.id,ui.send);return true;}
    if(command==='/new'){c=await this.start(user,chat.id,update.update_id);if(c)await this.show(c,key);return true;}
-   const returning=!!await one(this.db,'SELECT user_id FROM intake_users WHERE user_id=?',user);
-   await execute(this.db,'INSERT OR IGNORE INTO intake_users(user_id) VALUES (?)',user);
-   await effect(this.db,'intake:welcome:'+key,()=>this.bridge.api.bale('sendMessage',{
-    chat_id:chat.id,text:returning?ui.returning:ui.welcome,
-    reply_markup:{keyboard:[[{text:ui.mine},{text:ui.about}]],resize_keyboard:true,one_time_keyboard:false}
-   }));
-   if(c&&await this.hasReportInput(c))await this.say(key+':resume',chat.id,ui.unfinished,[[this.button(c,ui.resume,'resume')]]);
+   await this.welcome(user,chat.id,key,c);
    return true;
   }
   if(text===ui.mine){await this.mine(user,chat.id,key);return true;}
-  if(text===ui.about){await this.say(key,chat.id,ui.quick_help);return true;}
+  
   if(text.startsWith('/'))return false;
   const previous=await one<{conversation_id:string;force_ready:number;kind:string}>(this.db,'SELECT conversation_id,force_ready,kind FROM intake_inputs WHERE event_id=?',key);
   if(previous){const saved=await this.load(previous.conversation_id);if(previous.kind!=='photo'&&saved.state==='collecting'&&saved.context)await this.evaluate(saved,key,!!previous.force_ready);else if(saved.state==='preview')await this.prepare(saved,key);else await this.show(saved,key);return true;}

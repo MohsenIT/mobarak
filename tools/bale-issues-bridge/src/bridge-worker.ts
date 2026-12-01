@@ -1,4 +1,4 @@
-import {transcribeBytes} from './voice.ts';
+import {probeNova,transcribeBytes} from './voice.ts';
 import {analyze} from './ai-intake.ts';
 import {mediaResponse} from './attachments.ts';
 import {Bridge,drain,type BridgeEnv} from './bridge.ts';
@@ -25,7 +25,11 @@ async function admin(request:Request,env:BridgeEnv,ctx:Context,path:string):Prom
    ?await fetch('https://upload.wikimedia.org/wikipedia/commons/2/2e/Persian_language_sample_voice_by_male.mp3',{redirect:'manual',signal:AbortSignal.timeout(6000),headers:{'User-Agent':'MobarakBridgeTest/1.0 (public Persian sample)'}})
    :request;
   if(source instanceof Response&&!source.ok)return json({error:'sample_unavailable',status:source.status},502);
-  const result=await transcribeBytes(env.AI,await body(source),request.headers.get('X-ASR-Probe')==='baseline');
+  const bytes=await body(source);
+  const mode=request.headers.get('X-ASR-Probe');
+  const result=mode==='nova'&&source instanceof Response
+   ?await probeNova(env.AI,bytes).catch(()=>({error:'unavailable'}))
+   :await transcribeBytes(env.AI,bytes,mode==='baseline');
   return json({...result,latency_ms:Date.now()-started});
  }
  if(path==='/admin/ai-check'&&request.method==='POST'){
