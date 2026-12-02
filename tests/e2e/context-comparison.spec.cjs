@@ -72,11 +72,11 @@ test('opening the range sheet from the band keeps the context comparison alive',
  await page.getByRole('button',{name:'بازگشت به مقایسه'}).click();
  const sheet=page.locator('.surah-index-drawer');
  await expect(sheet).toBeVisible({timeout:20000});
- await expect(sheet.getByLabel('از آیه')).not.toHaveValue('');
- await expect(sheet.getByLabel('تا آیه')).not.toHaveValue('');
+ await expect(sheet.getByLabel('از آیه',{exact:true}).first()).not.toHaveValue('');
+ await expect(sheet.getByLabel('تا آیه',{exact:true}).first()).not.toHaveValue('');
 
  // Closing the sheet restores the reader band: the comparison was not dropped.
- await sheet.getByRole('button',{name:'بستن مقایسه'}).click();
+ await sheet.getByRole('button',{name:'بازگشت به قرآن',exact:true}).click();
  await expect(page.locator('.surah-index-drawer')).toHaveCount(0);
  await expect(readerBand(page)).toBeVisible({timeout:20000});
  await expect(page.locator('.quran-word.comparison-shared').first()).toBeAttached({timeout:20000});

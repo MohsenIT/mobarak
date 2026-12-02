@@ -8,6 +8,7 @@ import { clampScale, readerFontSize, rememberSurah, removeBookmark, stepScale, t
 import { useReadingRoute } from '@/components/quran/useReadingRoute'
 import { useStartupSplash } from '@/components/quran/useStartupSplash'
 import { useReaderPresentation } from '@/components/quran/useReaderPresentation'
+import { inComparison } from '@/lib/root-comparison'
 import { useComparison } from '@/components/quran/useComparison'
 import { occurrenceSearchStart, useSearchNavigation } from '@/components/quran/useSearchNavigation'
 import type { ReadingJump, ReadingMode } from '@/lib/reading-route'
@@ -339,7 +340,7 @@ export default function Home() {
 
   const tapWord = useCallback((word: Selection) => {
     setPlaybackTarget(null)
-    if (!showComparison && !showIndex && comparisonRange?.s === word.s && word.root && comparisonRoots[word.root] !== undefined) {
+    if (!showComparison && !showIndex && comparisonRange?.s === word.s && inComparison(word.a, comparisonRange) && word.root && comparisonRoots[word.root] !== undefined) {
       toggleComparisonRoot(word.root)
       setSel(null)
       return
@@ -512,22 +513,6 @@ export default function Home() {
       setFlash({ s: surahN, a, pos })
     })
   }, [revealVerse])
-
-  // Open the comparison's root panel at its first occurrence.
-  const pickRootFromIndex = useCallback((root: string, sourceSurah?: number) => {
-    // curSurahN is already "the surah on screen" in both modes (page's first
-    // surah in mushaf, the reading surah in flow).
-    const targetSurah = sourceSurah ?? curSurahN
-    loadSurah(targetSurah).then(d => {
-      const occ = d.ri[root]
-      if (!occ || occ.length === 0) return
-      const [a, pos] = occ[0]
-      const w = d.v[a - 1]?.w[pos - 1]
-      if (!w) return
-      setSel({ s: targetSurah, a, pos, ...wordTarget(w), root })
-      setFlash({ s: targetSurah, a, pos })
-    })
-  }, [curSurahN])
 
   // The sheet handles its active tab's keyboard navigation.
   useEffect(() => {
@@ -720,13 +705,15 @@ export default function Home() {
 
 
       {!showComparison && comparisonRange?.s === curSurahN && (contextComparison || Object.keys(comparisonRoots).length > 0) && (
-        <div className="relative z-10 flex flex-wrap items-center gap-2 px-3 py-2 text-xs" style={{ background: 'var(--paper)', borderBottom: '1px solid var(--line)' }}>
+        <div className="relative z-10 flex flex-wrap items-center justify-end gap-2 px-3 py-2 text-xs" style={{ background: 'var(--paper)', borderBottom: '1px solid var(--line)' }}>
+          <div className="basis-full flex items-center justify-start gap-3" dir="ltr">
+            <button type="button" className="icon-btn min-w-[44px] min-h-[44px]" aria-label={t("ui.36fdc8888e")} onClick={() => { comparison.dismiss(); setSel(null) }}><X size={22} aria-hidden="true" /></button>
+            <button type="button" className="underline min-h-[44px]" onClick={comparison.openSheet}>{t("ui.e5d9ee962d")}</button>
+          </div>
           <span className="comparison-range-band rounded px-2 py-1">{t("ui.6f0ffd5c13")}{' '}{toFa(comparisonRange.from)}–{toFa(comparisonRange.to)}</span>
           {comparisonVisibility.solo ? <button className="chip" aria-label={t("ui.8ecef9ea93")} onClick={comparison.revealAll}>{t("ui.52a86c5c98")}{' '}{comparisonVisibility.solo.split('').join(' ')} ×</button>
             : comparisonVisibility.hidden.size > 0 ? <button className="chip" aria-label={t("ui.e0b2c3ffe6")} onClick={comparison.unhideAll}>{toFa(comparisonVisibility.hidden.size)}{' '}{t("ui.5277283f26")}</button> : <span>{t("ui.fbd767126d")}</span>}
           <span className="basis-full" style={{ color: 'var(--ink-soft)' }}>{t("ui.a8b5fe8641")}</span>
-          <button className="underline mr-auto" onClick={comparison.openSheet}>{t("ui.e5d9ee962d")}</button>
-          <button aria-label={t("ui.36fdc8888e")} onClick={() => { comparison.dismiss(); setSel(null) }}>×</button>
         </div>
       )}
       {/* ===== Main + side root panel ===== */}
@@ -850,8 +837,22 @@ export default function Home() {
           onRangeChange={comparison.setRange}
           onRootsChange={comparison.setRoots}
           initialRange={comparisonRange?.s === comparisonSurah ? comparisonRange : null}
-          onClose={() => { comparison.closeSheet(); setSel(null) }}
-          onPickRoot={root => { setComparisonRoot(root); setPanelMax(false); pickRootFromIndex(root, comparisonSurah) }} />
+          onClose={() => { comparison.closeSheet(); comparison.dismiss(); setSel(null) }}
+          onApply={() => { comparison.closeSheet(); setSel(null) }}
+          onPickRoot={(root, a, pos) => {
+            loadSurah(comparisonSurah).then(data => {
+              const verse = data.v[a - 1]
+              const word = verse?.w[pos - 1]
+              if (!verse || !word) return
+              setComparisonRoot(root)
+              setDesktopSurah(comparisonSurah)
+              setPlaybackTarget(null)
+              setPanelMax(false)
+              setSel({ s: comparisonSurah, a, pos, ...wordTarget(word), root })
+              panelJump(comparisonSurah, a, pos, verse.p)
+            })
+            comparison.closeSheet()
+          }} />
       )}
       {keywordIndex && (
         <SurahIndex

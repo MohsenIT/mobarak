@@ -1,3 +1,4 @@
+import { inVerseRange, type ComparisonTarget } from './root-comparison'
 import { readingAssetUrl, readingHashes } from './reading-assets'
 import {formatDigits} from './locale-numbers'
 import {t,currentLanguage} from './i18n'
@@ -138,25 +139,30 @@ export interface SharedRoot {
   connection: number
 }
 
-/** Compare a closed verse interval with its complement, never with itself.
+/** Compare a closed verse interval with another interval, its complement, or itself.
  * Connection = geometric mean of keyword scores in the two sections.
  * Each section's word count normalizes for its length; roots absent from
  * either section are excluded. This is lexical overlap, not semantic proof.
  */
 export function compareRootRange(
   surah: SurahData, globalRoots: Record<string, Record<string, number>>,
-  from: number, to: number,
+  from: number, to: number, against?: ComparisonTarget,
 ): SharedRoot[] {
   if (!Number.isInteger(from) || !Number.isInteger(to) || from < 1 || to > surah.vc || from > to) return []
-  const insideWords = surah.v.filter(v => v.n >= from && v.n <= to).reduce((n, v) => n + v.w.length, 0)
+  const same = against === 'same'
+  if (against && !same && (!Number.isInteger(against.from) || !Number.isInteger(against.to)
+    || against.from < 1 || against.to > surah.vc || against.from > against.to)) return []
+  const inside = (a: number) => a >= from && a <= to
+  const outside = (a: number) => !same && !inside(a) && (!against || inVerseRange(a, against))
+  const insideWords = surah.v.filter(v => inside(v.n)).reduce((n, v) => n + v.w.length, 0)
   const totalWords = surah.v.reduce((n, v) => n + v.w.length, 0)
-  const outsideWords = totalWords - insideWords
-  if (!insideWords || !outsideWords) return []
+  const outsideWords = surah.v.filter(v => outside(v.n)).reduce((n, v) => n + v.w.length, 0)
+  if (!insideWords || (!same && !outsideWords)) return []
   const rows: SharedRoot[] = []
   for (const [root, occurrences] of Object.entries(surah.ri)) {
-    const within = occurrences.filter(([a]) => a >= from && a <= to)
-    const beyond = occurrences.filter(([a]) => a < from || a > to)
-    if (!within.length || !beyond.length) continue
+    const within = occurrences.filter(([a]) => inside(a))
+    const beyond = occurrences.filter(([a]) => outside(a))
+    if (same ? within.length < 2 : !within.length || !beyond.length) continue
     const distribution = globalRoots[root]
     if (!distribution) continue
     const total = Object.values(distribution).reduce((a, b) => a + b, 0)
@@ -167,7 +173,7 @@ export function compareRootRange(
       insideAyahs: [...new Set(within.map(([a]) => a))],
       outsideAyahs: [...new Set(beyond.map(([a]) => a))],
       keyword: keywordScore({ inSurah: occurrences.length, total, surahWords: totalWords, df }),
-      connection: Math.sqrt(insideScore * outsideScore),
+      connection: same ? insideScore : Math.sqrt(insideScore * outsideScore),
     })
   }
   return rows.sort((a, b) => b.connection - a.connection || b.keyword - a.keyword || a.root.localeCompare(b.root, 'ar'))

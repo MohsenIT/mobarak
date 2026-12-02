@@ -1,4 +1,5 @@
 'use client'
+import { inComparison, type ComparisonRange } from '@/lib/root-comparison'
 
 import { useRef, type ReactNode } from 'react'
 import type { Translator, SurahData, SurahMeta, Translations } from '@/lib/quran'
@@ -21,7 +22,7 @@ interface Props {
   selection: Selection | null
   mutedComparisonRoots?: Set<string>
   comparisonRoots?: Record<string, number>
-  comparisonRange?: { s: number; from: number; to: number } | null
+  comparisonRange?: ComparisonRange | null
   analysisSelection?: AnalysisSelection | null
   highlightRoot: string | null
   flash: { s: number; a: number; pos: number } | null
@@ -54,7 +55,7 @@ export default function FlowPage({ sm, surah, trans, showTrans, translator, font
           <span key={v.n} data-verse={v.n}>
           <span className={`${isRange ? 'analysis-range' : ''}${isComparisonRange ? ' comparison-range-band' : ''}`} data-comparison-range={isComparisonRange ? 'true' : undefined}>
             {v.w.map((w, i) => {
-              const hue = comparisonRange?.s === surah.n && w.r ? comparisonRoots?.[w.r] : undefined
+              const hue = comparisonRange?.s === surah.n && inComparison(v.n, comparisonRange) && w.r ? comparisonRoots?.[w.r] : undefined
               const isFlash = flash && flash.s === surah.n && flash.a === v.n && flash.pos === i + 1
               const activeSelection = isAnalysisRange(analysisSelection) ? null : analysisSelection?.tab === 'word' ? analysisSelection : selection
               const isSelected = activeSelection?.s === surah.n && activeSelection.a === v.n && activeSelection.pos === i + 1

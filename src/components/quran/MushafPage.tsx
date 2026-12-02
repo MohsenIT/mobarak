@@ -1,4 +1,5 @@
 'use client'
+import { inComparison, type ComparisonRange } from '@/lib/root-comparison'
 
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import type { Meta, SurahData, SurahMeta } from '@/lib/quran'
@@ -31,7 +32,7 @@ interface Props {
   selection: Selection | null
   mutedComparisonRoots?: Set<string>
   comparisonRoots?: Record<string, number>
-  comparisonRange?: { s: number; from: number; to: number } | null
+  comparisonRange?: ComparisonRange | null
   analysisSelection?: AnalysisSelection | null
   highlightRoot: string | null
   flash: { s: number; a: number; pos: number } | null
@@ -182,7 +183,7 @@ export default function MushafPage({ meta, page, pageData, fontSize, selection, 
               const activeSelection = isAnalysisRange(analysisSelection) ? null : analysisSelection?.tab === 'word' ? analysisSelection : selection
               const isSelected = activeSelection?.s === it.s && activeSelection.a === it.a && activeSelection.pos === it.pos
               const isSameRoot = highlightRoot && it.r === highlightRoot
-              const hue = comparisonRange?.s === it.s && it.r ? comparisonRoots?.[it.r] : undefined
+              const hue = comparisonRange?.s === it.s && inComparison(it.a, comparisonRange) && it.r ? comparisonRoots?.[it.r] : undefined
               const isAnalysis = analysisSelection?.tab !== 'root' && matchesAnalysis(analysisSelection, it.s, it.a, it.pos, { t: it.t, l: null, r: it.r ?? undefined, form: it.form })
               return (
                 <SelectableWord word={{ t: it.t, l: null, r: it.r ?? undefined, wa: it.wa }} location={{ s: it.s, a: it.a, pos: it.pos }} selection={activeSelection} onWordTap={onWordTap}

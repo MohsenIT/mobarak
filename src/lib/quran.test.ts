@@ -22,6 +22,12 @@ describe('range comparison', () => {
     expect(result[0].connection).toBeGreaterThan(0)
     expect(result[0].connection).toBeLessThanOrEqual(1)
   })
+  test('compares explicit, overlapping and repeated-only ranges without counting an occurrence twice', () => {
+    expect(compareRootRange(fixture, global, 1, 1, { from: 2, to: 2 })).toEqual([])
+    expect(compareRootRange(fixture, global, 1, 1, { from: 1, to: 3 })[0]).toMatchObject({ inside: 2, outside: 1, outsideAyahs: [3] })
+    expect(compareRootRange(fixture, global, 1, 1, 'same')).toMatchObject([{ root: 'shared', inside: 2, outside: 0 }])
+    expect(compareRootRange(fixture, global, 3, 3, 'same')).toEqual([])
+  })
   test('rejects empty complements and invalid ranges', () => {
     for (const [from, to] of [[1, 3], [0, 1], [2, 1], [1, 4], [1.5, 2], [NaN, 1]]) {
       expect(compareRootRange(fixture, global, from, to)).toEqual([])

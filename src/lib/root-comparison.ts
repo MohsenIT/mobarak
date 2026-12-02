@@ -10,7 +10,15 @@
  * is remembered but not consulted. Clearing solo restores the hidden set.
  */
 
-export type ComparisonRange = { s: number; from: number; to: number }
+export type VerseRange = { from: number; to: number }
+export type ComparisonTarget = VerseRange | 'same'
+export type ComparisonRange = VerseRange & { s: number; against?: ComparisonTarget }
+
+export const inVerseRange = (ayah: number, range: VerseRange) => ayah >= range.from && ayah <= range.to
+
+export function inComparison(ayah: number, range: ComparisonRange) {
+  return inVerseRange(ayah, range) || (range.against !== 'same' && (!range.against || inVerseRange(ayah, range.against)))
+}
 
 export type ComparisonVisibility = {
   /** Roots the reader muted explicitly. */

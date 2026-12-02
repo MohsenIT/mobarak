@@ -37,9 +37,10 @@ export function OccurrencePickerHeading({ onClose, onFull, disabled, operation =
   </div>
 }
 
-export default function OccurrencePicker({ open, onOpenChange, items, index, surah, tokens: sharedTokens, groupKey, label, title, onSelect, onFull, operation = 'exact', scopes = ['surah','quran'] }: {
+export default function OccurrencePicker({ open, onOpenChange, items, index, surah, tokens: sharedTokens, groupKey, label, title, onSelect, onFull, referenceForVerse, operation = 'exact', scopes = ['surah','quran'] }: {
   open: boolean; onOpenChange: (open: boolean) => void; items: AnalysisLocation[]; index: number
   surah: SurahData | null; tokens?: ContextToken[]; groupKey: string; label: string; title: ReactNode
+  referenceForVerse?: (ayah: number) => string
   onSelect: (location: AnalysisLocation) => void; onFull?: (scope: OccurrenceScope) => void
   /** Shared contract: tabs only supply the operation and supported scopes. */
   operation?: PickerOperation; scopes?: readonly Extract<OccurrenceScope, 'surah' | 'quran'>[]
@@ -70,7 +71,7 @@ export default function OccurrencePicker({ open, onOpenChange, items, index, sur
         {groups.map(group => {
           const selected = group.indexes.includes(index)
           const location = selected ? items[index] : group.locations[0]
-          return <OccurrenceRow key={group.a} tokens={tokens} a={group.a} pos={location[1]} part={location[2]} locations={group.locations} selected={selected}
+          return <OccurrenceRow key={group.a} tokens={tokens} a={group.a} pos={location[1]} part={location[2]} locations={group.locations} selected={selected} reference={referenceForVerse?.(group.a)}
             onPick={() => { offset.current = list.current?.scrollTop ?? 0; onSelect(location); onOpenChange(false) }} />
         })}
       </div>

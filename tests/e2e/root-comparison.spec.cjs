@@ -22,8 +22,8 @@ async function openComparison(page, from='1', to='13'){
  await page.locator('.drawer-tool-row').filter({hasText:'ارتباط ریشه‌ای بازه آیات'}).click();
  const sheet=page.locator('.surah-index-drawer');
  await expect(sheet).toBeVisible();
- await sheet.getByLabel('از آیه').fill(from);
- await sheet.getByLabel('تا آیه').fill(to);
+ await sheet.getByLabel('از آیه',{exact:true}).first().fill(from);
+ await sheet.getByLabel('تا آیه',{exact:true}).first().fill(to);
  // The rows are the shared roots; a range with none is a different test.
  await expect(sheet.locator('.flex-1.overflow-y-auto button').first()).toBeVisible({timeout:20000});
  return sheet;
@@ -35,7 +35,7 @@ async function openComparison(page, from='1', to='13'){
  * the reader actually interacts with.
  */
 async function dismissSheet(page){
- await page.getByRole('button',{name:'بستن مقایسه'}).click();
+ await page.getByRole('button',{name:'بازگشت به قرآن',exact:true}).click();
  await expect(page.locator('.surah-index-drawer')).toHaveCount(0);
  // The reader-side band confirms the comparison highlight is still live.
  await expect(page.locator('.comparison-range-band').first()).toBeVisible({timeout:20000});
@@ -145,4 +145,20 @@ test('closing the comparison clears every comparison highlight',async({page})=>{
  await page.getByRole('button',{name:'پاک کردن هایلایت مقایسه'}).click();
  await expect(page.locator('.quran-word.comparison-shared')).toHaveCount(0);
  await expect(page.locator('.quran-word.comparison-muted')).toHaveCount(0);
+});
+
+test('same range shows roots repeated inside and closing clears the comparison', async ({page}) => {
+ await setup(page);
+ await page.goto('/s/21',{waitUntil:'domcontentloaded'});
+ const sheet=await openComparison(page);
+ await sheet.getByRole('button',{name:'همان',exact:true}).click();
+ await expect(sheet.getByRole('button',{name:'همان',exact:true})).toHaveAttribute('aria-pressed','true');
+ const root=sheet.locator('.analysis-position-button').first();
+ await expect(root).toBeVisible();
+ await root.click();
+ await expect(page.locator('[data-analysis-picker]').first()).toBeVisible();
+ await page.keyboard.press('Escape');
+ await sheet.getByRole('button',{name:'بستن مقایسه'}).click();
+ await expect(sheet).toHaveCount(0);
+ await expect(page.locator('.comparison-range-band')).toHaveCount(0);
 });

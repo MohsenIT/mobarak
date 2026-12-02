@@ -33,6 +33,11 @@ const sortLabels = {
 } as const
 type SortKey = keyof typeof sortLabels
 const filterKeys = ['score', 'count', 'spread'] as const
+const rootTiers = ['core', 'important', 'secondary'] as const
+const tierKey = (score: number) => {
+  const { tier } = keywordTier(score)
+  return tier === 'core' ? 'core' : tier === 'key' ? 'important' : 'secondary'
+}
 const noFilters = { score: 0, count: 0, spread: 0 }
 
 export default function SurahIndex({ surahN, meta, hidden, active, onClose, onPickOccurrence, onOpenOccurrences }: Props) {
@@ -42,6 +47,7 @@ export default function SurahIndex({ surahN, meta, hidden, active, onClose, onPi
   const [reversed, setReversed] = useState(false)
   const [q, setQ] = useState('')
   const [minimum, setMinimum] = useState(noFilters)
+  const [hiddenTiers, setHiddenTiers] = useState<string[]>([])
   const [openRoot, setOpenRoot] = useState<string | null>(null)
   const activeRef = useRef<HTMLDivElement>(null)
   const drawerRef = useRef<HTMLElement>(null)
@@ -75,7 +81,7 @@ export default function SurahIndex({ surahN, meta, hidden, active, onClose, onPi
   const sorted = useMemo(() => {
     const query = q.trim()
     const matches = rows.filter(row => row.root.includes(query) && Math.round(row.score * 100) >= minimum.score
-      && row.inSurah >= minimum.count && row.ayahs >= minimum.spread)
+      && row.inSurah >= minimum.count && row.ayahs >= minimum.spread && !hiddenTiers.includes(tierKey(row.score)))
     matches.sort((a, b) => {
       switch (sort) {
         case 'score': return b.score - a.score || b.inSurah - a.inSurah
@@ -85,14 +91,14 @@ export default function SurahIndex({ surahN, meta, hidden, active, onClose, onPi
       }
     })
     return reversed ? matches.reverse() : matches
-  }, [rows, sort, reversed, q, minimum])
+  }, [rows, sort, reversed, q, minimum, hiddenTiers])
 
   const limits = useMemo(() => ({
     score: 100,
     count: Math.max(1, ...rows.map(row => row.inSurah)),
     spread: Math.max(1, ...rows.map(row => row.ayahs)),
   }), [rows])
-  const filtered = filterKeys.some(key => minimum[key] > 0)
+  const filtered = hiddenTiers.length > 0 || filterKeys.some(key => minimum[key] > 0)
   const surahName = meta.surahs[surahN - 1]?.fa
   const tokens = useMemo(() => surah ? occurrenceTokens(surah) : [], [surah])
   const activeRoot = active?.s === surahN ? active.root : null
@@ -156,9 +162,18 @@ export default function SurahIndex({ surahN, meta, hidden, active, onClose, onPi
                       onChange={event => setMinimum({ ...minimum, [key]: Number(event.target.value) })} />
                   </label>
                 })}
+                <div role="group" aria-label={t('ui.07093a152e')} className="flex flex-wrap gap-1 border-t pt-2">
+                  {rootTiers.map(tier => <button key={tier} type="button" className="chip min-h-[30px]"
+                    aria-pressed={!hiddenTiers.includes(tier)}
+                    style={{ background: hiddenTiers.includes(tier) ? undefined : 'var(--word-active)' }}
+                    onClick={() => setHiddenTiers(current => current.includes(tier) ? current.filter(item => item !== tier) : [...current, tier])}>
+                    {t(`keywords.${tier}`)}
+                  </button>)}
+                </div>
                 <button type="button" className="chip" disabled={!filtered} onClick={event => {
                   event.currentTarget.closest('details')?.querySelector('summary')?.focus()
                   setMinimum(noFilters)
+                  setHiddenTiers([])
                 }}>{t('ui.1c36b0e132')}</button>
               </div>
             </details>
@@ -207,7 +222,7 @@ export default function SurahIndex({ surahN, meta, hidden, active, onClose, onPi
                           backgroundColor: `color-mix(in srgb, var(--gold-deep) ${percent}%, var(--ink-faint))`,
                         }} />
                       </span>
-                      <span>{t(tier.tier === 'core' ? 'keywords.core' : tier.tier === 'key' ? 'keywords.important' : 'keywords.secondary')}</span>
+                      <span>{t(`keywords.${tierKey(row.score)}`)}</span>
                     </span>
                     <button type="button" className="icon-btn sm idx-first-occurrence"
                       aria-label={t('ui.a55b5ca0c4', { p0: surahName, p1: toFa(row.items[0][0]) })}

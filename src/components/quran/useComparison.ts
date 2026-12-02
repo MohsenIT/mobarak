@@ -11,7 +11,7 @@ import {
   type ComparisonVisibility,
 } from '@/lib/root-comparison'
 
-const rangeKey = (range: ComparisonRange | null) => range ? `${range.s}:${range.from}:${range.to}` : ''
+const rangeKey = (range: ComparisonRange | null) => range ? `${range.s}:${range.from}:${range.to}:${JSON.stringify(range.against ?? null)}` : ''
 
 /**
  * Range comparison, as one owned piece of state instead of eight loose ones in
@@ -75,9 +75,9 @@ export function useComparison({
   useEffect(() => {
     if (!context || show || !range) return
     let live = true
-    const { s, from, to } = range
+    const { s, from, to, against } = range
     Promise.all([loadSurah(s), loadGlobalRoots()]).then(([data, allRoots]) => {
-      if (live) setLoaded({ key: rangeKey(range), roots: Object.fromEntries(compareRootRange(data, allRoots, from, to).map(row => [row.root, rootHue(row.root)])) })
+      if (live) setLoaded({ key: rangeKey(range), roots: Object.fromEntries(compareRootRange(data, allRoots, from, to, against).map(row => [row.root, rootHue(row.root)])) })
     }).catch(() => { if (live) setLoaded({ key: rangeKey(range), roots: {} }) })
     return () => { live = false }
   }, [context, show, range])
@@ -106,11 +106,11 @@ export function useComparison({
    * Called from the same seam that changes the selection, not from an effect.
    */
   const followContext = useCallback((selection: { s: number; from?: number; to?: number; tab: string } | null) => {
-    if (!context || !selected || selection?.tab !== 'context' || !selection.from || !selection.to) return
+    if (show || !context || !selected || selection?.tab !== 'context' || !selection.from || !selection.to) return
     const { s, from, to } = selection
     setSurah(s)
     changeRange({ s, from, to })
-  }, [context, selected, changeRange])
+  }, [show, context, selected, changeRange])
 
   /** Open the range sheet on a surah, leaving context-comparison mode. */
   const open = useCallback((surahN: number) => {
