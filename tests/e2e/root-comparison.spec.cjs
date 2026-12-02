@@ -162,3 +162,29 @@ test('same range shows roots repeated inside and closing clears the comparison',
  await expect(sheet).toHaveCount(0);
  await expect(page.locator('.comparison-range-band')).toHaveCount(0);
 });
+
+test('comparison ranges fit the drawer, reset independently and share a reader controls row', async ({page}) => {
+ await setup(page);
+ await page.setViewportSize({width:768,height:789});
+ await page.goto('/s/21',{waitUntil:'domcontentloaded'});
+ const sheet=await openComparison(page, '1', '15');
+ const second=sheet.locator('fieldset');
+ const firstField=sheet.getByLabel('از آیه',{exact:true}).first();
+ const secondField=second.getByLabel('از آیه',{exact:true});
+ const [first, next, drawer, group]=await Promise.all([firstField.boundingBox(),secondField.boundingBox(),sheet.boundingBox(),second.boundingBox()]);
+ expect(group.x).toBeGreaterThanOrEqual(drawer.x-1);
+ expect(Math.abs(next.x-first.x)).toBeLessThan(2);
+ expect(Math.abs(next.width-first.width)).toBeLessThan(2);
+ await secondField.fill('105');
+ await second.getByLabel('تا آیه',{exact:true}).fill('112');
+ await second.getByRole('button',{name:'پاک کردن انتخاب‌ها'}).click();
+ await expect(secondField).toHaveValue('');
+ await expect(second.getByLabel('تا آیه',{exact:true})).toHaveValue('');
+ await expect(firstField).toHaveValue('۱');
+ await dismissSheet(page);
+ const band=page.getByText('درون بازه ۱–۱۵',{exact:true});
+ const reopen=page.getByRole('button',{name:'بازگشت به مقایسه'});
+ const [label, control]=await Promise.all([band.boundingBox(),reopen.boundingBox()]);
+ expect(label.x).toBeGreaterThan(control.x+control.width);
+ expect(Math.abs(label.y+label.height/2-control.y-control.height/2)).toBeLessThan(3);
+});

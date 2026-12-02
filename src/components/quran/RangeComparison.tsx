@@ -90,6 +90,11 @@ export default function RangeComparison({ surahN, meta, initialRange, onRangeCha
   const contexts = getSurahContexts(surahN)?.ranges ?? []
   const filtered = sortKeys.some(key => minimum[key] !== 0)
   const secondLabel = t(hasSecond ? 'comparison.second' : 'comparison.rest')
+  const clearSecondRange = () => {
+    setSame(false)
+    setSecondFrom('')
+    setSecondTo('')
+  }
 
   const fields = (isSecond: boolean) => (
     <div className="flex gap-3">
@@ -111,7 +116,7 @@ export default function RangeComparison({ surahN, meta, initialRange, onRangeCha
       {isSecond && <>
         <button type="button" className="chip flex-none" aria-pressed={same} onClick={() => setSame(!same)}>{t('comparison.same')}</button>
         <button type="button" className="chip flex-none" aria-pressed={!same && !hasSecond}
-          onClick={() => { setSame(false); setSecondFrom(''); setSecondTo('') }}>{t('comparison.rest')}</button>
+          onClick={clearSecondRange}>{t('comparison.rest')}</button>
       </>}
       {contexts.map(context => <button key={context.id} type="button" className="chip flex-none min-h-[36px]"
         aria-pressed={isSecond ? !same && context.from === againstFrom && context.to === againstTo : context.from === from && context.to === to}
@@ -133,8 +138,12 @@ export default function RangeComparison({ surahN, meta, initialRange, onRangeCha
         <button type="button" className="icon-btn" onClick={onClose} aria-label={t('ui.5248483502')}><IconClose /></button>
       </div>
       <div className="px-4 pb-2 space-y-2">{fields(false)}{chips(false)}</div>
-      <fieldset className="px-4 pb-2 space-y-2">
-        <legend className="text-xs">{t('comparison.second')}</legend>
+      <fieldset className="min-w-0 px-4 pb-2 space-y-2" aria-label={t('comparison.second')}>
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span>{t('comparison.second')}</span>
+          <button type="button" className="chip min-h-[30px]" onClick={clearSecondRange} disabled={!same && !hasSecond}
+            style={{ opacity: same || hasSecond ? undefined : .55 }}>{t('searchP3.scopeClear')}</button>
+        </div>
         {fields(true)}{chips(true)}
       </fieldset>
       <div className="idx-controls flex items-center justify-between gap-2 mx-4 mb-2">
