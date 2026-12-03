@@ -3,7 +3,7 @@ import {DictationInput} from './DictationInput'
 import {t} from '@/lib/i18n'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowRight, MousePointer2, Search } from 'lucide-react'
+import { ArrowRight, ListOrdered, MousePointer2, ScanText, Search, Space, SpellCheck2 } from 'lucide-react'
 import { parseProfessionalQuery } from '@/lib/professional-query'
 import { destinationSuggestions, isExplicitDestinationQuery, isNavigationInput, normalizeSearch, type Destination } from '@/lib/navigation'
 import DestinationOptions, { useDestinationSelection } from './DestinationOptions'
@@ -19,6 +19,19 @@ import OccurrenceStepper from './OccurrenceStepper'
 import QuickSearchResultPicker from './QuickSearchResultPicker'
 import { AdvancedSearchIcon } from './ReaderSearchIcon'
 
+import { readStored, writeStored } from '@/lib/reader-storage'
+import { SearchSettingsMenu, SearchSettingToggle } from './SearchPhase3Controls'
+import { watchSearchPopupOutside } from './search-popup'
+
+const matchingKey = 'mushaf.quick-search-matching.v1'
+const matchingDefaults = { includePartial: true, orderedWords: true, allowWordGaps: false, spellingSensitive: false }
+const settings = [
+  ['includePartial', 'ui.5105840a21', ScanText],
+  ['orderedWords', 'searchP3.orderedWords', ListOrdered],
+  ['allowWordGaps', 'searchProfessional.unlimitedGap', Space],
+  ['spellingSensitive', 'searchP3.spellingSensitive', SpellCheck2],
+] as const
+
 export default function QuickSurahSearch({ surah: currentSurah, scope, onScopeChange, meta, onNavigate, onClose, onPick, onAdvanced, onHighlights, resultsBar }: {
   resultsBar: HTMLDivElement | null
   scope: 'surah' | 'quran'; onScopeChange: (scope: 'surah' | 'quran') => void
@@ -30,6 +43,16 @@ export default function QuickSurahSearch({ surah: currentSurah, scope, onScopeCh
   const [surah, setSurah] = useState(currentSurah)
   const [query, setQuery] = useState('')
   const [mode, setMode] = useState<SearchMode>('text')
+  const [matching, setMatching] = useState(() => {
+    const saved = readStored<Partial<typeof matchingDefaults> | null>(matchingKey, null)
+    return Object.fromEntries(settings.map(([key]) => [
+      key, typeof saved?.[key] === 'boolean' ? saved[key] : matchingDefaults[key],
+    ])) as typeof matchingDefaults
+  })
+  const surface = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (surface.current) return watchSearchPopupOutside(surface.current)
+  }, [])
   const syntax = parseProfessionalQuery(query).status
   const bareNumber = syntax === 'ordinary' && /^\d+$/.test(normalizeSearch(query))
   const destinations = syntax === 'ordinary' && (mode === 'text' || bareNumber)
@@ -45,7 +68,7 @@ export default function QuickSurahSearch({ surah: currentSurah, scope, onScopeCh
   const [answered, setAnswered] = useState('')
   const [pendingEnter, setPendingEnter] = useState('')
   const revealed = useRef(false)
-  const criteria = JSON.stringify([query, mode, surah.n, scope])
+  const criteria = JSON.stringify([query, mode, surah.n, scope, matching])
   const exactSurah = namedSurah ? destinations.find(item => item.exact)?.destination : undefined
   const report=useRef(onHighlights);report.current=onHighlights
   useEffect(()=>{report.current({results,index})},[results,index])
@@ -102,9 +125,9 @@ export default function QuickSurahSearch({ surah: currentSurah, scope, onScopeCh
       try {
         if (id !== request.current) return
         const options: SearchSessionOptions = {
-          mode, includePartial: true, surahs: scope === 'surah' ? [surah.n] : [],
+          mode, includePartial: matching.includePartial, allowWordGaps: matching.allowWordGaps, surahs: scope === 'surah' ? [surah.n] : [],
           // Quick search uses the shared query rules even when the advanced UI is off.
-          phase3: defaultPhase3SearchOptions(),
+          phase3: { ...defaultPhase3SearchOptions(), orderedWords: matching.orderedWords, spellingSensitive: matching.spellingSensitive },
         }
         if (scope === 'quran' && worker.current) {
           worker.current.onmessage = (event: MessageEvent<{id:number;results?:QuranSearchResult[];error?:boolean}>) => {
@@ -118,7 +141,7 @@ export default function QuickSurahSearch({ surah: currentSurah, scope, onScopeCh
       } catch { setError(true); setBusy(false) }
     }, 60)
     return () => { clearTimeout(timer); request.current++ }
-  }, [query, mode, surah.n, localEngine, scope, syntax, namedSurah, navigationOnly, criteria, jump])
+  }, [query, mode, surah.n, localEngine, scope, syntax, namedSurah, navigationOnly, criteria, jump, matching])
   useEffect(() => {
     if (pendingEnter !== criteria || answered !== criteria) return
     setPendingEnter('')
@@ -129,7 +152,7 @@ export default function QuickSurahSearch({ surah: currentSurah, scope, onScopeCh
   const activeResult = syntax !== 'invalid' && !busy && !error && results[index]
   const neighborAddress = (result: QuranSearchResult | undefined) => result
     ? `${meta.surahs[result.s - 1].fa} ${toFa(result.a)}` : undefined
-  return <div className="quick-surah-search reader-search-width" aria-label={t("ui.a1edc5936b")}>
+  return <div ref={surface} className="quick-surah-search reader-search-width" aria-label={t("ui.a1edc5936b")}>
     <form onSubmit={event => {
       event.preventDefault()
       const destination = selection.chosenDestination ?? (navigationOnly ? destinations[0]?.destination : undefined)
@@ -143,6 +166,16 @@ export default function QuickSurahSearch({ surah: currentSurah, scope, onScopeCh
         onClear={() => { selection.reset(); setPendingEnter(''); setQuery('') }}
         onChange={event => { selection.reset(); setPendingEnter(''); setQuery(event.target.value) }} aria-label={t('ui.26fa3c1923')}
         placeholder={t('ui.a2897ec32a')} fitPlaceholder autoComplete="off" spellCheck={false} onKeyDown={event => { if (event.key === 'Escape') onClose(); else if (!event.nativeEvent.isComposing) selection.move(event) }} />
+      <SearchSettingsMenu quick>
+        {settings.map(([key, label, icon]) => <SearchSettingToggle key={key} label={t(label)} icon={icon}
+          checked={matching[key]} disabled={mode !== 'text' && (key === 'includePartial' || key === 'spellingSensitive')}
+          onChange={checked => {
+            const next = { ...matching, [key]: checked }
+            setPendingEnter('')
+            setMatching(next)
+            writeStored(matchingKey, next)
+          }} />)}
+      </SearchSettingsMenu>
       <button type="button" className="quick-search-advanced" onClick={() => expand(scope === 'quran')}>
         <AdvancedSearchIcon size={18} />{t('ui.9617b95709')}
       </button>

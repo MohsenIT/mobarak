@@ -55,6 +55,36 @@ function sequence(unit: Unit, layers: Hit[][], gaps: Gap[]): Evidence {
   return all
 }
 
+// A window matches when each term can be assigned a distinct word.
+function unorderedWords(unit: Unit, layers: Hit[][], allowGaps: boolean): Evidence {
+  if (layers.some(hits => !hits.length)) return null
+  const position = (hit: Hit) => unit.tokens[hit.first].canonical
+  const starts = allowGaps ? [1] : [...new Set(layers.flat().map(position))]
+  const evidence = new Set<Hit>()
+  for (const start of starts) {
+    const window = allowGaps ? layers : layers.map(hits => hits.filter(hit => position(hit) >= start && position(hit) < start + layers.length))
+    if (window.some(hits => !hits.length)) continue
+    const assigned = new Map<number, number>()
+    const place = (term: number, attempted: Set<number>): boolean => {
+      for (const hit of window[term]) {
+        const word = position(hit)
+        if (attempted.has(word)) continue
+        attempted.add(word)
+        const previous = assigned.get(word)
+        if (previous === undefined || place(previous, attempted)) {
+          assigned.set(word, term)
+          return true
+        }
+      }
+      return false
+    }
+    if (window.every((_, term) => place(term, new Set()))) {
+      for (const hits of window) for (const hit of hits) evidence.add(hit)
+    }
+  }
+  return evidence.size ? [...evidence] : null
+}
+
 type Evaluate = (unit: Unit) => Evidence
 type LooseLookup = (word: string) => QuranSearchResult[]
 
@@ -207,11 +237,16 @@ export function createProfessionalSearch(corpus: SearchCorpus) {
 
     const defaultAtoms = !boolean && node.kind === 'and' && node.children.every(child => child.kind === 'atom')
       ? node.children.map(child => (child as Extract<ProfessionalNode, { kind: 'atom' }>).atom) : null
-    const evaluate = defaultAtoms && phase.relation === 'phrase'
-      ? atom({ words: defaultAtoms.flatMap(atom => atom.words), exact: true })
-      : defaultAtoms && phase.relation === 'all' && phase.orderedWords
-        ? compound(defaultAtoms, defaultAtoms.slice(1).map(() => ({ min: 0, max: Infinity })))
-        : compile(!boolean && phase.relation === 'any' && node.kind === 'and' ? { ...node, kind: 'or' } : node)
+    const quickUnordered = options.allowWordGaps !== undefined && !phase.orderedWords && defaultAtoms?.every(atom =>
+      atom.words.length === 1 || (atom.words.length === 2 && /^و\p{M}*$/u.test(atom.words[0])))
+    const unorderedMatchers = quickUnordered ? defaultAtoms!.map(atom) : null
+    const evaluate: Evaluate = unorderedMatchers
+      ? unit => unorderedWords(unit, unorderedMatchers.map(match => match(unit) ?? []), !!options.allowWordGaps)
+      : defaultAtoms && phase.relation === 'phrase'
+        ? atom({ words: defaultAtoms.flatMap(atom => atom.words), exact: true })
+        : defaultAtoms && phase.relation === 'all' && phase.orderedWords
+          ? compound(defaultAtoms, defaultAtoms.slice(1).map(() => ({ min: 0, max: options.allowWordGaps === false ? 0 : Infinity })))
+          : compile(!boolean && phase.relation === 'any' && node.kind === 'and' ? { ...node, kind: 'or' } : node)
 
     const selected = [phase.roots, phase.lemmas, phase.forms]
     const hasFilters = selected.some(group => group.length)

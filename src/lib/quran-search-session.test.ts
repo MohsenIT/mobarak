@@ -308,3 +308,26 @@ test('rootless whole words remain required and extended lexical forms keep their
   expect(hits.some(hit => hit.s === 4 && hit.a === 11)).toBe(false)
   expect(hits.every(hit => hit.positions.some(pos => /ل[َّ]*َ|لَ/u.test(hit.words[pos - 1])))).toBe(true)
 })
+
+test('quick matching combines word order, intervening words, partials and spelling', () => {
+  const local = createSearchSession({ verses: [
+    [12, 1, ['دِينِ', 'ٱلْمَلِكِ']],
+    [12, 2, ['دِينِ', 'ٱلَّذِينَ', 'ٱلْمَلِكِ']],
+    [12, 3, ['ٱلْمَلِكِ', 'دِينِ']],
+    [12, 4, ['ٱلْمَلِكِ', 'ٱلَّذِينَ', 'دِينِ']],
+    [12, 5, ['مَدِين', 'ٱلْمَلِكِ']],
+    [12, 6, ['هُدَىٰ', 'دِينِ']],
+    [12, 7, ['دِينِ', 'دِينِ']],
+  ], morphology: {} })
+  const hits = (query: string, orderedWords: boolean, allowWordGaps: boolean, includePartial = false, spellingSensitive = false) =>
+    local(query, { includePartial, allowWordGaps, phase3: { relation: 'all', sorts: ['mushaf'], roots: [], lemmas: [], forms: [], orderedWords, spellingSensitive } })
+  expect(hits('دين الملك', true, false).map(r => r.a)).toEqual([1])
+  expect(hits('دين الملك', true, true).map(r => r.a)).toEqual([1, 2])
+  expect(hits('دين الملك', true, true)[1].positions).toEqual([1, 3])
+  expect(hits('دين الملك', false, false).map(r => r.a)).toEqual([1, 3])
+  expect(hits('دين الملك', false, true).map(r => r.a)).toEqual([1, 2, 3, 4])
+  expect(hits('دين الملك', true, false, true).map(r => r.a)).toEqual([1, 5])
+  expect(hits('هدي دين', true, false).map(r => r.a)).toEqual([6])
+  expect(hits('هدي دين', true, false, false, true)).toEqual([])
+  expect(hits('دين دين', false, false).map(r => r.a)).toEqual([7])
+})

@@ -377,7 +377,10 @@ test('the comparison plots every occurrence against the surah, with distinct ran
  await expect(row.locator('.comparison-connection-fill')).not.toHaveCSS('background-color',neutral);
  const count=row.locator('.analysis-position-count');
  await expect(count).toHaveText('۳ - ۱');
- await expect(count).toHaveAttribute('dir','ltr');
+ await expect(count).toHaveAttribute('dir','rtl');
+ const sourceBadge=await count.locator('.comparison-source').boundingBox();
+ const destinationBadge=await count.locator('.comparison-destination').boundingBox();
+ expect(sourceBadge.x).toBeGreaterThan(destinationBadge.x);
  for (const [side, value] of [['source','۳'],['destination','۱']]) {
   const title=row.locator(`.comparison-${side}.comparison-side-title`).last();
   await expect(count.locator(`.comparison-${side}`)).toHaveText(value);
@@ -385,4 +388,18 @@ test('the comparison plots every occurrence against the surah, with distinct ran
  }
  await expect(row.getByText('بازهٔ مبدأ ۳',{exact:true})).toBeVisible();
  await expect(row.getByText('بازهٔ مقصد ۱',{exact:true})).toBeVisible();
+});
+
+test('comparison occurrence rows show the verse and repeat count with range colors', async ({page})=>{
+ await setup(page);
+ await page.goto('/r/s/21?from=1-15&to=105-112',{waitUntil:'domcontentloaded'});
+ await page.getByRole('button',{name:/^قول، بازهٔ مبدأ/}).click();
+ const list=page.getByRole('dialog',{name:'فهرست تکرارها'});
+ const source=list.locator('button[data-comparison-side=source]').first();
+ const destination=list.locator('button[data-comparison-side=destination]').first();
+ await expect(source.locator('.analysis-occurrence-reference')).toHaveText('آیه ۴ (۲ مورد)');
+ await expect(destination.locator('.analysis-occurrence-reference')).toHaveText('آیه ۱۰۸');
+ const background=node=>node.evaluate(el=>getComputedStyle(el).backgroundColor);
+ await expect.poll(()=>background(source)).not.toBe(await background(destination));
+ await expect(destination).not.toHaveCSS('background-color','rgba(0, 0, 0, 0)');
 });

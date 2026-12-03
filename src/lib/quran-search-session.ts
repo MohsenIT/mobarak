@@ -3,7 +3,7 @@ import type { AnalysisSelection } from './analysis'
 import { getSourceSurahContexts } from './contexts'
 import { wordKey } from './word-parts'
 import { lemmaDisplay } from './lemma-display'
-import { parseProfessionalQuery } from './professional-query'
+import { parseProfessionalQuery, type ProfessionalNode } from './professional-query'
 import { createProfessionalSearch } from './professional-search'
 import { defaultPhase3SearchOptions } from './search-query'
 import { bm25, createExactSearch, parseSearchQuery, unrecordedSearchForm, searchOrder, searchProximity, type Phase3SearchOptions } from './search-query'
@@ -12,7 +12,7 @@ export type { Phase3SearchOptions, SearchCooccurrence, SearchRelation, SearchSor
 
 export type SearchCorpus = { verses: SearchVerse[]; waw?: Record<string, number[]>; morphology: Record<string, [string | null, string | null, string | null][]> }
 export type SearchMode = 'text' | 'root' | 'lemma'
-export type SearchSessionOptions = QuranSearchOptions & { mode?: SearchMode; surahs?: number[]; includeRoots?: boolean; phase3?: Phase3SearchOptions }
+export type SearchSessionOptions = QuranSearchOptions & { mode?: SearchMode; surahs?: number[]; includeRoots?: boolean; allowWordGaps?: boolean; phase3?: Phase3SearchOptions }
 
 const spansFor = (result: QuranSearchResult) => result.occurrences ?? result.positions.map(pos => [pos])
 
@@ -367,8 +367,14 @@ export function createSearchSession(corpus: SearchCorpus) {
     const ordinaryQuery = parsed && parsed.status === 'ordinary' && (!options.mode || options.mode === 'text') &&
       !phase.spellingSensitive ? query.replace(/(^|\s)(صلوة|رحمان|الرحمان)(?=\s|$)/gu, (_, boundary: string, word: string) =>
         boundary + ({ صلوة: 'صلات', رحمان: 'رحمن', الرحمان: 'الرحمن' }[word] ?? word)) : query
+    const quickTerms: string[] = parsed && parsed.status === 'ordinary' && options.allowWordGaps !== undefined
+      ? ordinaryQuery.match(/[\p{L}\p{M}\u200c\u200d]+/gu) ?? [] : []
+    const quickSequence: ProfessionalNode | null = quickTerms.length > 1
+      ? { kind: 'and', children: quickTerms.map(word => ({ kind: 'atom' as const, atom: { words: [word], exact: false } })) }
+      : null
     const results = parsed && parsed.status === 'invalid' ? []
       : parsed && parsed.status === 'valid' ? professional.execute(parsed.node, parsed.boolean, options, word => executePhase3(word, options, phase))
+      : quickSequence ? professional.execute(quickSequence, false, options, () => [])
       : attached ? professional.execute(terms.length === 1 ? terms[0] : { kind: 'and', children: terms }, false, options, word => executePhase3(word, options, phase))
       : options.phase3 ? executePhase3(ordinaryQuery, options, options.phase3, filter)
       : execute(ordinaryQuery, options, filter)

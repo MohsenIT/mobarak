@@ -270,7 +270,7 @@ export default function RangeComparison({ surahN, meta, initialRange: linkedRang
                 items={items} index={inside} surah={surah} tokens={tokens} groupKey={JSON.stringify([range, row.root])}
                 label={`${row.root}، ${insideLabel} ${toFa(row.inside)}${same ? '' : `، ${secondLabel} ${toFa(row.outside)}`}`}
                 title={<span className="analysis-position-title font-quran"><QuranText text={row.root} /></span>} count={count}
-                referenceForVerse={verse => `${t('ui.b1b168c791')} ${toFa(verse)} · ${inVerseRange(verse, range) ? insideLabel : secondLabel}`}
+                sideForVerse={verse => inVerseRange(verse, range) ? 'source' : 'destination'}
                 onSelect={([a, pos]) => onPickRoot(row.root, a, pos)} />
               <div className="grid gap-1 min-w-0 text-[10px]" style={shade}>
                 <div className="flex justify-between gap-1">

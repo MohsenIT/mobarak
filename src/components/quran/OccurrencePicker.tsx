@@ -37,11 +37,11 @@ export function OccurrencePickerHeading({ onClose, onFull, disabled, operation =
   </div>
 }
 
-export default function OccurrencePicker({ open, onOpenChange, items, index, surah, tokens: sharedTokens, groupKey, label, title, count, onSelect, onFull, referenceForVerse, operation = 'exact', scopes = ['surah','quran'] }: {
+export default function OccurrencePicker({ open, onOpenChange, items, index, surah, tokens: sharedTokens, groupKey, label, title, count, onSelect, onFull, sideForVerse, operation = 'exact', scopes = ['surah','quran'] }: {
   open: boolean; onOpenChange: (open: boolean) => void; items: AnalysisLocation[]; index: number
   surah: SurahData | null; tokens?: ContextToken[]; groupKey: string; label: string; title: ReactNode
   count: string | { source: number; destination: number }
-  referenceForVerse?: (ayah: number) => string
+  sideForVerse?: (ayah: number) => 'source' | 'destination'
   onSelect: (location: AnalysisLocation) => void; onFull?: (scope: OccurrenceScope) => void
   /** Shared contract: tabs only supply the operation and supported scopes. */
   operation?: PickerOperation; scopes?: readonly Extract<OccurrenceScope, 'surah' | 'quran'>[]
@@ -60,7 +60,7 @@ export default function OccurrencePicker({ open, onOpenChange, items, index, sur
       {title}
       {typeof count === 'string'
         ? <span className="analysis-position-count" dir="rtl">{count}</span>
-        : <span className="analysis-position-count" dir="ltr">
+        : <span className="analysis-position-count inline-flex gap-1" dir="rtl">
           <span className="comparison-source comparison-side-title">{toFa(count.source)}</span>
           {' - '}
           <span className="comparison-destination comparison-side-title">{toFa(count.destination)}</span>
@@ -81,7 +81,7 @@ export default function OccurrencePicker({ open, onOpenChange, items, index, sur
         {groups.map(group => {
           const selected = group.indexes.includes(index)
           const location = selected ? items[index] : group.locations[0]
-          return <OccurrenceRow key={group.a} tokens={tokens} a={group.a} pos={location[1]} part={location[2]} locations={group.locations} selected={selected} reference={referenceForVerse?.(group.a)}
+          return <OccurrenceRow key={group.a} tokens={tokens} a={group.a} pos={location[1]} part={location[2]} locations={group.locations} selected={selected} comparisonSide={sideForVerse?.(group.a)}
             onPick={() => { offset.current = list.current?.scrollTop ?? 0; onSelect(location); onOpenChange(false) }} />
         })}
       </div>
@@ -89,8 +89,8 @@ export default function OccurrencePicker({ open, onOpenChange, items, index, sur
     </PopoverContent>
   </Popover>
 }
-export function OccurrenceRow({ tokens, a, pos, part, locations, selected, reference, address, onPick }: {
-  tokens: ContextToken[]; a: number; pos: number; part?: 'prefix' | 'stem'; locations: AnalysisLocation[]; selected: boolean; reference?: string; address?: string; onPick: () => void
+export function OccurrenceRow({ tokens, a, pos, part, locations, selected, reference, address, comparisonSide, onPick }: {
+  tokens: ContextToken[]; a: number; pos: number; part?: 'prefix' | 'stem'; locations: AnalysisLocation[]; selected: boolean; reference?: string; address?: string; comparisonSide?: 'source' | 'destination'; onPick: () => void
 }) {
   const viewport = useRef<HTMLSpanElement>(null)
   const target = useRef<HTMLSpanElement>(null)
@@ -110,11 +110,13 @@ export function OccurrenceRow({ tokens, a, pos, part, locations, selected, refer
     const observer = new ResizeObserver(align); observer.observe(element)
     return () => observer.disconnect()
   }, [excerpt])
-  return <button type="button" className="analysis-position-option has-excerpt" data-search-address={address} aria-current={selected ? 'true' : undefined} onClick={event => {
+  return <button type="button" className="analysis-position-option has-excerpt" data-search-address={address} data-comparison-side={comparisonSide} aria-current={selected ? 'true' : undefined} onClick={event => {
     if (Date.now() < suppressClick.current) { event.preventDefault(); return }
     onPick()
   }}>
-    <span className="analysis-occurrence-reference">{reference ?? <>{t("ui.b1b168c791")}{' '}{toFa(a)}{locations.length > 1 && t("ui.afc417e2c0",{p0:(toFa(locations.length))})}</>}</span>
+    <span className="analysis-occurrence-reference">{reference ?? <>{t("ui.b1b168c791")}{' '}{toFa(a)}{locations.length > 1 && (comparisonSide
+      ? ` (${toFa(locations.length)} ${t('ui.61cf4e03c8')})`
+      : t("ui.afc417e2c0", {p0: toFa(locations.length)}))}</>}</span>
     <span ref={viewport} className="occurrence-pan font-quran" dir="rtl" title={t("ui.8df9ff79ae")}
       onPointerDown={event => { if (event.isPrimary && event.button === 0) drag.current = { x: event.clientX, y: event.clientY, left: event.currentTarget.scrollLeft, locked: false } }}
       onPointerMove={event => {

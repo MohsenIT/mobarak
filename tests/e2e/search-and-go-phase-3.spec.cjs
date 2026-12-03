@@ -31,6 +31,12 @@ test('quick and advanced search agree on the matches for a multiword query', asy
   await expect(quick.locator('.dictation-leading-icon .lucide-search')).toBeVisible();
   await expect(quick.locator('.quick-search-advanced [data-reader-search-icon=advanced]')).toBeVisible();
   await quick.getByRole('button', { name: 'کل قرآن', exact: true }).click();
+  const settings = quick.locator('.quick-search-settings');
+  const settingsTrigger = settings.locator('summary');
+  await settingsTrigger.click();
+  await settings.getByRole('switch', { name: 'فاصلهٔ نامحدود' }).click();
+  await settings.getByRole('switch', { name: 'رعایت توالی واژه‌ها' }).click();
+  await settingsTrigger.press('Escape');
   await quick.getByRole('searchbox').fill('صبر نصر');
   await page.locator('.quick-search-status .analysis-position-button').click({ timeout: 30000 });
   const popup = page.locator('.quick-search-result-picker');

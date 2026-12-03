@@ -148,7 +148,7 @@ export function ResultSort<Sort extends string>({ value, options, reversed, nume
 type SearchSettingIcon = ComponentType<{ size?: number; 'aria-hidden'?: boolean }>
 type MatchingPreference = { label: string; checked: boolean; disabled?: boolean; onChange: (checked: boolean) => void }
 
-function SearchSettingToggle({ label, checked, disabled, onChange, icon: Icon, setting }: MatchingPreference & { icon: SearchSettingIcon; setting?: 'spelling' | 'order' }) {
+export function SearchSettingToggle({ label, checked, disabled, onChange, icon: Icon, setting }: MatchingPreference & { icon: SearchSettingIcon; setting?: 'spelling' | 'order' }) {
   return <section className="reader-display-translation">
     <span><Icon size={16} aria-hidden={true} />{label}</span>
     <button className="reader-display-switch" type="button" role="switch" aria-label={label}
@@ -157,36 +157,41 @@ function SearchSettingToggle({ label, checked, disabled, onChange, icon: Icon, s
   </section>
 }
 
-export function SearchWorkspaceSettings({ config, onConfig, partial, matching, actions, explicitLogic }: WorkspaceConfigProps & {
-  explicitLogic?: boolean; partial: MatchingPreference; matching: (MatchingPreference & { icon: SearchSettingIcon })[]; actions: ReactNode
-}) {
-  const cooccurrence = config.cooccurrence ?? 'verse'
+export function SearchSettingsMenu({ children, quick = false }: { children: ReactNode; quick?: boolean }) {
   const label = t('searchP3.settings')
-  return <details name={searchPopupName} className="phase3-settings" data-phase3-settings onKeyDown={dismissPopup}>
+  return <details name={searchPopupName} className={quick ? 'phase3-settings quick-search-settings' : 'phase3-settings'}
+    data-phase3-settings={quick ? undefined : true} onKeyDown={dismissPopup}>
     <summary className="icon-btn phase3-settings-trigger" aria-label={label} title={label}>
       <Settings2 size={19} aria-hidden="true" />
     </summary>
     <div className="reader-display-menu">
-      <div className="reader-display-controls">
-        <section data-phase3-cooccurrence>
-          <h3><Layers3 size={16} aria-hidden="true" />{t('searchP3.matchWithin')}</h3>
-          <div className="reader-display-modes" role="group" aria-label={t('searchP3.matchWithin')}>
-            {matchUnits.map(([unit, key]) => <button type="button" key={unit} data-phase3-unit={unit}
-              aria-pressed={cooccurrence === unit} onClick={() => onConfig({ ...config, cooccurrence: unit })}>
-              {t(key)}
-            </button>)}
-          </div>
-        </section>
-        <SearchSettingToggle {...partial} icon={ScanText} />
-        <SearchSettingToggle setting="spelling" icon={SpellCheck2} label={t('searchP3.spellingSensitive')} checked={!!config.spellingSensitive}
-          onChange={checked => onConfig({ ...config, spellingSensitive: checked })} />
-        <SearchSettingToggle setting="order" icon={ListOrdered} label={t('searchP3.orderedWords')} checked={!!config.orderedWords} disabled={explicitLogic || config.relation !== 'all'}
-          onChange={checked => onConfig({ ...config, orderedWords: checked || undefined })} />
-        {matching.map(preference => <SearchSettingToggle key={preference.label} {...preference} />)}
-        {actions}
-      </div>
+      <div className="reader-display-controls">{children}</div>
     </div>
   </details>
+}
+
+export function SearchWorkspaceSettings({ config, onConfig, partial, matching, actions, explicitLogic }: WorkspaceConfigProps & {
+  explicitLogic?: boolean; partial: MatchingPreference; matching: (MatchingPreference & { icon: SearchSettingIcon })[]; actions: ReactNode
+}) {
+  const cooccurrence = config.cooccurrence ?? 'verse'
+  return <SearchSettingsMenu>
+    <section data-phase3-cooccurrence>
+      <h3><Layers3 size={16} aria-hidden="true" />{t('searchP3.matchWithin')}</h3>
+      <div className="reader-display-modes" role="group" aria-label={t('searchP3.matchWithin')}>
+        {matchUnits.map(([unit, key]) => <button type="button" key={unit} data-phase3-unit={unit}
+          aria-pressed={cooccurrence === unit} onClick={() => onConfig({ ...config, cooccurrence: unit })}>
+          {t(key)}
+        </button>)}
+      </div>
+    </section>
+    <SearchSettingToggle {...partial} icon={ScanText} />
+    <SearchSettingToggle setting="spelling" icon={SpellCheck2} label={t('searchP3.spellingSensitive')} checked={!!config.spellingSensitive}
+      onChange={checked => onConfig({ ...config, spellingSensitive: checked })} />
+    <SearchSettingToggle setting="order" icon={ListOrdered} label={t('searchP3.orderedWords')} checked={!!config.orderedWords} disabled={explicitLogic || config.relation !== 'all'}
+      onChange={checked => onConfig({ ...config, orderedWords: checked || undefined })} />
+    {matching.map(preference => <SearchSettingToggle key={preference.label} {...preference} />)}
+    {actions}
+  </SearchSettingsMenu>
 }
 
 export default function SearchPhase3Controls({ config, query, explicitLogic, results, identity, includeRoots, onConfig, onRoots }: {
