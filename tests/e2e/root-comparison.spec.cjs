@@ -274,3 +274,58 @@ test('both range cards fold and clear independently', async ({page}) => {
  await expect(destination.getByLabel('از آیه',{exact:true})).toHaveValue('۱۰۵');
  await expect(destination.locator('[aria-pressed=true]')).toHaveCount(1);
 });
+
+test('relation links restore ranges and both folded cards show their selections',async({page})=>{
+ await setup(page);
+ await page.setViewportSize({width:1096,height:789});
+ await page.goto('/relation/s/21/?from=1-15,34-47&to=106-111',{waitUntil:'domcontentloaded'});
+ const sheet=page.locator('.surah-index-drawer');
+ const source=sheet.locator('fieldset.comparison-source');
+ const destination=sheet.locator('fieldset.comparison-destination');
+ const sourceToggle=source.getByRole('button',{name:'بازهٔ مبدأ',exact:true});
+ const destinationToggle=destination.getByRole('button',{name:'بازهٔ مقصد',exact:true});
+ await expect(source.locator('button[aria-pressed=true]')).toHaveCount(2);
+ await expect(destination.getByLabel('از آیه',{exact:true})).toHaveValue('۱۰۶');
+ for (const toggle of [sourceToggle,destinationToggle]) {
+  const expected=await toggle.evaluate(button=>{
+   const probe=document.createElement('span');
+   probe.style.backgroundColor='color-mix(in srgb, var(--comparison-side-color) 20%, var(--paper))';
+   button.append(probe);
+   const color=getComputedStyle(probe).backgroundColor;
+   probe.remove();
+   return color;
+  });
+  await toggle.hover();
+  await expect(toggle).toHaveCSS('background-color',expected);
+ }
+ await sourceToggle.click();
+ await destinationToggle.click();
+ await expect(source.locator('[data-comparison-summary]')).toHaveCount(2);
+ await expect(destination.locator('[data-comparison-summary]')).toHaveText('۱۰۶–۱۱۱');
+ await expect(destination.getByRole('textbox')).toHaveCount(0);
+});
+
+test('copying a relation link preserves the edited range and the short route stays shareable',async({page})=>{
+ await setup(page);
+ await page.addInitScript(()=>{
+  Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copiedRelation=text}}});
+ });
+ await page.goto('/r/s/21/',{waitUntil:'domcontentloaded'});
+ const sheet=page.locator('.surah-index-drawer');
+ await expect(sheet.getByLabel('تا آیه',{exact:true}).first()).toHaveValue('۱۵');
+ await expect(sheet.getByLabel('از آیه',{exact:true}).last()).toHaveValue('۱۰۵');
+ await sheet.getByLabel('از آیه',{exact:true}).first().fill('۲');
+ await sheet.getByRole('button',{name:'باقی‌ماندهٔ سوره',exact:true}).click();
+ await sheet.getByRole('button',{name:'کپی لینک',exact:true}).click();
+ expect(await page.evaluate(()=>window.copiedRelation)).toBe(new URL('/r/s/21?from=2-15&to=rest',page.url()).href);
+ await page.goto('/r/s/21?from=2-15&to=rest',{waitUntil:'domcontentloaded'});
+ await expect(sheet.getByLabel('از آیه',{exact:true}).first()).toHaveValue('۲');
+ await expect(sheet.getByRole('button',{name:'باقی‌ماندهٔ سوره',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.goBack({waitUntil:'domcontentloaded'});
+ await expect(sheet.getByLabel('از آیه',{exact:true}).first()).toHaveValue('۱');
+ await page.goForward({waitUntil:'domcontentloaded'});
+ await expect(sheet.getByLabel('از آیه',{exact:true}).first()).toHaveValue('۲');
+ await sheet.getByRole('button',{name:'بستن مقایسه',exact:true}).click();
+ await expect(sheet).toHaveCount(0);
+ await expect(page).toHaveURL(/\/s\/21$/);
+});

@@ -94,8 +94,8 @@ add a second instance without discussing it first.
 - `src/components/quran/useReadingRoute.ts` + `src/lib/reading-route.ts`: own
   the reading position (`page`/`mode`/`surah`), its `mushaf.*` persistence, the
   canonical reading URL, and browser back/forward restoration. `page.tsx` reads
-  a location change only through three callbacks it supplies to the hook
-  (`onSearch`/`onVerse`/`onReading`) — the hook decides *that* the location
+  a location change through callbacks it supplies to the hook
+  (`onSearch`, `onVerse`, `onReading`, and the relation entry and exit callbacks) — the hook decides *that* the location
   changed and to what kind of route; `page.tsx` decides what that means for
   selection, flash and the search panel. `src/lib/reading-route.ts` holds the
   pure decision logic (which kind of route a location is, the first-render
@@ -104,6 +104,11 @@ add a second instance without discussing it first.
   wiring around it. See `src/lib/reading-route.test.ts` and
   `tests/e2e/reading-route.spec.cjs` for the pinned contract before changing
   either file.
+  Relation links use `/relation/s/<surah>` or `/r/s/<surah>`. Bare links
+  use the surah defaults. Shared selections use `from` and `to` with
+  comma-separated verse intervals. The destination also accepts `same` or
+  `rest`. The reader preserves the relation URL while the comparison is open.
+
 - Reading mode ownership: the `ReadingMode` type (`'mushaf' | 'flow'` —
   continuous page view, translation flow) is declared **once**
   in `src/lib/verse-link.ts` and re-exported by `src/lib/reading-route.ts`;

@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
       { source: '/about', destination: '/about/index.html' },
       { source: '/q', destination: '/' },
       { source: '/search', destination: '/' },
+      { source: '/relation/s/:s(\\d+)', destination: '/' },
+      { source: '/r/s/:s(\\d+)', destination: '/' },
       { source: '/s/:s(\\d+)/a/:a(\\d+)/w/:w(\\d+)', destination: '/' },
       { source: '/s/:s(\\d+)/a/:a(\\d+)', destination: '/' },
       { source: '/s/:s(\\d+)', destination: '/' },

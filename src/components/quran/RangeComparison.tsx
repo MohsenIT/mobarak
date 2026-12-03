@@ -1,10 +1,11 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronLeft, Funnel } from 'lucide-react'
+import { Check, ChevronLeft, Funnel, Link } from 'lucide-react'
 import { normalizeDigits } from '@/lib/locale-numbers'
 import { t, uiDirection } from '@/lib/i18n'
 import { compareRootRange, loadGlobalRoots, loadSurah, toFa, type Meta, type SurahData } from '@/lib/quran'
+import { relationLink } from '@/lib/relation-link'
 import { rootHue, rootColorStyle } from '@/lib/comparison-colors'
 import { combineVerseRanges, inComparison, inVerseRange, type ComparisonRange, type VerseInterval } from '@/lib/root-comparison'
 import { occurrenceTokens } from '@/lib/occurrence-context'
@@ -36,13 +37,16 @@ function parseVerse(value: string) {
   return /^\d+$/.test(digits) ? Number(digits) : NaN
 }
 
-export default function RangeComparison({ surahN, meta, initialRange, onRangeChange, onRootsChange, onClose, onApply, onPickRoot }: Props) {
+export default function RangeComparison({ surahN, meta, initialRange: linkedRange, onRangeChange, onRootsChange, onClose, onApply, onPickRoot }: Props) {
   const [surah, setSurah] = useState<SurahData | null>(null)
   const [roots, setRoots] = useState<Record<string, Record<string, number>> | null>(null)
   const [error, setError] = useState(false)
   const vc = meta.surahs[surahN - 1].vc
   const surahName = meta.surahs[surahN - 1].fa
   const contexts = getSurahContexts(surahN)?.ranges ?? []
+  const linkedTarget = linkedRange?.against
+  const initialRange = linkedRange && linkedRange.to <= vc
+    && (!linkedTarget || linkedTarget === 'same' || linkedTarget.to <= vc) ? linkedRange : null
   const defaultSource = !initialRange ? contexts[0] : undefined
   const defaultSecond = !initialRange && contexts.length > 1 ? contexts.at(-1) : undefined
   const second = initialRange?.against ?? defaultSecond
@@ -60,6 +64,7 @@ export default function RangeComparison({ surahN, meta, initialRange, onRangeCha
   const [sort, setSort] = useState<typeof sortKeys[number]>('connection')
   const [reverse, setReverse] = useState(false)
   const [minimum, setMinimum] = useState(emptyFilters)
+  const [copyResult, setCopyResult] = useState<{ range: ComparisonRange; message: string } | null>(null)
   const [openRoot, setOpenRoot] = useState<string | null>(null)
   const drawer = useRef<HTMLElement>(null)
   const contextStrip = useRef<(HTMLDivElement | null)[]>([])
@@ -80,7 +85,8 @@ export default function RangeComparison({ surahN, meta, initialRange, onRangeCha
   const hasSecond = !!(secondaryParts.length || secondFrom.trim() || secondTo.trim())
   const manualValid = from >= 1 && from <= to && to <= vc
   const valid = !!primaryParts.length || manualValid
-  const validSecond = same || !hasSecond || !!secondaryParts.length || (againstFrom >= 1 && againstFrom <= againstTo && againstTo <= vc)
+  const secondManualValid = againstFrom >= 1 && againstFrom <= againstTo && againstTo <= vc
+  const validSecond = same || !hasSecond || !!secondaryParts.length || secondManualValid
   const whole = valid && !same && !hasSecond && Array.from({ length: vc }, (_, index) => index + 1)
     .every(ayah => primaryParts.length ? primaryParts.some(part => inVerseRange(ayah, part)) : inVerseRange(ayah, { from, to }))
   const range = useMemo<ComparisonRange | null>(() => valid && validSecond && !whole ? {
@@ -109,6 +115,37 @@ export default function RangeComparison({ surahN, meta, initialRange, onRangeCha
     setSecondTo('')
   }
 
+  const rangeLabel = ({ from, to }: VerseInterval, contextId?: number) => (
+    <>{contextId !== undefined && <span>[{toFa(contextId)}]</span>}
+      <bdi>{from === to && contextId === undefined ? toFa(from) : `${toFa(from)}–${toFa(to)}`}</bdi></>
+  )
+
+  const summary = (isSecond: boolean) => {
+    const parts = isSecond
+      ? secondaryParts.length ? secondaryParts : secondManualValid ? [{ from: againstFrom, to: againstTo }] : []
+      : primaryParts.length ? primaryParts : manualValid ? [{ from, to }] : []
+    const mode = isSecond && (same ? 'comparison.same' : !hasSecond ? 'comparison.rest' : null)
+    if (!mode && !parts.length) return null
+    return <div className="flex flex-wrap gap-1">
+      {mode ? <span className="chip comparison-context-chip" data-comparison-summary>{t(mode)}</span>
+        : parts.map((part, index) => {
+          const context = contexts.find(item => item.from === part.from && item.to === part.to)
+          return <span key={index} className="chip comparison-context-chip" data-comparison-summary>{rangeLabel(part, context?.id)}</span>
+        })}
+    </div>
+  }
+
+  const copyLink = async () => {
+    if (!range) return
+    const origin = process.env.NEXT_PUBLIC_DESKTOP === '1' ? 'https://quran-vajeh.vercel.app' : window.location.origin
+    try {
+      await navigator.clipboard.writeText(relationLink(origin, range).href)
+      setCopyResult({ range, message: t('ui.dc5c67b8a3') })
+    } catch {
+      setCopyResult({ range, message: t('ui.7087c79136') })
+    }
+  }
+
   const chips = (isSecond: boolean) => {
     const parts = isSecond ? secondaryParts : primaryParts
     const checked = (context: VerseInterval) => (!isSecond || !same)
@@ -133,7 +170,7 @@ export default function RangeComparison({ surahN, meta, initialRange, onRangeCha
           }
           contextStrip.current[isSecond ? 1 : 0]?.scrollTo({ left: 0 })
         }}>
-        <span>[{toFa(context.id)}]</span><bdi>{toFa(context.from)}–{toFa(context.to)}</bdi>
+        {rangeLabel(context, context.id)}
       </button>
     ))
     const selectedCount = contexts.filter(checked).length
@@ -149,24 +186,30 @@ export default function RangeComparison({ surahN, meta, initialRange, onRangeCha
     </div>
   }
 
+  const copyMessage = copyResult && copyResult.range === range ? copyResult.message : ''
+  const CopyIcon = copyMessage === t('ui.dc5c67b8a3') ? Check : Link
+
   return <>
     <div className="sheet-backdrop" onClick={onClose} />
     <section ref={drawer} className="surah-index-drawer" role="dialog" aria-modal="true" aria-label={t('ui.1f253d9ad1')} dir={uiDirection()}>
       <div className="flex items-center gap-2 px-4 pt-3 pb-2">
         <h2 className="font-bold text-sm flex-1">{t('ui.8d88976a1f')}{' '}{surahName}</h2>
+        <button type="button" className="icon-btn" disabled={!range} onClick={copyLink}
+          aria-label={t('ui.3b907474a3')} title={copyMessage || t('ui.3b907474a3')}><CopyIcon size={18} aria-hidden="true" /></button>
+        <span className="sr-only" role="status">{copyMessage}</span>
         <button type="button" className="icon-btn" onClick={onClose} aria-label={t('ui.5248483502')}><IconClose /></button>
         <button type="button" className="icon-btn" disabled={!rows.length} onClick={onApply}
           aria-label={t('ui.685e0d6bc0')} title={t('ui.685e0d6bc0')}><ChevronLeft size={20} aria-hidden="true" /></button>
       </div>
       <div className="px-4 pb-2 space-y-2">
-        <ComparisonRangeCard title={t('comparison.source')} tone="source" from={fromText} to={toText}
+        <ComparisonRangeCard title={t('comparison.source')} tone="source" summary={summary(false)} from={fromText} to={toText}
           invalid={!valid} canClear={!!(primaryParts.length || fromText.trim() || toText.trim())}
           onClear={() => { setPrimaryParts([]); setFromText(''); setToText('') }}
           onFromChange={value => { setPrimaryParts([]); setFromText(value) }}
           onToChange={value => { setPrimaryParts([]); setToText(value) }}>
           {chips(false)}
         </ComparisonRangeCard>
-        <ComparisonRangeCard title={t('comparison.second')} tone="destination" from={secondFrom} to={secondTo}
+        <ComparisonRangeCard title={t('comparison.second')} tone="destination" summary={summary(true)} from={secondFrom} to={secondTo}
           disabled={same} invalid={!validSecond} canClear={same || hasSecond} onClear={clearSecondRange}
           onFromChange={value => { setSecondaryParts([]); setSecondFrom(value) }}
           onToChange={value => { setSecondaryParts([]); setSecondTo(value) }}>

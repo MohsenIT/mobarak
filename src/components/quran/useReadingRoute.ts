@@ -7,6 +7,8 @@ import type { QuranSearchHighlight } from '@/lib/quran-search'
 import { readStored, writeStored } from '@/lib/reader-storage'
 import { captureReadingAnchor } from '@/lib/reading-visibility'
 import { readSurahPosition, rememberSurahPosition, SURAH_POSITIONS_KEY } from '@/lib/surah-position'
+import { readRelationLink } from '@/lib/relation-link'
+import type { ComparisonRange } from '@/lib/root-comparison'
 import { initialReading, readingLocation, readingRoute, searchEntry, searchExit, searchAndGoReadingUrl, type ReadingJump, type ReadingMode } from '@/lib/reading-route'
 
 const clampPage = (value: number) => Math.min(604, Math.max(1, value))
@@ -32,6 +34,8 @@ export type ReadingRouteHandlers = {
   onVerse: (address: VerseAddress, align?: 'start', isCurrent?: () => boolean) => void
   /** The location is a surah or page: the caller drops transient selection state. */
   onReading: () => void
+  onRelation: (s: number, range: ComparisonRange | null) => void
+  onLeaveRelation: () => void
   onQuickReturn: () => void
   onSearchAndGoOpen: (open: boolean) => void
   onSearchAndGoReturn: (activeSurah?: number, result?: SearchResultSnapshot) => void
@@ -305,6 +309,14 @@ export function useReadingRoute(handlers: ReadingRouteHandlers, reader: React.Re
     else window.history.replaceState(window.history.state, '', exit.href)
   }, [mode, surah, page])
 
+  const relationActive = useRef(false)
+  const leaveRelation = useCallback(() => {
+    const relation = readRelationLink(new URL(window.location.href))
+    if (!relation) return
+    relationActive.current = false
+    window.history.replaceState(window.history.state, '', `/s/${relation.s}`)
+  }, [])
+
   // Restore whatever the current location describes: this runs once on mount
   // (a deep link or a refresh) and again for every back/forward navigation.
   useEffect(() => {
@@ -314,6 +326,17 @@ export function useReadingRoute(handlers: ReadingRouteHandlers, reader: React.Re
       const current = window.location.href
       const state = window.history.state
       const route = readingRoute(current)
+      if (route?.kind === 'relation') {
+        relationActive.current = true
+        setMode('flow')
+        setSurah(route.s)
+        latest.current.onRelation(route.s, route.range)
+        return
+      }
+      if (relationActive.current) {
+        relationActive.current = false
+        latest.current.onLeaveRelation()
+      }
       if (SEARCH_AND_GO_PHASE_2 && route?.kind !== 'search') latest.current.onSearchAndGoContext(activeJourney(state?.searchAndGoJourney)?.result)
       if (event && searchAndGoEnabled) setRestoringReading(null)
       if (searchAndGoEnabled) {
@@ -416,5 +439,5 @@ export function useReadingRoute(handlers: ReadingRouteHandlers, reader: React.Re
   }, [page, mode, surah])
   useEffect(() => { writeStored('mushaf.surah', surah) }, [surah])
 
-  return { page, setPage, mode, setMode, surah, setSurah, requestMushafPage, mushafNavigationRevision, writeSearchState, leaveSearch, quickOrigin, captureQuickOrigin, prepareQuickVisit, writeReadingVerse, writePageDestination, returnFromQuick, preserveReadingAnchor, rememberReadingPosition, lastSurahPosition, openSearchAndGo, openSearchAndGoWithState, updateSearchAndGoState, closeSearchAndGo, prepareSearchAndGoDestination, prepareSearchAndGoResult, returnToSearchAndGoResult, dismissSearchAndGoResult }
+  return { page, setPage, mode, setMode, surah, setSurah, requestMushafPage, mushafNavigationRevision, writeSearchState, leaveSearch, leaveRelation, quickOrigin, captureQuickOrigin, prepareQuickVisit, writeReadingVerse, writePageDestination, returnFromQuick, preserveReadingAnchor, rememberReadingPosition, lastSurahPosition, openSearchAndGo, openSearchAndGoWithState, updateSearchAndGoState, closeSearchAndGo, prepareSearchAndGoDestination, prepareSearchAndGoResult, returnToSearchAndGoResult, dismissSearchAndGoResult }
 }

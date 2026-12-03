@@ -18,11 +18,12 @@ interface Props {
   canClear?: boolean
   disabled?: boolean
   invalid?: boolean
+  summary: ReactNode
   children: ReactNode
 }
 
 export default function ComparisonRangeCard({
-  title, tone, from, to, onFromChange, onToChange, onClear, canClear = true, disabled, invalid, children,
+  title, tone, from, to, onFromChange, onToChange, onClear, canClear = true, disabled, invalid, summary, children,
 }: Props) {
   const [collapsed, setCollapsed] = useState(false)
   const ToggleIcon = collapsed ? ChevronDown : ChevronUp
@@ -38,7 +39,7 @@ export default function ComparisonRangeCard({
         <button type="button" className="icon-btn sm" aria-label={title} aria-expanded={!collapsed}
           onClick={() => setCollapsed(current => !current)}><ToggleIcon size={16} aria-hidden="true" /></button>
       </div>
-      {!collapsed && <>
+      {collapsed ? summary : <>
         <div className="flex gap-3">
           {[
             { key: 'ui.b8efcc0229', value: from, set: onFromChange },

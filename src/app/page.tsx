@@ -124,12 +124,21 @@ export default function Home() {
   }, [closeSearch])
   /** A surah or page in the location: only transient selection state is dropped. */
   const clearTransientSelection = useCallback(() => { closeSearch(); setSel(null); setFlash(null) }, [closeSearch])
+  const comparison = useComparison({ selected: !!sel, analysisSelection })
   const route = useReadingRoute({
     onSearch: (state, sameEntry, snapshot) => {
       setNavigationDockOpen(false)
       applySearchEntry(state, sameEntry, snapshot)
     },
     onVerse: applyVerseEntry, onReading: clearTransientSelection,
+    onRelation: (s, range) => {
+      clearTransientSelection()
+      setDrawerOpen(false)
+      setNavigationDockOpen(false)
+      setDesktopSurah(s)
+      comparison.open(s, range)
+    },
+    onLeaveRelation: () => { comparison.closeSheet(); comparison.dismiss() },
     onQuickReturn: () => { clearTransientSelection(); search.setQuickOpen(false); setSearchTarget(null) },
     onSearchAndGoOpen: open => {
       if (open) setNavigationDockOpen(false)
@@ -194,7 +203,6 @@ export default function Home() {
   const hideIndexForAnalysis = !wideReader && !!keywordIndex?.jumped && !!sel
   const indexVisible = showIndex && !hideIndexForAnalysis
   // Range comparison is one owned piece of state; see useComparison.ts.
-  const comparison = useComparison({ selected: !!sel, analysisSelection })
   const {
     show: showComparison, context: contextComparison, surah: comparisonSurah, range: comparisonRange,
     roots: comparisonRoots, pickedRoot: comparisonRoot, muted: mutedComparisonRoots,
@@ -713,7 +721,7 @@ export default function Home() {
                 : comparisonVisibility.hidden.size > 0 ? <button className="chip" aria-label={t("ui.e0b2c3ffe6")} onClick={comparison.unhideAll}>{toFa(comparisonVisibility.hidden.size)}{' '}{t("ui.5277283f26")}</button> : <span>{t("ui.fbd767126d")}</span>}
             </div>
             <div className="mr-auto flex items-center gap-3" dir="ltr">
-              <button type="button" className="icon-btn min-w-[44px] min-h-[44px]" aria-label={t("ui.36fdc8888e")} onClick={() => { comparison.dismiss(); setSel(null) }}><X size={22} aria-hidden="true" /></button>
+              <button type="button" className="icon-btn min-w-[44px] min-h-[44px]" aria-label={t("ui.36fdc8888e")} onClick={() => { comparison.dismiss(); route.leaveRelation(); setSel(null) }}><X size={22} aria-hidden="true" /></button>
               <button type="button" className="icon-btn min-w-[44px] min-h-[44px]" onClick={comparison.openSheet}
                 aria-label={t("ui.e5d9ee962d")} title={t("ui.e5d9ee962d")}><ChevronLeft size={20} aria-hidden="true" /></button>
             </div>
@@ -838,11 +846,16 @@ export default function Home() {
       {settingsOpen && <SettingsScreen meta={meta} theme={theme} onTheme={setTheme} mode={mode} onMode={switchMode} translator={translator} onTranslator={setTranslator} scale={scale} onScale={setScale} onClose={() => setSettingsOpen(false)} />}
 
       {showComparison && (
-        <RangeComparison key={comparisonSurah} surahN={comparisonSurah} meta={meta}
+        <RangeComparison key={`${comparisonSurah}:${comparison.entryRevision}`} surahN={comparisonSurah} meta={meta}
           onRangeChange={comparison.setRange}
           onRootsChange={comparison.setRoots}
           initialRange={comparisonRange?.s === comparisonSurah ? comparisonRange : null}
-          onClose={() => { comparison.closeSheet(); comparison.dismiss(); setSel(null) }}
+          onClose={() => {
+            comparison.closeSheet()
+            comparison.dismiss()
+            setSel(null)
+            route.leaveRelation()
+          }}
           onApply={() => { comparison.closeSheet(); setSel(null) }}
           onPickRoot={(root, a, pos) => {
             loadSurah(comparisonSurah).then(data => {

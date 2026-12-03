@@ -46,6 +46,7 @@ export function useComparison({
   analysisSelection: { s: number; from?: number; to?: number; tab: string } | null
 }) {
   const [show, setShow] = useState(false)
+  const [entryRevision, setEntryRevision] = useState(0)
   const [context, setContext] = useState(false)
   const [surah, setSurah] = useState(1)
   const [range, setRange] = useState<ComparisonRange | null>(null)
@@ -113,11 +114,16 @@ export function useComparison({
   }, [show, context, selected, changeRange])
 
   /** Open the range sheet on a surah, leaving context-comparison mode. */
-  const open = useCallback((surahN: number) => {
+  const open = useCallback((surahN: number, linkedRange?: ComparisonRange | null) => {
     setShow(true)
     setSurah(surahN)
     setContext(false)
-  }, [])
+    if (linkedRange !== undefined) {
+      setEntryRevision(current => current + 1)
+      setPickedRoot(null)
+      changeRange(linkedRange)
+    }
+  }, [changeRange])
 
   /** Open the sheet from the reader band; the context comparison stays as it is. */
   const openSheet = useCallback(() => setShow(true), [])
@@ -151,7 +157,7 @@ export function useComparison({
   }, [key])
 
   return {
-    show, open, openSheet, closeSheet, dismiss,
+    show, open, openSheet, closeSheet, dismiss, entryRevision,
     context, startContext, followContext,
     surah, range, setRange: changeRange,
     roots, setRoots,
