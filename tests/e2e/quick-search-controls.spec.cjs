@@ -129,7 +129,7 @@ test('quick search allows intervening words only when the setting is enabled', a
  await field.fill('دين إلا');
  await expect(page.locator('.quick-search-status')).toContainText('نتیجه‌ای');
  await trigger.click();
- await settings.getByRole('switch',{name:'فاصلهٔ نامحدود'}).click();
+ await settings.getByRole('switch',{name:'پذیرش واژهٔ میانی'}).click();
  await expect(page).toHaveURL(/\/s\/12\/a\/76(?:\/w\/\d+)?$/);
  await settings.getByRole('switch',{name:'شامل بخشی از واژه'}).click();
  await trigger.press('Escape');

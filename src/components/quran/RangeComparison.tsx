@@ -6,8 +6,11 @@ import { normalizeDigits } from '@/lib/locale-numbers'
 import { t, uiDirection } from '@/lib/i18n'
 import { compareRootRange, loadGlobalRoots, loadSurah, toFa, type Meta, type SurahData } from '@/lib/quran'
 import { relationLink } from '@/lib/relation-link'
-import { rootHue, rootColorStyle } from '@/lib/comparison-colors'
+import { rootHue } from '@/lib/comparison-colors'
 import { combineVerseRanges, inComparison, inVerseRange, type ComparisonRange, type VerseInterval } from '@/lib/root-comparison'
+import type { AnalysisSelection } from '@/lib/analysis'
+import type { OccurrenceScope } from '@/lib/occurrence-scope'
+import { wordTarget } from '@/lib/word-parts'
 import { occurrenceTokens } from '@/lib/occurrence-context'
 import { getSurahContexts } from '@/lib/contexts'
 import ComparisonRangeCard from './ComparisonRangeCard'
@@ -26,6 +29,7 @@ interface Props {
   onRangeChange: (range: ComparisonRange | null) => void
   onClose: () => void
   onApply: () => void
+  onOpenOccurrences: (selection: AnalysisSelection, scope: OccurrenceScope) => void
   onPickRoot: (root: string, ayah: number, position: number) => void
 }
 
@@ -38,7 +42,7 @@ function parseVerse(value: string) {
   return /^\d+$/.test(digits) ? Number(digits) : NaN
 }
 
-export default function RangeComparison({ surahN, meta, initialRange: linkedRange, onRangeChange, onRootsChange, onClose, onApply, onPickRoot }: Props) {
+export default function RangeComparison({ surahN, meta, initialRange: linkedRange, onRangeChange, onRootsChange, onClose, onApply, onPickRoot, onOpenOccurrences }: Props) {
   const [surah, setSurah] = useState<SurahData | null>(null)
   const [roots, setRoots] = useState<Record<string, Record<string, number>> | null>(null)
   const [error, setError] = useState(false)
@@ -264,26 +268,25 @@ export default function RangeComparison({ surahN, meta, initialRange: linkedRang
             const [ayah, position] = items[inside]
             const count = same ? toFa(row.inside) : { source: row.inside, destination: row.outside }
             const insideLabel = t('comparison.source')
-            const shade = rootColorStyle(rootHue(row.root))
-            return <div key={row.root} className="idx-row">
+            return <div key={row.root} className="idx-row comparison-result">
               <OccurrencePicker open={openRoot === row.root} onOpenChange={open => setOpenRoot(current => open ? row.root : current === row.root ? null : current)}
                 items={items} index={inside} surah={surah} tokens={tokens} groupKey={JSON.stringify([range, row.root])}
                 label={`${row.root}، ${insideLabel} ${toFa(row.inside)}${same ? '' : `، ${secondLabel} ${toFa(row.outside)}`}`}
                 title={<span className="analysis-position-title font-quran"><QuranText text={row.root} /></span>} count={count}
                 sideForVerse={verse => inVerseRange(verse, range) ? 'source' : 'destination'}
-                onSelect={([a, pos]) => onPickRoot(row.root, a, pos)} />
-              <div className="grid gap-1 min-w-0 text-[10px]" style={shade}>
+                onSelect={([a, pos]) => onPickRoot(row.root, a, pos)}
+                onFull={scope => {
+                  const word = surah.v[ayah - 1]?.w[position - 1]
+                  if (word) onOpenOccurrences({ s: surahN, a: ayah, pos: position, ...wordTarget(word), root: row.root, tab: 'root' }, scope)
+                }} />
+              <div className="grid gap-1 min-w-0 text-[10px]">
                 <div className="flex justify-between gap-1">
                   <span>{t('ui.cdc6fcf112')}{' '}{toFa(Math.round(row.connection * 100))}٪</span>
                   <span>{t('ui.f34eb913af')}{' '}{toFa(Math.round(row.keyword * 100))}٪</span>
                 </div>
                 <div className="h-1 rounded bg-[var(--line)]"><div className="comparison-connection-fill h-full rounded" style={{ width: `${row.connection * 100}%` }} /></div>
-                <div className="flex justify-between gap-1">
-                  <span className="comparison-source comparison-side-title">{insideLabel}{' '}{toFa(row.inside)}</span>
-                  {!same && <span className="comparison-destination comparison-side-title">{secondLabel}{' '}{toFa(row.outside)}</span>}
-                </div>
-                <ComparisonOccurrences occurrences={occurrences} verseCount={surah.vc} range={range} />
               </div>
+              <ComparisonOccurrences occurrences={occurrences} verseCount={surah.vc} range={range} />
               <button type="button" className="icon-btn sm idx-first-occurrence"
                 aria-label={t('ui.a55b5ca0c4', { p0: surahName, p1: toFa(ayah) })}
                 onClick={() => onPickRoot(row.root, ayah, position)}><ChevronLeft size={16} aria-hidden="true" /></button>

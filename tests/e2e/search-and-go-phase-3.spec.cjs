@@ -34,7 +34,7 @@ test('quick and advanced search agree on the matches for a multiword query', asy
   const settings = quick.locator('.quick-search-settings');
   const settingsTrigger = settings.locator('summary');
   await settingsTrigger.click();
-  await settings.getByRole('switch', { name: 'فاصلهٔ نامحدود' }).click();
+  await settings.getByRole('switch', { name: 'پذیرش واژهٔ میانی' }).click();
   await settings.getByRole('switch', { name: 'رعایت توالی واژه‌ها' }).click();
   await settingsTrigger.press('Escape');
   await quick.getByRole('searchbox').fill('صبر نصر');

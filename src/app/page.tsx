@@ -721,14 +721,14 @@ export default function Home() {
         <div className="relative z-10 px-3 py-2 text-xs" style={{ background: 'var(--paper)', borderBottom: '1px solid var(--line)' }}>
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1" dir="rtl">
             <div className="flex flex-wrap items-center gap-2">
+              <button type="button" className="icon-btn min-w-[44px] min-h-[44px]" onClick={comparison.openSheet}
+                aria-label={t("ui.e5d9ee962d")} title={t("ui.e5d9ee962d")}><ChevronLeft size={20} aria-hidden="true" /></button>
               <span className="comparison-range-band rounded px-2 py-1">{t("comparison.source")}{' '}{(comparisonRange.parts ?? [comparisonRange]).map(({ from, to }) => `${toFa(from)}–${toFa(to)}`).join(' / ')}</span>
               {comparisonVisibility.solo ? <button className="chip" aria-label={t("ui.8ecef9ea93")} onClick={comparison.revealAll}>{t("ui.52a86c5c98")}{' '}{comparisonVisibility.solo.split('').join(' ')} ×</button>
                 : comparisonVisibility.hidden.size > 0 ? <button className="chip" aria-label={t("ui.e0b2c3ffe6")} onClick={comparison.unhideAll}>{toFa(comparisonVisibility.hidden.size)}{' '}{t("ui.5277283f26")}</button> : <span>{t("ui.fbd767126d")}</span>}
             </div>
             <div className="mr-auto flex items-center gap-3" dir="ltr">
               <button type="button" className="icon-btn min-w-[44px] min-h-[44px]" aria-label={t("ui.36fdc8888e")} onClick={() => { comparison.dismiss(); route.leaveRelation(); setSel(null) }}><X size={22} aria-hidden="true" /></button>
-              <button type="button" className="icon-btn min-w-[44px] min-h-[44px]" onClick={comparison.openSheet}
-                aria-label={t("ui.e5d9ee962d")} title={t("ui.e5d9ee962d")}><ChevronLeft size={20} aria-hidden="true" /></button>
             </div>
           </div>
           <p style={{ color: 'var(--ink-soft)' }}>{t("ui.a8b5fe8641")}</p>
@@ -862,6 +862,11 @@ export default function Home() {
             route.leaveRelation()
           }}
           onApply={() => { comparison.closeSheet(); setSel(null) }}
+          onOpenOccurrences={(selection, scope) => {
+            comparison.closeSheet()
+            setSel(null)
+            openOccurrences(selection, scope)
+          }}
           onPickRoot={(root, a, pos) => {
             loadSurah(comparisonSurah).then(data => {
               const verse = data.v[a - 1]

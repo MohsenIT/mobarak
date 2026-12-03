@@ -28,7 +28,7 @@ const matchingDefaults = { includePartial: true, orderedWords: true, allowWordGa
 const settings = [
   ['includePartial', 'ui.5105840a21', ScanText],
   ['orderedWords', 'searchP3.orderedWords', ListOrdered],
-  ['allowWordGaps', 'searchProfessional.unlimitedGap', Space],
+  ['allowWordGaps', 'quickSearch.allowWordGaps', Space],
   ['spellingSensitive', 'searchP3.spellingSensitive', SpellCheck2],
 ] as const
 

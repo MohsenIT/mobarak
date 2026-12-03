@@ -186,7 +186,8 @@ test('comparison ranges fit the drawer, reset independently and share a reader c
  const band=page.getByText('بازهٔ مبدأ ۱–۱۵',{exact:true});
  const reopen=page.getByRole('button',{name:'بازگشت به مقایسه'});
  const [label, control]=await Promise.all([band.boundingBox(),reopen.boundingBox()]);
- expect(label.x).toBeGreaterThan(control.x+control.width);
+ expect(control.x).toBeGreaterThan(label.x+label.width);
+ await expect(reopen.locator('.lucide-chevron-left')).toBeVisible();
  expect(Math.abs(label.y+label.height/2-control.y-control.height/2)).toBeLessThan(3);
 });
 
@@ -376,18 +377,17 @@ test('the comparison plots every occurrence against the surah, with distinct ran
  const neutral=await markers('۶۰').evaluate(node=>getComputedStyle(node).backgroundColor);
  await expect(row.locator('.comparison-connection-fill')).not.toHaveCSS('background-color',neutral);
  const count=row.locator('.analysis-position-count');
- await expect(count).toHaveText('۳ - ۱');
+ await expect(count).toHaveText('مبدأ ۳ - مقصد ۱');
  await expect(count).toHaveAttribute('dir','rtl');
  const sourceBadge=await count.locator('.comparison-source').boundingBox();
  const destinationBadge=await count.locator('.comparison-destination').boundingBox();
  expect(sourceBadge.x).toBeGreaterThan(destinationBadge.x);
- for (const [side, value] of [['source','۳'],['destination','۱']]) {
-  const title=row.locator(`.comparison-${side}.comparison-side-title`).last();
-  await expect(count.locator(`.comparison-${side}`)).toHaveText(value);
-  await expect(count.locator(`.comparison-${side}`)).toHaveCSS('color',await title.evaluate(node=>getComputedStyle(node).color));
- }
- await expect(row.getByText('بازهٔ مبدأ ۳',{exact:true})).toBeVisible();
- await expect(row.getByText('بازهٔ مقصد ۱',{exact:true})).toBeVisible();
+ const chip=await row.locator('.analysis-position-button').boundingBox();
+ const track=await axis.boundingBox();
+ expect(track.y).toBeGreaterThanOrEqual(chip.y+chip.height);
+ expect(track.x+track.width).toBeGreaterThan(chip.x+chip.width/2);
+ await expect(row.getByText('بازهٔ مبدأ ۳',{exact:true})).toHaveCount(0);
+ await expect(row.getByText('بازهٔ مقصد ۱',{exact:true})).toHaveCount(0);
 });
 
 test('comparison occurrence rows show the verse and repeat count with range colors', async ({page})=>{
@@ -399,7 +399,37 @@ test('comparison occurrence rows show the verse and repeat count with range colo
  const destination=list.locator('button[data-comparison-side=destination]').first();
  await expect(source.locator('.analysis-occurrence-reference')).toHaveText('آیه ۴ (۲ مورد)');
  await expect(destination.locator('.analysis-occurrence-reference')).toHaveText('آیه ۱۰۸');
- const background=node=>node.evaluate(el=>getComputedStyle(el).backgroundColor);
- await expect.poll(()=>background(source)).not.toBe(await background(destination));
- await expect(destination).not.toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+ await expect(source).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+ await expect(destination).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+ await expect(list.locator('[data-highlight-state]')).toHaveCount(0);
+ const color=node=>node.evaluate(el=>getComputedStyle(el).color);
+ expect(await color(source.locator('.analysis-occurrence-reference'))).not.toBe(await color(destination.locator('.analysis-occurrence-reference')));
+ const close=await list.getByRole('button',{name:'بستن فهرست تکرارها'}).boundingBox();
+ const shortcut=list.getByRole('button',{name:'این سوره',exact:true});
+ const shortcutBox=await shortcut.boundingBox();
+ expect(close.x).toBeLessThan(shortcutBox.x);
+ await shortcut.click();
+ await expect(page.locator('[data-search-page] input, [data-search-and-go] input').first()).toHaveValue('قول');
+});
+
+test('comparison sort and filter menus cover the results timeline', async ({page})=>{
+ await setup(page);
+ await page.setViewportSize({width:1262,height:909});
+ await page.goto('/r/s/21?from=1-15&to=105-112',{waitUntil:'domcontentloaded'});
+ const sheet=page.locator('.surah-index-drawer');
+ await expect(sheet.locator('.comparison-occurrence-axis').first()).toBeVisible();
+ for (const selector of ['.phase3-sort','[data-keyword-filters]']) {
+  const panel=sheet.locator(`.idx-controls ${selector}`);
+  await panel.locator('summary').click();
+  const menu=panel.locator('.reader-display-menu');
+  await expect(menu).toBeVisible();
+  expect(await menu.evaluate(element=>{
+   const rect=element.getBoundingClientRect();
+   const axis=document.querySelector('.comparison-occurrence-axis').getBoundingClientRect();
+   const x=Math.max(rect.left,axis.left)+2;
+   const y=Math.max(rect.top,axis.top)+2;
+   return x<Math.min(rect.right,axis.right) && y<Math.min(rect.bottom,axis.bottom) && element.contains(document.elementFromPoint(x,y));
+  })).toBe(true);
+  await panel.locator('summary').click();
+ }
 });

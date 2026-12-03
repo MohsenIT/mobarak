@@ -61,9 +61,9 @@ export default function OccurrencePicker({ open, onOpenChange, items, index, sur
       {typeof count === 'string'
         ? <span className="analysis-position-count" dir="rtl">{count}</span>
         : <span className="analysis-position-count inline-flex gap-1" dir="rtl">
-          <span className="comparison-source comparison-side-title">{toFa(count.source)}</span>
+          <span className="comparison-source comparison-side-title">{t('comparison.sourceShort')}{' '}{toFa(count.source)}</span>
           {' - '}
-          <span className="comparison-destination comparison-side-title">{toFa(count.destination)}</span>
+          <span className="comparison-destination comparison-side-title">{t('comparison.destinationShort')}{' '}{toFa(count.destination)}</span>
         </span>}
     </button></PopoverTrigger>
     <PopoverContent className="analysis-position-picker" dir="rtl" data-analysis-picker side="top" sideOffset={9}
@@ -133,7 +133,7 @@ export function OccurrenceRow({ tokens, a, pos, part, locations, selected, refer
       }}
       onPointerUp={() => { drag.current = null }} onPointerCancel={() => { drag.current = null }} onLostPointerCapture={event => { if (event.target === event.currentTarget) drag.current = null }}
       onContextMenu={event => event.preventDefault()}>
-      <span className="occurrence-pan-text">{excerpt.tokens.map((token, i) => <span key={i}>{i > 0 && ' '}{token.kind === 'marker' ? <AyahMarker n={token.a} /> : <span ref={i === excerpt.target ? target : undefined}>{locations.some(([ayah, position, wordPart]) => token.a === ayah && token.pos === position && token.part === (wordPart ?? 'stem')) ? <QuranHighlight text={token.text} state={selected && token.pos === pos && token.part === (part ?? 'stem') ? 'selected' : 'match'} /> : <QuranText text={token.text} />}</span>}</span>)}</span>
+      <span className="occurrence-pan-text">{excerpt.tokens.map((token, i) => <span key={i}>{i > 0 && ' '}{token.kind === 'marker' ? <AyahMarker n={token.a} /> : <span ref={i === excerpt.target ? target : undefined}>{!comparisonSide && locations.some(([ayah, position, wordPart]) => token.a === ayah && token.pos === position && token.part === (wordPart ?? 'stem')) ? <QuranHighlight text={token.text} state={selected && token.pos === pos && token.part === (part ?? 'stem') ? 'selected' : 'match'} /> : <QuranText text={token.text} />}</span>}</span>)}</span>
     </span>
   </button>
 }
