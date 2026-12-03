@@ -11,6 +11,7 @@ import { combineVerseRanges, inComparison, inVerseRange, type ComparisonRange, t
 import { occurrenceTokens } from '@/lib/occurrence-context'
 import { getSurahContexts } from '@/lib/contexts'
 import ComparisonRangeCard from './ComparisonRangeCard'
+import ComparisonOccurrences from './ComparisonOccurrences'
 import { IconClose } from './Ornaments'
 import OccurrencePicker from './OccurrencePicker'
 import QuranText from './QuranText'
@@ -257,7 +258,8 @@ export default function RangeComparison({ surahN, meta, initialRange: linkedRang
           : range && !sorted.length ? <p>{t('ui.33be2b63d7')}</p> : null}
         {range && surah && <div className="idx-results">
           {sorted.map(row => {
-            const items = (surah.ri[row.root] ?? []).filter(([ayah]) => inComparison(ayah, range))
+            const occurrences = surah.ri[row.root] ?? []
+            const items = occurrences.filter(([ayah]) => inComparison(ayah, range))
             const inside = items.findIndex(([ayah]) => inVerseRange(ayah, range))
             const [ayah, position] = items[inside]
             const count = same ? toFa(row.inside) : t('ui.53b89ec77a', { p0: toFa(row.inside), p1: toFa(row.inside + row.outside) })
@@ -275,14 +277,12 @@ export default function RangeComparison({ surahN, meta, initialRange: linkedRang
                   <span>{t('ui.cdc6fcf112')}{' '}{toFa(Math.round(row.connection * 100))}٪</span>
                   <span>{t('ui.f34eb913af')}{' '}{toFa(Math.round(row.keyword * 100))}٪</span>
                 </div>
-                <div className="h-1 rounded bg-[var(--line)]"><div className="h-full rounded bg-[var(--gold-deep)]" style={{ width: `${row.connection * 100}%` }} /></div>
+                <div className="h-1 rounded bg-[var(--line)]"><div className="comparison-connection-fill h-full rounded" style={{ width: `${row.connection * 100}%` }} /></div>
                 <div className="flex justify-between gap-1">
                   <span className="comparison-source comparison-side-title">{insideLabel}{' '}{toFa(row.inside)}</span>
                   {!same && <span className="comparison-destination comparison-side-title">{secondLabel}{' '}{toFa(row.outside)}</span>}
                 </div>
-                {!same && <div className="flex h-1 overflow-hidden rounded bg-[var(--comparison-destination)]">
-                  <span className="bg-[var(--comparison-source)]" style={{ width: `${row.inside / (row.inside + row.outside) * 100}%` }} />
-                </div>}
+                <ComparisonOccurrences occurrences={occurrences} verseCount={surah.vc} range={range} />
               </div>
               <button type="button" className="icon-btn sm idx-first-occurrence"
                 aria-label={t('ui.a55b5ca0c4', { p0: surahName, p1: toFa(ayah) })}

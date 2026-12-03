@@ -354,3 +354,28 @@ test('selecting ranges updates the short URL and Back returns to the original ve
  await expect(page).toHaveURL(/\/s\/21\/a\/109\/w\/8$/);
  await expect(sheet).toHaveCount(0);
 });
+
+test('the comparison plots every occurrence against the surah, with distinct range and score colors', async ({page})=>{
+ await setup(page);
+ await page.setViewportSize({width:1096,height:789});
+ await page.goto('/r/s/21?from=1-15&to=105-112',{waitUntil:'domcontentloaded'});
+ const row=page.locator('.idx-row').filter({has:page.locator('.analysis-position-title').filter({hasText:/^ذكر$/})});
+ const axis=row.getByRole('img',{name:/تکرارها در این سوره/});
+ await expect(axis.locator('[data-comparison-side=source]')).toHaveCount(3);
+ await expect(axis.locator('[data-comparison-side=destination]')).toHaveCount(1);
+ await expect(axis.locator('[data-comparison-side=outside]')).toHaveCount(9);
+ const markers=(ayah)=>axis.locator(`[title="آیه ${ayah}"]`);
+ const from=await markers('۲').boundingBox();
+ const middle=await markers('۶۰').boundingBox();
+ const to=await markers('۱۰۵').boundingBox();
+ expect(from.x).toBeGreaterThan(middle.x);
+ expect((from.x-middle.x)/(from.x-to.x)).toBeCloseTo((60-2)/(105-2),2);
+ const repeats=await markers('۲۴').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().y));
+ expect(new Set(repeats).size).toBe(2);
+ const color=marker=>marker.evaluate(node=>getComputedStyle(node).backgroundColor);
+ const neutral=await color(markers('۶۰'));
+ expect(await color(row.locator('.comparison-connection-fill'))).toBe(neutral);
+ expect(await color(markers('۱۰۵'))).not.toBe(neutral);
+ await expect(row.getByText('بازهٔ مبدأ ۳',{exact:true})).toBeVisible();
+ await expect(row.getByText('بازهٔ مقصد ۱',{exact:true})).toBeVisible();
+});

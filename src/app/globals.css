@@ -102,6 +102,7 @@
   --gold-faint: rgba(168, 132, 47, 0.16);
   --comparison-source: var(--sage);
   --comparison-destination: var(--gold-deep);
+  --comparison-neutral: #777;
   --sheet: #f6f1e3;
   --word-hover: color-mix(in srgb, #bfd3b7 70%, transparent);
   --word-active: #bfd3b7;
@@ -111,6 +112,7 @@
 }
 
 [data-theme='night'] {
+  --comparison-neutral: #aaa;
   --paper: #0e2a22;
   --paper-2: #123128;
   --paper-3: #1a3c30;
@@ -1086,6 +1088,27 @@ input[type='range'].page-slider::-moz-range-thumb {
 .comparison-destination, [data-comparison-side='destination'] { --comparison-side-color: var(--comparison-destination); }
 .comparison-side-title { color: color-mix(in srgb, var(--comparison-side-color) 68%, var(--ink)); font-weight: 600; }
 .mushaf-line[data-comparison-band]::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--comparison-underlines); pointer-events: none; }
+
+.comparison-connection-fill { background: var(--comparison-neutral); }
+.comparison-occurrence-axis { position: relative; margin-inline: 3px; }
+.comparison-occurrence-axis::before {
+  content: '';
+  position: absolute;
+  inset-inline: -3px;
+  inset-block-start: 2.5px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+.comparison-occurrence-axis > span {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  margin-inline-start: -2.5px;
+  border-radius: 50%;
+  background: var(--comparison-side-color, var(--comparison-neutral));
+  box-shadow: 0 0 0 1px var(--sheet);
+}
 
 .comparison-context-chip.chip { min-height: 28px; flex: none; gap: 4px; padding: 2px 6px; font-size: 11px; white-space: nowrap; }
 .comparison-context-chip.chip:is([aria-pressed='true'], [data-comparison-summary]) { background: color-mix(in srgb, var(--comparison-side-color) 21%, var(--paper)); border-color: var(--comparison-side-color); }
