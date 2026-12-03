@@ -1,5 +1,5 @@
 'use client'
-import { inComparison, inVerseRange, type ComparisonRange } from '@/lib/root-comparison'
+import { comparisonSide, inComparison, inVerseRange, type ComparisonRange } from '@/lib/root-comparison'
 
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import type { Meta, SurahData, SurahMeta } from '@/lib/quran'
@@ -116,31 +116,24 @@ export default function MushafPage({ meta, page, pageData, fontSize, selection, 
       for (const line of pageLines) {
         line.removeAttribute('data-comparison-band')
         const bounds = line.getBoundingClientRect()
-        const runs: { left: number; right: number }[] = []
-        let previousInRange = false
+        const runs: { left: number; right: number; side: string }[] = []
+        let previousSide: string | null = null
         for (const child of line.children) {
-          const inRange = child.getAttribute('data-comparison-range') === 'true'
-          if (inRange) {
+          const side = child.getAttribute('data-comparison-side')
+          if (side) {
             const rect = child.getBoundingClientRect()
-            const run = previousInRange ? runs.at(-1) : undefined
+            const run = side === previousSide ? runs.at(-1) : undefined
             if (run) {
               run.left = Math.min(run.left, rect.left)
               run.right = Math.max(run.right, rect.right)
-            } else runs.push({ left: rect.left, right: rect.right })
+            } else runs.push({ left: rect.left, right: rect.right, side })
           }
-          previousInRange = inRange
+          previousSide = side
         }
         if (runs.length) {
-          const stroke = 'linear-gradient(var(--line-strong), var(--line-strong))'
-          line.style.setProperty('--comparison-outline', runs.flatMap(({ left, right }) => {
-            const start = left - bounds.left
-            const width = right - left
-            return [
-              `${stroke} ${start}px top / ${width}px 1px no-repeat`,
-              `${stroke} ${start}px bottom / ${width}px 1px no-repeat`,
-              `${stroke} ${start}px top / 1px 100% no-repeat`,
-              `${stroke} ${right - bounds.left - 1}px top / 1px 100% no-repeat`,
-            ]
+          line.style.setProperty('--comparison-underlines', runs.map(({ left, right, side }) => {
+            const color = side === 'source' ? 'var(--comparison-source)' : 'var(--comparison-destination)'
+            return `linear-gradient(${color}, ${color}) ${left - bounds.left}px bottom / ${right - left}px 2px no-repeat`
           }).join(', '))
           line.setAttribute('data-comparison-band', 'true')
         }
@@ -191,16 +184,17 @@ export default function MushafPage({ meta, page, pageData, fontSize, selection, 
             {items.map((it, i) => {
               if (it.kind === 'marker') {
                 const preceding = items.slice(0, i).reverse().find(item => item.kind === 'word')
-                const inRange = preceding?.kind === 'word' && comparisonRange?.s === preceding.s && inVerseRange(it.n, comparisonRange)
+                const comparisonMark = preceding?.kind === 'word' && comparisonRange?.s === preceding.s ? comparisonSide(it.n, comparisonRange) : undefined
                 const analysisMarker = preceding?.kind === 'word' && analysisRangeContains(analysisSelection, preceding.s, preceding.a)
                 const kind = preceding?.kind === 'word' ? sujudKind(preceding.s, it.n) : null
-                return <span key={i} data-analysis-marker={analysisMarker?'true':undefined} data-comparison-range={inRange ? 'true' : undefined}>{kind&&<SujudMark kind={kind}/>}<AyahMarker n={it.n} /></span>
+                return <span key={i} data-analysis-marker={analysisMarker?'true':undefined} data-comparison-side={comparisonMark} data-comparison-range={comparisonMark === 'source' ? 'true' : undefined}>{kind&&<SujudMark kind={kind}/>}<AyahMarker n={it.n} /></span>
               }
               if (it.kind !== 'word') return null
               const isFlash = flash && flash.s === it.s && flash.a === it.a && flash.pos === it.pos
               const activeSelection = isAnalysisRange(analysisSelection) ? null : analysisSelection?.tab === 'word' ? analysisSelection : selection
               const isSelected = activeSelection?.s === it.s && activeSelection.a === it.a && activeSelection.pos === it.pos
               const isSameRoot = highlightRoot && it.r === highlightRoot
+              const comparisonMark = comparisonRange?.s === it.s ? comparisonSide(it.a, comparisonRange) : undefined
               const hue = comparisonRange?.s === it.s && inComparison(it.a, comparisonRange) && it.r ? comparisonRoots?.[it.r] : undefined
               const isAnalysis = analysisSelection?.tab !== 'root' && matchesAnalysis(analysisSelection, it.s, it.a, it.pos, { t: it.t, l: null, r: it.r ?? undefined, form: it.form })
               return (
@@ -208,7 +202,7 @@ export default function MushafPage({ meta, page, pageData, fontSize, selection, 
                   key={i}
                   style={hue !== undefined ? rootColorStyle(hue) : undefined}
                   data-comparison-root={hue !== undefined ? it.r : undefined}
-                  data-comparison-range={comparisonRange?.s === it.s && inVerseRange(it.a, comparisonRange) ? 'true' : undefined}
+                  data-comparison-side={comparisonMark} data-comparison-range={comparisonMark === 'source' ? 'true' : undefined}
                   className={`quran-word${hue !== undefined ? ` comparison-shared${mutedComparisonRoots?.has(it.r!) ? ' comparison-muted' : ''}${inVerseRange(it.a, comparisonRange!) ? ' comparison-inside' : ' comparison-outside'}` : ''}${isFlash ? ' flash' : ''}${isSameRoot ? ' same-root' : ''}${isSameRoot && comparisonRange?.s === it.s ? (inVerseRange(it.a, comparisonRange) ? ' range-inside' : ' range-outside') : ''}${isAnalysis ? ' analysis-selected' : ''}${isSelected && (!analysisSelection || analysisSelection.tab === 'root' || analysisSelection.tab === 'word') ? ' selected-word' : ''}`}
                 />
               )

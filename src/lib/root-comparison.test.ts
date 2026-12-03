@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { mutedComparisonRoots, toggleComparisonRoot, visibleComparison } from './root-comparison'
+import { comparisonSide, mutedComparisonRoots, toggleComparisonRoot, visibleComparison } from './root-comparison'
 
 const roots = { كتب: 10, علم: 20, رحم: 30 }
 
@@ -54,4 +54,13 @@ test('toggling never mutates the set it was given', () => {
 test('a soloed root that has no occurrences still mutes everything else', () => {
   // Picking a root from the range sheet before its roots finish loading.
   expect([...mutedComparisonRoots(roots, { hidden: new Set(), solo: 'غفر' })].sort()).toEqual(['رحم', 'علم', 'كتب'])
+})
+
+test('underlines only explicitly selected sides and gives the source precedence over overlap', () => {
+  const range = { s: 21, from: 1, to: 5, against: { from: 4, to: 8 } }
+  expect(comparisonSide(4, range)).toBe('source')
+  expect(comparisonSide(6, range)).toBe('destination')
+  expect(comparisonSide(9, range)).toBeUndefined()
+  expect(comparisonSide(6, { ...range, against: undefined })).toBeUndefined()
+  expect(comparisonSide(6, { ...range, against: 'same' })).toBeUndefined()
 })

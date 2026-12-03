@@ -23,8 +23,8 @@ async function openComparison(page, from='1', to='13', defaultSecond=false){
  const sheet=page.locator('.surah-index-drawer');
  await expect(sheet).toBeVisible();
  if (!defaultSecond) await sheet.getByRole('button',{name:'باقی‌ماندهٔ سوره',exact:true}).click();
- await sheet.getByLabel('از آیه',{exact:true}).first().fill(from);
- await sheet.getByLabel('تا آیه',{exact:true}).first().fill(to);
+ if (from !== null) await sheet.getByLabel('از آیه',{exact:true}).first().fill(from);
+ if (to !== null) await sheet.getByLabel('تا آیه',{exact:true}).first().fill(to);
  // The rows are the shared roots; a range with none is a different test.
  await expect(sheet.locator('.flex-1.overflow-y-auto button').first()).toBeVisible({timeout:20000});
  return sheet;
@@ -183,7 +183,7 @@ test('comparison ranges fit the drawer, reset independently and share a reader c
  await expect(second.getByLabel('تا آیه',{exact:true})).toHaveValue('');
  await expect(firstField).toHaveValue('۱');
  await dismissSheet(page);
- const band=page.getByText('درون بازه ۱–۱۵',{exact:true});
+ const band=page.getByText('بازهٔ مبدأ ۱–۱۵',{exact:true});
  const reopen=page.getByRole('button',{name:'بازگشت به مقایسه'});
  const [label, control]=await Promise.all([band.boundingBox(),reopen.boundingBox()]);
  expect(label.x).toBeGreaterThan(control.x+control.width);
@@ -198,7 +198,7 @@ test('selects separate contexts on both sides and collapses the second controls'
  await expect(sheet.getByRole('heading',{name:'ارتباط ریشه‌ای انبیاء',exact:true})).toBeVisible();
  const primary=sheet.getByRole('group',{name:'سیاق‌های مقایسه',exact:true});
  const second=sheet.locator('fieldset');
- const secondary=second.getByRole('group',{name:'بازهٔ دوم',exact:true});
+ const secondary=second.getByRole('group',{name:'بازهٔ مقصد',exact:true});
  await expect(secondary.getByRole('button').first()).toHaveText(/۱۰۵–۱۱۲/);
  await expect(secondary.getByRole('button').first()).toHaveAttribute('aria-pressed','true');
  await primary.getByRole('button').nth(0).click();
@@ -206,7 +206,7 @@ test('selects separate contexts on both sides and collapses the second controls'
  await secondary.getByRole('button').filter({hasText:'۱۶–۳۳'}).click();
  await expect(primary.locator('[aria-pressed=true]')).toHaveCount(2);
  await expect(secondary.locator('[aria-pressed=true]')).toHaveCount(2);
- const toggle=second.getByRole('button',{name:'بازهٔ دوم',exact:true});
+ const toggle=second.getByRole('button',{name:'بازهٔ مقصد',exact:true});
  await toggle.click();
  await expect(toggle).toHaveAttribute('aria-expanded','false');
  await expect(second.getByLabel('از آیه',{exact:true})).toHaveCount(0);
@@ -214,6 +214,35 @@ test('selects separate contexts on both sides and collapses the second controls'
  await toggle.click();
  await expect(second.getByLabel('از آیه',{exact:true})).toBeVisible();
  await dismissSheet(page);
- await expect(page.getByText('درون بازه ۱–۱۵ / ۳۴–۴۷',{exact:true})).toBeVisible();
+ await expect(page.getByText('بازهٔ مبدأ ۱–۱۵ / ۳۴–۴۷',{exact:true})).toBeVisible();
  await expect(page.locator('[data-verse="16"] [data-comparison-range=true]')).toHaveCount(0);
+});
+
+test('the comparison defaults to the first and last contexts and gives each a continuous underline', async ({page}) => {
+ await setup(page);
+ await page.setViewportSize({width:1096,height:789});
+ await page.goto('/s/21/a/109/w/8',{waitUntil:'domcontentloaded'});
+ const sheet=await openComparison(page,null,null,true);
+ const source=sheet.getByRole('group',{name:'سیاق‌های مقایسه',exact:true});
+ const target=sheet.locator('fieldset');
+ await expect(sheet.getByText('بازهٔ مبدأ',{exact:true})).toBeVisible();
+ await expect(source.locator('[aria-pressed=true]')).toHaveText(/۱–۱۵/);
+ await expect(target.locator('[aria-pressed=true]')).toHaveText(/۱۰۵–۱۱۲/);
+ const sourceColor=await source.locator('[aria-pressed=true]').evaluate(el=>getComputedStyle(el).borderColor);
+ const targetColor=await target.locator('[aria-pressed=true]').evaluate(el=>getComputedStyle(el).borderColor);
+ expect(sourceColor).not.toBe(targetColor);
+ const [apply, close, clear, collapse]=await Promise.all([
+   sheet.getByRole('button',{name:'بازگشت به قرآن',exact:true}).boundingBox(),
+   sheet.getByRole('button',{name:'بستن مقایسه',exact:true}).boundingBox(),
+   target.getByRole('button',{name:'پاک کردن انتخاب‌ها',exact:true}).boundingBox(),
+   target.getByRole('button',{name:'بازهٔ مقصد',exact:true}).boundingBox(),
+ ]);
+ expect(apply.x).toBeLessThan(close.x);
+ expect(collapse.x).toBeLessThan(clear.x);
+ for (const [side,color] of [['source',sourceColor],['destination',targetColor]]) {
+   const mark=page.locator(`[data-verse] > [data-comparison-side="${side}"]`).first();
+   await expect(mark).toHaveCSS('background-size','100% 2px');
+   await expect(mark).toHaveCSS('background-position','50% 100%');
+   await expect(mark).toHaveCSS('background-image',`linear-gradient(${color}, ${color})`);
+ }
 });

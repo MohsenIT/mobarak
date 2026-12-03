@@ -1,5 +1,5 @@
 'use client'
-import { inComparison, inVerseRange, type ComparisonRange } from '@/lib/root-comparison'
+import { comparisonSide, inComparison, inVerseRange, type ComparisonRange } from '@/lib/root-comparison'
 
 import { useRef, type ReactNode } from 'react'
 import type { Translator, SurahData, SurahMeta, Translations } from '@/lib/quran'
@@ -48,12 +48,13 @@ export default function FlowPage({ sm, surah, trans, showTrans, translator, font
         style={{ fontSize, lineHeight: 2.05, color: 'var(--ink)' }}>
         {surah.v.map(v => {
           const isRange = analysisRangeContains(analysisSelection, surah.n, v.n)
-          const isComparisonRange = comparisonRange?.s === surah.n && inVerseRange(v.n, comparisonRange)
-          const continues = isComparisonRange ? inVerseRange(v.n + 1, comparisonRange)
+          const comparisonMark = comparisonRange?.s === surah.n ? comparisonSide(v.n, comparisonRange) : undefined
+          const continues = comparisonMark && comparisonRange ? comparisonSide(v.n + 1, comparisonRange) === comparisonMark
             : isRange && v.n < surah.vc && analysisRangeContains(analysisSelection, surah.n, v.n + 1)
           return (
           <span key={v.n} data-verse={v.n}>
-          <span className={`${isRange ? 'analysis-range' : ''}${isComparisonRange ? ' comparison-range-band comparison-range-outline' : ''}`} data-comparison-range={isComparisonRange ? 'true' : undefined}>
+          <span className={isRange ? 'analysis-range' : undefined} data-comparison-side={comparisonMark}
+            data-comparison-range={comparisonMark === 'source' ? 'true' : undefined}>
             {v.w.map((w, i) => {
               const hue = comparisonRange?.s === surah.n && inComparison(v.n, comparisonRange) && w.r ? comparisonRoots?.[w.r] : undefined
               const isFlash = flash && flash.s === surah.n && flash.a === v.n && flash.pos === i + 1

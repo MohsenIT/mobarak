@@ -26,6 +26,11 @@ export function combineVerseRanges(parts: readonly VerseInterval[]): VerseRange 
   return { from: ordered[0].from, to: Math.max(...ordered.map(part => part.to)), parts: ordered }
 }
 
+export function comparisonSide(ayah: number, range: ComparisonRange) {
+  if (inVerseRange(ayah, range)) return 'source'
+  if (range.against && range.against !== 'same' && inVerseRange(ayah, range.against)) return 'destination'
+}
+
 export function inComparison(ayah: number, range: ComparisonRange) {
   return inVerseRange(ayah, range) || (range.against !== 'same' && (!range.against || inVerseRange(ayah, range.against)))
 }

@@ -43,17 +43,18 @@ export default function RangeComparison({ surahN, meta, initialRange, onRangeCha
   const vc = meta.surahs[surahN - 1].vc
   const surahName = meta.surahs[surahN - 1].fa
   const contexts = getSurahContexts(surahN)?.ranges ?? []
+  const defaultSource = !initialRange ? contexts[0] : undefined
   const defaultSecond = !initialRange && contexts.length > 1 ? contexts.at(-1) : undefined
   const second = initialRange?.against ?? defaultSecond
-  const primaryInitial = initialRange?.parts ?? contexts.filter(item => item.from === initialRange?.from && item.to === initialRange?.to)
+  const primaryInitial = initialRange?.parts ?? (defaultSource ? [defaultSource] : contexts.filter(item => item.from === initialRange?.from && item.to === initialRange?.to))
   const secondaryInitial = second && second !== 'same'
     ? ('parts' in second ? second.parts : undefined) ?? contexts.filter(item => item.from === second.from && item.to === second.to)
     : []
   const [primaryParts, setPrimaryParts] = useState<readonly VerseInterval[]>(primaryInitial)
   const [secondaryParts, setSecondaryParts] = useState<readonly VerseInterval[]>(secondaryInitial)
   const [collapsed, setCollapsed] = useState(false)
-  const [fromText, setFromText] = useState(initialRange?.parts ? '' : String(initialRange?.from ?? 1))
-  const [toText, setToText] = useState(initialRange?.parts ? '' : String(initialRange?.to ?? Math.max(1, Math.min(5, vc - 1))))
+  const [fromText, setFromText] = useState(initialRange?.parts ? '' : String(initialRange?.from ?? defaultSource?.from ?? 1))
+  const [toText, setToText] = useState(initialRange?.parts ? '' : String(initialRange?.to ?? defaultSource?.to ?? Math.max(1, Math.min(5, vc - 1))))
   const [secondFrom, setSecondFrom] = useState(second && second !== 'same' && secondaryInitial.length <= 1 ? String(second.from) : '')
   const [secondTo, setSecondTo] = useState(second && second !== 'same' && secondaryInitial.length <= 1 ? String(second.to) : '')
   const [same, setSame] = useState(second === 'same')
@@ -173,26 +174,29 @@ export default function RangeComparison({ surahN, meta, initialRange, onRangeCha
     <section ref={drawer} className="surah-index-drawer" role="dialog" aria-modal="true" aria-label={t('ui.1f253d9ad1')} dir={uiDirection()}>
       <div className="flex items-center gap-2 px-4 pt-3 pb-2">
         <h2 className="font-bold text-sm flex-1">{t('ui.8d88976a1f')}{' '}{surahName}</h2>
+        <button type="button" className="icon-btn" onClick={onClose} aria-label={t('ui.5248483502')}><IconClose /></button>
         <button type="button" className="icon-btn" disabled={!rows.length} onClick={onApply}
           aria-label={t('ui.685e0d6bc0')} title={t('ui.685e0d6bc0')}><ChevronLeft size={20} aria-hidden="true" /></button>
-        <button type="button" className="icon-btn" onClick={onClose} aria-label={t('ui.5248483502')}><IconClose /></button>
       </div>
-      <div className="px-4 pb-2 space-y-2">{fields(false)}{chips(false)}</div>
-      <fieldset className="min-w-0 px-4 pb-2" aria-label={t('comparison.second')}>
+      <div className="px-4 pb-2 space-y-2 comparison-source">
+        <h3 className="comparison-side-title text-xs">{t('comparison.source')}</h3>
+        {fields(false)}{chips(false)}
+      </div>
+      <fieldset className="min-w-0 px-4 pb-2 comparison-destination" aria-label={t('comparison.second')}>
         <div className={collapsed ? 'flex items-center gap-2' : 'space-y-2'}>
-          <div className="flex shrink-0 items-center justify-between gap-2 text-xs">
+          {collapsed && <div className="flex-1 min-w-0">{chips(true)}</div>}
+          <div className="flex shrink-0 items-center gap-2 text-xs">
+            {!collapsed && <>
+              <h3 className="comparison-side-title flex-1">{t('comparison.second')}</h3>
+              <button type="button" className="icon-btn sm" onClick={clearSecondRange} disabled={!same && !hasSecond}
+                aria-label={t('searchP3.scopeClear')} title={t('searchP3.scopeClear')}><IconClose /></button>
+            </>}
             <button type="button" className="icon-btn sm" aria-label={t('comparison.second')}
               aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
               {collapsed ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronUp size={16} aria-hidden="true" />}
             </button>
-            {!collapsed && <>
-              <span className="flex-1">{t('comparison.second')}</span>
-              <button type="button" className="chip min-h-[30px]" onClick={clearSecondRange} disabled={!same && !hasSecond}
-                style={{ opacity: same || hasSecond ? undefined : .55 }}>{t('searchP3.scopeClear')}</button>
-            </>}
           </div>
-          {!collapsed && fields(true)}
-          {chips(true)}
+          {!collapsed && <>{fields(true)}{chips(true)}</>}
         </div>
       </fieldset>
       <div className="idx-controls flex items-center justify-between gap-2 mx-4 mb-2">
@@ -240,7 +244,7 @@ export default function RangeComparison({ surahN, meta, initialRange, onRangeCha
             const inside = items.findIndex(([ayah]) => inVerseRange(ayah, range))
             const [ayah, position] = items[inside]
             const count = same ? toFa(row.inside) : t('ui.53b89ec77a', { p0: toFa(row.inside), p1: toFa(row.inside + row.outside) })
-            const insideLabel = t('ui.6f0ffd5c13')
+            const insideLabel = t('comparison.source')
             const shade = rootColorStyle(rootHue(row.root))
             return <div key={row.root} className="idx-row">
               <OccurrencePicker open={openRoot === row.root} onOpenChange={open => setOpenRoot(current => open ? row.root : current === row.root ? null : current)}
@@ -256,11 +260,11 @@ export default function RangeComparison({ surahN, meta, initialRange, onRangeCha
                 </div>
                 <div className="h-1 rounded bg-[var(--line)]"><div className="h-full rounded bg-[var(--gold-deep)]" style={{ width: `${row.connection * 100}%` }} /></div>
                 <div className="flex justify-between gap-1">
-                  <span>{insideLabel}{' '}{toFa(row.inside)}</span>
-                  {!same && <span>{secondLabel}{' '}{toFa(row.outside)}</span>}
+                  <span className="comparison-source comparison-side-title">{insideLabel}{' '}{toFa(row.inside)}</span>
+                  {!same && <span className="comparison-destination comparison-side-title">{secondLabel}{' '}{toFa(row.outside)}</span>}
                 </div>
-                {!same && <div className="flex h-1 overflow-hidden rounded bg-[var(--line)]">
-                  <span className="bg-[var(--sage)]" style={{ width: `${row.inside / (row.inside + row.outside) * 100}%` }} />
+                {!same && <div className="flex h-1 overflow-hidden rounded bg-[var(--comparison-destination)]">
+                  <span className="bg-[var(--comparison-source)]" style={{ width: `${row.inside / (row.inside + row.outside) * 100}%` }} />
                 </div>}
               </div>
               <button type="button" className="icon-btn sm idx-first-occurrence"

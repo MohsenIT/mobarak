@@ -45,7 +45,7 @@ async function compareContextOfFirstWord(page){
  * on every verse wrapper inside the compared range, so anchor on the band's own
  * label instead.
  */
-const readerBand = page => page.locator('span.comparison-range-band', {hasText:'درون بازه'});
+const readerBand = page => page.locator('span.comparison-range-band', {hasText:'بازهٔ مبدأ'});
 
 test('a context comparison shows its range band and highlights shared roots',async({page})=>{
  await setup(page);
@@ -55,7 +55,7 @@ test('a context comparison shows its range band and highlights shared roots',asy
 
  // The reader-side band names the range and the interaction hint.
  await expect(readerBand(page)).toBeVisible({timeout:20000});
- await expect(readerBand(page)).toContainText('درون بازه');
+ await expect(readerBand(page)).toContainText('بازهٔ مبدأ');
  await expect(page.locator('.quran-word.comparison-shared').first()).toBeAttached({timeout:20000});
  // Getting here never opened the range sheet.
  await expect(page.locator('.surah-index-drawer')).toHaveCount(0);
