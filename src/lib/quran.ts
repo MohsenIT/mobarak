@@ -1,4 +1,4 @@
-import { inVerseRange, type ComparisonTarget } from './root-comparison'
+import { inVerseRange, type ComparisonTarget, type VerseInterval } from './root-comparison'
 import { readingAssetUrl, readingHashes } from './reading-assets'
 import {formatDigits} from './locale-numbers'
 import {t,currentLanguage} from './i18n'
@@ -146,13 +146,14 @@ export interface SharedRoot {
  */
 export function compareRootRange(
   surah: SurahData, globalRoots: Record<string, Record<string, number>>,
-  from: number, to: number, against?: ComparisonTarget,
+  from: number, to: number, against?: ComparisonTarget, parts?: readonly VerseInterval[],
 ): SharedRoot[] {
   if (!Number.isInteger(from) || !Number.isInteger(to) || from < 1 || to > surah.vc || from > to) return []
   const same = against === 'same'
   if (against && !same && (!Number.isInteger(against.from) || !Number.isInteger(against.to)
     || against.from < 1 || against.to > surah.vc || against.from > against.to)) return []
-  const inside = (a: number) => a >= from && a <= to
+  const primary = { from, to, parts }
+  const inside = (a: number) => inVerseRange(a, primary)
   const outside = (a: number) => !same && !inside(a) && (!against || inVerseRange(a, against))
   const insideWords = surah.v.filter(v => inside(v.n)).reduce((n, v) => n + v.w.length, 0)
   const totalWords = surah.v.reduce((n, v) => n + v.w.length, 0)

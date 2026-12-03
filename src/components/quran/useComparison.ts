@@ -11,7 +11,7 @@ import {
   type ComparisonVisibility,
 } from '@/lib/root-comparison'
 
-const rangeKey = (range: ComparisonRange | null) => range ? `${range.s}:${range.from}:${range.to}:${JSON.stringify(range.against ?? null)}` : ''
+const rangeKey = (range: ComparisonRange | null) => range ? `${range.s}:${range.from}:${range.to}:${JSON.stringify(range.parts ?? null)}:${JSON.stringify(range.against ?? null)}` : ''
 
 /**
  * Range comparison, as one owned piece of state instead of eight loose ones in
@@ -75,9 +75,9 @@ export function useComparison({
   useEffect(() => {
     if (!context || show || !range) return
     let live = true
-    const { s, from, to, against } = range
+    const { s, from, to, against, parts } = range
     Promise.all([loadSurah(s), loadGlobalRoots()]).then(([data, allRoots]) => {
-      if (live) setLoaded({ key: rangeKey(range), roots: Object.fromEntries(compareRootRange(data, allRoots, from, to, against).map(row => [row.root, rootHue(row.root)])) })
+      if (live) setLoaded({ key: rangeKey(range), roots: Object.fromEntries(compareRootRange(data, allRoots, from, to, against, parts).map(row => [row.root, rootHue(row.root)])) })
     }).catch(() => { if (live) setLoaded({ key: rangeKey(range), roots: {} }) })
     return () => { live = false }
   }, [context, show, range])

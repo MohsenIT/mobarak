@@ -10,11 +10,21 @@
  * is remembered but not consulted. Clearing solo restores the hidden set.
  */
 
-export type VerseRange = { from: number; to: number }
+export type VerseInterval = { from: number; to: number }
+export type VerseRange = VerseInterval & { parts?: readonly VerseInterval[] }
 export type ComparisonTarget = VerseRange | 'same'
 export type ComparisonRange = VerseRange & { s: number; against?: ComparisonTarget }
 
-export const inVerseRange = (ayah: number, range: VerseRange) => ayah >= range.from && ayah <= range.to
+export function inVerseRange(ayah: number, range: VerseRange) {
+  return (range.parts ?? [range]).some(({ from, to }) => ayah >= from && ayah <= to)
+}
+
+export function combineVerseRanges(parts: readonly VerseInterval[]): VerseRange | undefined {
+  if (!parts.length) return undefined
+  if (parts.length === 1) return parts[0]
+  const ordered = [...parts].sort((a, b) => a.from - b.from)
+  return { from: ordered[0].from, to: Math.max(...ordered.map(part => part.to)), parts: ordered }
+}
 
 export function inComparison(ayah: number, range: ComparisonRange) {
   return inVerseRange(ayah, range) || (range.against !== 'same' && (!range.against || inVerseRange(ayah, range.against)))

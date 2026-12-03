@@ -1,5 +1,5 @@
 'use client'
-import { inComparison, type ComparisonRange } from '@/lib/root-comparison'
+import { inComparison, inVerseRange, type ComparisonRange } from '@/lib/root-comparison'
 
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import type { Meta, SurahData, SurahMeta } from '@/lib/quran'
@@ -115,14 +115,33 @@ export default function MushafPage({ meta, page, pageData, fontSize, selection, 
       frame.style.minWidth = `${Math.ceil(neededWidth + parseFloat(padding.paddingLeft) + parseFloat(padding.paddingRight) + 2)}px`
       for (const line of pageLines) {
         line.removeAttribute('data-comparison-band')
-        const comparisonWords = [...line.querySelectorAll<HTMLElement>('[data-comparison-range="true"]')]
-        if (comparisonWords.length) {
-          const bounds = line.getBoundingClientRect()
-          const rects = comparisonWords.map(word => word.getBoundingClientRect())
-          const left = Math.min(...rects.map(rect => rect.left))
-          const right = Math.max(...rects.map(rect => rect.right))
-          line.style.setProperty('--comparison-left', `${left - bounds.left}px`)
-          line.style.setProperty('--comparison-width', `${right - left}px`)
+        const bounds = line.getBoundingClientRect()
+        const runs: { left: number; right: number }[] = []
+        let previousInRange = false
+        for (const child of line.children) {
+          const inRange = child.getAttribute('data-comparison-range') === 'true'
+          if (inRange) {
+            const rect = child.getBoundingClientRect()
+            const run = previousInRange ? runs.at(-1) : undefined
+            if (run) {
+              run.left = Math.min(run.left, rect.left)
+              run.right = Math.max(run.right, rect.right)
+            } else runs.push({ left: rect.left, right: rect.right })
+          }
+          previousInRange = inRange
+        }
+        if (runs.length) {
+          const stroke = 'linear-gradient(var(--line-strong), var(--line-strong))'
+          line.style.setProperty('--comparison-outline', runs.flatMap(({ left, right }) => {
+            const start = left - bounds.left
+            const width = right - left
+            return [
+              `${stroke} ${start}px top / ${width}px 1px no-repeat`,
+              `${stroke} ${start}px bottom / ${width}px 1px no-repeat`,
+              `${stroke} ${start}px top / 1px 100% no-repeat`,
+              `${stroke} ${right - bounds.left - 1}px top / 1px 100% no-repeat`,
+            ]
+          }).join(', '))
           line.setAttribute('data-comparison-band', 'true')
         }
         line.removeAttribute('data-analysis-range')
@@ -130,7 +149,6 @@ export default function MushafPage({ meta, page, pageData, fontSize, selection, 
         const words = [...line.querySelectorAll<HTMLElement>('.analysis-selected')].map(word => word.closest<HTMLElement>('[data-surah][data-ayah]') ?? word)
         words.push(...line.querySelectorAll<HTMLElement>('[data-analysis-marker]'))
         if (!words.length) continue
-        const bounds = line.getBoundingClientRect()
         const rects = words.map(word => word.getBoundingClientRect())
         const left = Math.min(...rects.map(rect => rect.left))
         const right = Math.max(...rects.map(rect => rect.right))
@@ -173,7 +191,7 @@ export default function MushafPage({ meta, page, pageData, fontSize, selection, 
             {items.map((it, i) => {
               if (it.kind === 'marker') {
                 const preceding = items.slice(0, i).reverse().find(item => item.kind === 'word')
-                const inRange = preceding?.kind === 'word' && comparisonRange?.s === preceding.s && it.n >= comparisonRange.from && it.n <= comparisonRange.to
+                const inRange = preceding?.kind === 'word' && comparisonRange?.s === preceding.s && inVerseRange(it.n, comparisonRange)
                 const analysisMarker = preceding?.kind === 'word' && analysisRangeContains(analysisSelection, preceding.s, preceding.a)
                 const kind = preceding?.kind === 'word' ? sujudKind(preceding.s, it.n) : null
                 return <span key={i} data-analysis-marker={analysisMarker?'true':undefined} data-comparison-range={inRange ? 'true' : undefined}>{kind&&<SujudMark kind={kind}/>}<AyahMarker n={it.n} /></span>
@@ -190,8 +208,8 @@ export default function MushafPage({ meta, page, pageData, fontSize, selection, 
                   key={i}
                   style={hue !== undefined ? rootColorStyle(hue) : undefined}
                   data-comparison-root={hue !== undefined ? it.r : undefined}
-                  data-comparison-range={comparisonRange?.s === it.s && it.a >= comparisonRange.from && it.a <= comparisonRange.to ? 'true' : undefined}
-                  className={`quran-word${hue !== undefined ? ` comparison-shared${mutedComparisonRoots?.has(it.r!) ? ' comparison-muted' : ''}${it.a >= comparisonRange!.from && it.a <= comparisonRange!.to ? ' comparison-inside' : ' comparison-outside'}` : ''}${isFlash ? ' flash' : ''}${isSameRoot ? ' same-root' : ''}${isSameRoot && comparisonRange?.s === it.s ? (it.a >= comparisonRange.from && it.a <= comparisonRange.to ? ' range-inside' : ' range-outside') : ''}${isAnalysis ? ' analysis-selected' : ''}${isSelected && (!analysisSelection || analysisSelection.tab === 'root' || analysisSelection.tab === 'word') ? ' selected-word' : ''}`}
+                  data-comparison-range={comparisonRange?.s === it.s && inVerseRange(it.a, comparisonRange) ? 'true' : undefined}
+                  className={`quran-word${hue !== undefined ? ` comparison-shared${mutedComparisonRoots?.has(it.r!) ? ' comparison-muted' : ''}${inVerseRange(it.a, comparisonRange!) ? ' comparison-inside' : ' comparison-outside'}` : ''}${isFlash ? ' flash' : ''}${isSameRoot ? ' same-root' : ''}${isSameRoot && comparisonRange?.s === it.s ? (inVerseRange(it.a, comparisonRange) ? ' range-inside' : ' range-outside') : ''}${isAnalysis ? ' analysis-selected' : ''}${isSelected && (!analysisSelection || analysisSelection.tab === 'root' || analysisSelection.tab === 'word') ? ' selected-word' : ''}`}
                 />
               )
             })}

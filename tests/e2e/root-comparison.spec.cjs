@@ -17,11 +17,12 @@ async function setup(page, theme='paper'){
  await page.route('**/api/version',r=>r.fulfill({json:{version:'fixture',releases:[]}}));
  await page.route('**/offline-manifest.json',r=>r.fulfill({json:{groups:{core:[]}}}));
 }
-async function openComparison(page, from='1', to='13'){
+async function openComparison(page, from='1', to='13', defaultSecond=false){
  await page.locator('button[aria-label="منوی برنامه"]').click();
  await page.locator('.drawer-tool-row').filter({hasText:'ارتباط ریشه‌ای بازه آیات'}).click();
  const sheet=page.locator('.surah-index-drawer');
  await expect(sheet).toBeVisible();
+ if (!defaultSecond) await sheet.getByRole('button',{name:'باقی‌ماندهٔ سوره',exact:true}).click();
  await sheet.getByLabel('از آیه',{exact:true}).first().fill(from);
  await sheet.getByLabel('تا آیه',{exact:true}).first().fill(to);
  // The rows are the shared roots; a range with none is a different test.
@@ -187,4 +188,32 @@ test('comparison ranges fit the drawer, reset independently and share a reader c
  const [label, control]=await Promise.all([band.boundingBox(),reopen.boundingBox()]);
  expect(label.x).toBeGreaterThan(control.x+control.width);
  expect(Math.abs(label.y+label.height/2-control.y-control.height/2)).toBeLessThan(3);
+});
+
+test('selects separate contexts on both sides and collapses the second controls', async ({page}) => {
+ await setup(page);
+ await page.setViewportSize({width:1096,height:789});
+ await page.goto('/s/21/a/109/w/8',{waitUntil:'domcontentloaded'});
+ const sheet=await openComparison(page,'1','5',true);
+ await expect(sheet.getByRole('heading',{name:'ارتباط ریشه‌ای انبیاء',exact:true})).toBeVisible();
+ const primary=sheet.getByRole('group',{name:'سیاق‌های مقایسه',exact:true});
+ const second=sheet.locator('fieldset');
+ const secondary=second.getByRole('group',{name:'بازهٔ دوم',exact:true});
+ await expect(secondary.getByRole('button').first()).toHaveText(/۱۰۵–۱۱۲/);
+ await expect(secondary.getByRole('button').first()).toHaveAttribute('aria-pressed','true');
+ await primary.getByRole('button').nth(0).click();
+ await primary.getByRole('button').nth(2).click();
+ await secondary.getByRole('button').filter({hasText:'۱۶–۳۳'}).click();
+ await expect(primary.locator('[aria-pressed=true]')).toHaveCount(2);
+ await expect(secondary.locator('[aria-pressed=true]')).toHaveCount(2);
+ const toggle=second.getByRole('button',{name:'بازهٔ دوم',exact:true});
+ await toggle.click();
+ await expect(toggle).toHaveAttribute('aria-expanded','false');
+ await expect(second.getByLabel('از آیه',{exact:true})).toHaveCount(0);
+ await expect(secondary.locator('[aria-pressed=true]')).toHaveCount(2);
+ await toggle.click();
+ await expect(second.getByLabel('از آیه',{exact:true})).toBeVisible();
+ await dismissSheet(page);
+ await expect(page.getByText('درون بازه ۱–۱۵ / ۳۴–۴۷',{exact:true})).toBeVisible();
+ await expect(page.locator('[data-verse="16"] [data-comparison-range=true]')).toHaveCount(0);
 });

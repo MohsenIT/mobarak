@@ -1,5 +1,5 @@
 'use client'
-import { inComparison, type ComparisonRange } from '@/lib/root-comparison'
+import { inComparison, inVerseRange, type ComparisonRange } from '@/lib/root-comparison'
 
 import { useRef, type ReactNode } from 'react'
 import type { Translator, SurahData, SurahMeta, Translations } from '@/lib/quran'
@@ -48,12 +48,12 @@ export default function FlowPage({ sm, surah, trans, showTrans, translator, font
         style={{ fontSize, lineHeight: 2.05, color: 'var(--ink)' }}>
         {surah.v.map(v => {
           const isRange = analysisRangeContains(analysisSelection, surah.n, v.n)
-          const isComparisonRange = comparisonRange?.s === surah.n && v.n >= comparisonRange.from && v.n <= comparisonRange.to
-          const continues = isComparisonRange ? v.n < comparisonRange.to
+          const isComparisonRange = comparisonRange?.s === surah.n && inVerseRange(v.n, comparisonRange)
+          const continues = isComparisonRange ? inVerseRange(v.n + 1, comparisonRange)
             : isRange && v.n < surah.vc && analysisRangeContains(analysisSelection, surah.n, v.n + 1)
           return (
           <span key={v.n} data-verse={v.n}>
-          <span className={`${isRange ? 'analysis-range' : ''}${isComparisonRange ? ' comparison-range-band' : ''}`} data-comparison-range={isComparisonRange ? 'true' : undefined}>
+          <span className={`${isRange ? 'analysis-range' : ''}${isComparisonRange ? ' comparison-range-band comparison-range-outline' : ''}`} data-comparison-range={isComparisonRange ? 'true' : undefined}>
             {v.w.map((w, i) => {
               const hue = comparisonRange?.s === surah.n && inComparison(v.n, comparisonRange) && w.r ? comparisonRoots?.[w.r] : undefined
               const isFlash = flash && flash.s === surah.n && flash.a === v.n && flash.pos === i + 1
@@ -66,7 +66,7 @@ export default function FlowPage({ sm, surah, trans, showTrans, translator, font
                   <SelectableWord word={w} location={{ s: surah.n, a: v.n, pos: i + 1 }} selection={activeSelection} onWordTap={onWordTap}
                     style={hue !== undefined ? rootColorStyle(hue) : undefined}
                     data-comparison-root={hue !== undefined ? w.r : undefined}
-                    className={`quran-word${hue !== undefined ? ` comparison-shared${mutedComparisonRoots?.has(w.r!) ? ' comparison-muted' : ''}${v.n >= comparisonRange!.from && v.n <= comparisonRange!.to ? ' comparison-inside' : ' comparison-outside'}` : ''}${isFlash ? ' flash' : ''}${isSameRoot ? ' same-root' : ''}${isSameRoot && comparisonRange?.s === surah.n ? (v.n >= comparisonRange.from && v.n <= comparisonRange.to ? ' range-inside' : ' range-outside') : ''}${isAnalysis ? ' analysis-selected' : ''}${isSelected && (!analysisSelection || analysisSelection.tab === 'root' || analysisSelection.tab === 'word') ? ' selected-word' : ''}`}
+                    className={`quran-word${hue !== undefined ? ` comparison-shared${mutedComparisonRoots?.has(w.r!) ? ' comparison-muted' : ''}${inVerseRange(v.n, comparisonRange!) ? ' comparison-inside' : ' comparison-outside'}` : ''}${isFlash ? ' flash' : ''}${isSameRoot ? ' same-root' : ''}${isSameRoot && comparisonRange?.s === surah.n ? (inVerseRange(v.n, comparisonRange) ? ' range-inside' : ' range-outside') : ''}${isAnalysis ? ' analysis-selected' : ''}${isSelected && (!analysisSelection || analysisSelection.tab === 'root' || analysisSelection.tab === 'word') ? ' selected-word' : ''}`}
                   />{' '}
                 </span>
               )

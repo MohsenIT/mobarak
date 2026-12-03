@@ -1,12 +1,12 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronLeft, Funnel } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronUp, Funnel } from 'lucide-react'
 import { normalizeDigits } from '@/lib/locale-numbers'
 import { t, uiDirection } from '@/lib/i18n'
 import { compareRootRange, loadGlobalRoots, loadSurah, toFa, type Meta, type SurahData } from '@/lib/quran'
 import { rootHue, rootColorStyle } from '@/lib/comparison-colors'
-import { inComparison, inVerseRange, type ComparisonRange } from '@/lib/root-comparison'
+import { combineVerseRanges, inComparison, inVerseRange, type ComparisonRange, type VerseInterval } from '@/lib/root-comparison'
 import { occurrenceTokens } from '@/lib/occurrence-context'
 import { getSurahContexts } from '@/lib/contexts'
 import { DictationInput } from './DictationInput'
@@ -42,17 +42,27 @@ export default function RangeComparison({ surahN, meta, initialRange, onRangeCha
   const [error, setError] = useState(false)
   const vc = meta.surahs[surahN - 1].vc
   const surahName = meta.surahs[surahN - 1].fa
-  const [fromText, setFromText] = useState(String(initialRange?.from ?? 1))
-  const [toText, setToText] = useState(String(initialRange?.to ?? Math.max(1, Math.min(5, vc - 1))))
-  const second = initialRange?.against
-  const [secondFrom, setSecondFrom] = useState(second && second !== 'same' ? String(second.from) : '')
-  const [secondTo, setSecondTo] = useState(second && second !== 'same' ? String(second.to) : '')
+  const contexts = getSurahContexts(surahN)?.ranges ?? []
+  const defaultSecond = !initialRange && contexts.length > 1 ? contexts.at(-1) : undefined
+  const second = initialRange?.against ?? defaultSecond
+  const primaryInitial = initialRange?.parts ?? contexts.filter(item => item.from === initialRange?.from && item.to === initialRange?.to)
+  const secondaryInitial = second && second !== 'same'
+    ? ('parts' in second ? second.parts : undefined) ?? contexts.filter(item => item.from === second.from && item.to === second.to)
+    : []
+  const [primaryParts, setPrimaryParts] = useState<readonly VerseInterval[]>(primaryInitial)
+  const [secondaryParts, setSecondaryParts] = useState<readonly VerseInterval[]>(secondaryInitial)
+  const [collapsed, setCollapsed] = useState(false)
+  const [fromText, setFromText] = useState(initialRange?.parts ? '' : String(initialRange?.from ?? 1))
+  const [toText, setToText] = useState(initialRange?.parts ? '' : String(initialRange?.to ?? Math.max(1, Math.min(5, vc - 1))))
+  const [secondFrom, setSecondFrom] = useState(second && second !== 'same' && secondaryInitial.length <= 1 ? String(second.from) : '')
+  const [secondTo, setSecondTo] = useState(second && second !== 'same' && secondaryInitial.length <= 1 ? String(second.to) : '')
   const [same, setSame] = useState(second === 'same')
   const [sort, setSort] = useState<typeof sortKeys[number]>('connection')
   const [reverse, setReverse] = useState(false)
   const [minimum, setMinimum] = useState(emptyFilters)
   const [openRoot, setOpenRoot] = useState<string | null>(null)
   const drawer = useRef<HTMLElement>(null)
+  const contextStrip = useRef<(HTMLDivElement | null)[]>([])
 
   useEffect(() => {
     if (drawer.current) return watchSearchPopupOutside(drawer.current)
@@ -67,15 +77,18 @@ export default function RangeComparison({ surahN, meta, initialRange, onRangeCha
 
   const from = parseVerse(fromText), to = parseVerse(toText)
   const againstFrom = parseVerse(secondFrom), againstTo = parseVerse(secondTo)
-  const hasSecond = !!(secondFrom.trim() || secondTo.trim())
-  const valid = from >= 1 && from <= to && to <= vc
-  const validSecond = same || !hasSecond || (againstFrom >= 1 && againstFrom <= againstTo && againstTo <= vc)
-  const whole = valid && !same && !hasSecond && from === 1 && to === vc
+  const hasSecond = !!(secondaryParts.length || secondFrom.trim() || secondTo.trim())
+  const manualValid = from >= 1 && from <= to && to <= vc
+  const valid = !!primaryParts.length || manualValid
+  const validSecond = same || !hasSecond || !!secondaryParts.length || (againstFrom >= 1 && againstFrom <= againstTo && againstTo <= vc)
+  const whole = valid && !same && !hasSecond && Array.from({ length: vc }, (_, index) => index + 1)
+    .every(ayah => primaryParts.length ? primaryParts.some(part => inVerseRange(ayah, part)) : inVerseRange(ayah, { from, to }))
   const range = useMemo<ComparisonRange | null>(() => valid && validSecond && !whole ? {
-    s: surahN, from, to, against: same ? 'same' : hasSecond ? { from: againstFrom, to: againstTo } : undefined,
-  } : null, [valid, validSecond, whole, surahN, from, to, same, hasSecond, againstFrom, againstTo])
+    s: surahN, ...(combineVerseRanges(primaryParts) ?? { from, to }),
+    against: same ? 'same' : hasSecond ? combineVerseRanges(secondaryParts) ?? { from: againstFrom, to: againstTo } : undefined,
+  } : null, [valid, validSecond, whole, surahN, from, to, same, hasSecond, againstFrom, againstTo, primaryParts, secondaryParts])
   useEffect(() => onRangeChange(range), [range, onRangeChange])
-  const rows = useMemo(() => surah && roots && range ? compareRootRange(surah, roots, range.from, range.to, range.against) : [], [surah, roots, range])
+  const rows = useMemo(() => surah && roots && range ? compareRootRange(surah, roots, range.from, range.to, range.against, range.parts) : [], [surah, roots, range])
   const frequency = (row: typeof rows[number]) => same ? row.inside : Math.min(row.inside, row.outside)
   const maximum = Math.max(1, ...rows.map(frequency))
   const sorted = rows.filter(row => Math.round(row.connection * 100) >= minimum.connection
@@ -87,11 +100,11 @@ export default function RangeComparison({ surahN, meta, initialRange, onRangeCha
   const activeRoots = useMemo(() => Object.fromEntries(rows.map(row => [row.root, rootHue(row.root)])), [rows])
   useEffect(() => onRootsChange(activeRoots), [activeRoots, onRootsChange])
   const tokens = useMemo(() => surah ? occurrenceTokens(surah) : [], [surah])
-  const contexts = getSurahContexts(surahN)?.ranges ?? []
   const filtered = sortKeys.some(key => minimum[key] !== 0)
   const secondLabel = t(hasSecond ? 'comparison.second' : 'comparison.rest')
   const clearSecondRange = () => {
     setSame(false)
+    setSecondaryParts([])
     setSecondFrom('')
     setSecondTo('')
   }
@@ -105,46 +118,82 @@ export default function RangeComparison({ surahN, meta, initialRange, onRangeCha
         {t(field.key)}
         <DictationInput inputMode="numeric" value={toFa(field.value)}
           disabled={isSecond && same} aria-invalid={isSecond ? !validSecond : !valid}
-          onChange={event => field.set(event.target.value)}
+          onChange={event => {
+            if (isSecond) setSecondaryParts([])
+            else setPrimaryParts([])
+            field.set(event.target.value)
+          }}
           className="block w-full rounded-lg border p-2 mt-1 bg-transparent text-base"
           style={{ borderColor: 'var(--line-strong)' }} />
       </label>)}
     </div>
   )
-  const chips = (isSecond: boolean) => (
-    <div role="group" aria-label={t(isSecond ? 'comparison.second' : 'ui.9fb079d3da')} className="flex gap-2 overflow-x-auto nice-scroll pb-1">
-      {isSecond && <>
-        <button type="button" className="chip flex-none" aria-pressed={same} onClick={() => setSame(!same)}>{t('comparison.same')}</button>
-        <button type="button" className="chip flex-none" aria-pressed={!same && !hasSecond}
-          onClick={clearSecondRange}>{t('comparison.rest')}</button>
-      </>}
-      {contexts.map(context => <button key={context.id} type="button" className="chip flex-none min-h-[36px]"
-        aria-pressed={isSecond ? !same && context.from === againstFrom && context.to === againstTo : context.from === from && context.to === to}
+  const chips = (isSecond: boolean) => {
+    const parts = isSecond ? secondaryParts : primaryParts
+    const checked = (context: VerseInterval) => (!isSecond || !same)
+      && parts.some(part => part.from === context.from && part.to === context.to)
+    const contextButtons = [...contexts].sort((a, b) => Number(checked(b)) - Number(checked(a))).map(context => (
+      <button key={context.id} type="button" className="chip comparison-context-chip" aria-pressed={checked(context)}
+        aria-label={t('ui.9187e771c5', { p0: toFa(context.id), p1: toFa(context.from), p2: toFa(context.to) })}
         onClick={() => {
-          if (isSecond) { setSame(false); setSecondFrom(String(context.from)); setSecondTo(String(context.to)) }
-          else { setFromText(String(context.from)); setToText(String(context.to)) }
+          const next = checked(context)
+            ? parts.filter(part => part.from !== context.from || part.to !== context.to)
+            : [...(isSecond && same ? [] : parts), { from: context.from, to: context.to }]
+          const single = next.length === 1 ? next[0] : undefined
+          if (isSecond) {
+            setSame(false)
+            setSecondaryParts(next)
+            setSecondFrom(single ? String(single.from) : '')
+            setSecondTo(single ? String(single.to) : '')
+          } else {
+            setPrimaryParts(next)
+            setFromText(single ? String(single.from) : '')
+            setToText(single ? String(single.to) : '')
+          }
+          contextStrip.current[isSecond ? 1 : 0]?.scrollTo({ left: 0 })
         }}>
-        {t('ui.16836d5471')}{toFa(context.id)}{': '}{toFa(context.from)}{' '}{t('ui.b1e000640d')}{' '}{toFa(context.to)}
-      </button>)}
+        <span>[{toFa(context.id)}]</span><bdi>{toFa(context.from)}–{toFa(context.to)}</bdi>
+      </button>
+    ))
+    const selectedCount = contexts.filter(checked).length
+    return <div ref={element => { contextStrip.current[isSecond ? 1 : 0] = element }}
+      role="group" aria-label={t(isSecond ? 'comparison.second' : 'ui.9fb079d3da')}
+      className="flex min-w-0 gap-1 overflow-x-auto nice-scroll pb-1">
+      {contextButtons.slice(0, selectedCount)}
+      {isSecond && <>
+        <button type="button" className="chip comparison-context-chip" aria-pressed={same} onClick={() => setSame(!same)}>{t('comparison.same')}</button>
+        <button type="button" className="chip comparison-context-chip" aria-pressed={!same && !hasSecond} onClick={clearSecondRange}>{t('comparison.rest')}</button>
+      </>}
+      {contextButtons.slice(selectedCount)}
     </div>
-  )
+  }
 
   return <>
     <div className="sheet-backdrop" onClick={onClose} />
     <section ref={drawer} className="surah-index-drawer" role="dialog" aria-modal="true" aria-label={t('ui.1f253d9ad1')} dir={uiDirection()}>
       <div className="flex items-center gap-2 px-4 pt-3 pb-2">
         <h2 className="font-bold text-sm flex-1">{t('ui.8d88976a1f')}{' '}{surahName}</h2>
-        <button type="button" className="chip" disabled={!rows.length} onClick={onApply}>{t('ui.685e0d6bc0')}</button>
+        <button type="button" className="icon-btn" disabled={!rows.length} onClick={onApply}
+          aria-label={t('ui.685e0d6bc0')} title={t('ui.685e0d6bc0')}><ChevronLeft size={20} aria-hidden="true" /></button>
         <button type="button" className="icon-btn" onClick={onClose} aria-label={t('ui.5248483502')}><IconClose /></button>
       </div>
       <div className="px-4 pb-2 space-y-2">{fields(false)}{chips(false)}</div>
-      <fieldset className="min-w-0 px-4 pb-2 space-y-2" aria-label={t('comparison.second')}>
-        <div className="flex items-center justify-between gap-2 text-xs">
-          <span>{t('comparison.second')}</span>
-          <button type="button" className="chip min-h-[30px]" onClick={clearSecondRange} disabled={!same && !hasSecond}
-            style={{ opacity: same || hasSecond ? undefined : .55 }}>{t('searchP3.scopeClear')}</button>
+      <fieldset className="min-w-0 px-4 pb-2" aria-label={t('comparison.second')}>
+        <div className={collapsed ? 'flex items-center gap-2' : 'space-y-2'}>
+          <div className="flex shrink-0 items-center justify-between gap-2 text-xs">
+            <button type="button" className="icon-btn sm" aria-label={t('comparison.second')}
+              aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
+              {collapsed ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronUp size={16} aria-hidden="true" />}
+            </button>
+            {!collapsed && <>
+              <span className="flex-1">{t('comparison.second')}</span>
+              <button type="button" className="chip min-h-[30px]" onClick={clearSecondRange} disabled={!same && !hasSecond}
+                style={{ opacity: same || hasSecond ? undefined : .55 }}>{t('searchP3.scopeClear')}</button>
+            </>}
+          </div>
+          {!collapsed && fields(true)}
+          {chips(true)}
         </div>
-        {fields(true)}{chips(true)}
       </fieldset>
       <div className="idx-controls flex items-center justify-between gap-2 mx-4 mb-2">
         <p className="text-xs" aria-live="polite">

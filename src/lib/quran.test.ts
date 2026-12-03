@@ -28,6 +28,16 @@ describe('range comparison', () => {
     expect(compareRootRange(fixture, global, 1, 1, 'same')).toMatchObject([{ root: 'shared', inside: 2, outside: 0 }])
     expect(compareRootRange(fixture, global, 3, 3, 'same')).toEqual([])
   })
+  test('uses the union of each selection without counting the gap or overlap', () => {
+    const data = { ...fixture, ri: { shared: [[1, 1], [2, 1], [3, 1]] as [number, number][] } }
+    const parts = [{ from: 1, to: 1 }, { from: 3, to: 3 }]
+    expect(compareRootRange(data, global, 1, 3, undefined, parts)[0]).toMatchObject({
+      inside: 2, outside: 1, insideAyahs: [1, 3], outsideAyahs: [2],
+    })
+    expect(compareRootRange(data, global, 2, 2, { from: 1, to: 3, parts })[0]).toMatchObject({
+      inside: 1, outside: 2, insideAyahs: [2], outsideAyahs: [1, 3],
+    })
+  })
   test('rejects empty complements and invalid ranges', () => {
     for (const [from, to] of [[1, 3], [0, 1], [2, 1], [1, 4], [1.5, 2], [NaN, 1]]) {
       expect(compareRootRange(fixture, global, from, to)).toEqual([])
