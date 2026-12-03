@@ -203,10 +203,8 @@ export default function SurahIndex({ surahN, meta, hidden, active, onClose, onPi
                       }}
                       items={row.items} index={index} surah={surah} tokens={tokens} groupKey={`${surahN}:${row.root}`}
                       label={`${row.root}، ${count}`}
-                      title={<>
-                        <span className="analysis-position-title font-quran"><QuranText text={row.root} /></span>
-                        <span className="analysis-position-count" dir="rtl">{count}</span>
-                      </>}
+                      title={<span className="analysis-position-title font-quran"><QuranText text={row.root} /></span>}
+                      count={count}
                       onSelect={location => {
                         const target = locationSelection(row.root, location)
                         if (target) onPickOccurrence(target.selection, target.page)

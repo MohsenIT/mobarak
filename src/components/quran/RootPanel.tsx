@@ -246,7 +246,8 @@ function RootPanelContent({
   const selectedLemma = selectedWord ? wordLemma(selectedWord, sel.part) : null
   const currentUnitTitle = tab === 'root' ? root ? root : '—' : tab === 'form' ? selectedForm ? morphologyLabel(selectedForm) : t("ui.12706fd406") : tab === 'word' ? selectedLemma ?? '—' : tab === 'verse' ? t("ui.91e40f6b9f",{p0:(toFa(sel.a))}) : selectedContext ? t("ui.38a59f34c0",{p0:(toFa(selectedContext.from)),p1:(toFa(selectedContext.to))}) : t("ui.16836d5471")
   const unitQuranFont = tab === 'root' || tab === 'word'
-  const positionTitle = <><span className={`analysis-position-title${tab === 'context' ? ' analysis-position-range' : ''}${unitQuranFont ? ' font-quran' : ''}`}>{tab === 'context' && selectedContext ? <>{t("ui.d83f4af983")}{' '}<bdi dir="ltr">{toFa(selectedContext.from)}–{toFa(selectedContext.to)}</bdi></> : <QuranText text={currentUnitTitle} />}</span><span className="analysis-position-count" dir="rtl">{index >= 0 ? tab === 'verse' ? t("ui.5e5b087595",{p0:(toFa(items.length))}) : t("ui.53b89ec77a",{p0:(toFa(index + 1)),p1:(toFa(items.length))}) : '—'}</span></>
+  const positionTitle = <span className={`analysis-position-title${tab === 'context' ? ' analysis-position-range' : ''}${unitQuranFont ? ' font-quran' : ''}`}>{tab === 'context' && selectedContext ? <>{t("ui.d83f4af983")}{' '}<bdi dir="ltr">{toFa(selectedContext.from)}–{toFa(selectedContext.to)}</bdi></> : <QuranText text={currentUnitTitle} />}</span>
+  const positionCount = index >= 0 ? tab === 'verse' ? t("ui.5e5b087595",{p0:(toFa(items.length))}) : t("ui.53b89ec77a",{p0:(toFa(index + 1)),p1:(toFa(items.length))}) : '—'
   const navigateUnit = (direction: number) => {
     const target = direction < 0 ? previousUnit : nextUnit
     if (target) selectTarget(...target)
@@ -365,7 +366,7 @@ function RootPanelContent({
             }}
             center={<OccurrencePicker open={pickerOpen} onOpenChange={setPickerOpen} items={items} index={index} surah={surah}
               groupKey={`${tab}:${sel.s}:${tab === 'root' ? root : tab === 'form' ? `${root}:${selectedForm}` : surah?.n === sel.s ? lexicalKey(surah.v[sel.a - 1].w[sel.pos - 1], sel.part) : sel.text}`}
-              title={positionTitle}
+              title={positionTitle} count={positionCount}
               label={hasRepetitions
                 ? t('ui.f511eddde8', { p0: toFa(index + 1), p1: toFa(items.length) })
                 : t('ui.66f35797f5', { p0: noun, p1: toFa(index + 1), p2: toFa(items.length), p3: noun })}

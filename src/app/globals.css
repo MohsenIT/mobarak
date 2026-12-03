@@ -1090,12 +1090,12 @@ input[type='range'].page-slider::-moz-range-thumb {
 .mushaf-line[data-comparison-band]::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--comparison-underlines); pointer-events: none; }
 
 .comparison-connection-fill { background: var(--comparison-neutral); }
-.comparison-occurrence-axis { position: relative; margin-inline: 3px; }
+.comparison-occurrence-axis { position: relative; height: 8px; margin-inline: 3px; }
 .comparison-occurrence-axis::before {
   content: '';
   position: absolute;
   inset-inline: -3px;
-  inset-block-start: 2.5px;
+  inset-block-start: 3px;
   height: 2px;
   border-radius: 2px;
   background: var(--line-strong);
@@ -1104,10 +1104,17 @@ input[type='range'].page-slider::-moz-range-thumb {
   position: absolute;
   width: 5px;
   height: 5px;
+  inset-block-start: 1.5px;
   margin-inline-start: -2.5px;
   border-radius: 50%;
-  background: var(--comparison-side-color, var(--comparison-neutral));
+  background: var(--comparison-side-color);
+  z-index: 1;
   box-shadow: 0 0 0 1px var(--sheet);
+}
+
+.comparison-occurrence-axis > [data-comparison-side='outside'] {
+  background: color-mix(in srgb, var(--comparison-neutral) 45%, var(--sheet));
+  z-index: auto;
 }
 
 .comparison-context-chip.chip { min-height: 28px; flex: none; gap: 4px; padding: 2px 6px; font-size: 11px; white-space: nowrap; }

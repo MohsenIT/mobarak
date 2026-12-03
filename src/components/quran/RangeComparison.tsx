@@ -262,14 +262,14 @@ export default function RangeComparison({ surahN, meta, initialRange: linkedRang
             const items = occurrences.filter(([ayah]) => inComparison(ayah, range))
             const inside = items.findIndex(([ayah]) => inVerseRange(ayah, range))
             const [ayah, position] = items[inside]
-            const count = same ? toFa(row.inside) : t('ui.53b89ec77a', { p0: toFa(row.inside), p1: toFa(row.inside + row.outside) })
+            const count = same ? toFa(row.inside) : { source: row.inside, destination: row.outside }
             const insideLabel = t('comparison.source')
             const shade = rootColorStyle(rootHue(row.root))
             return <div key={row.root} className="idx-row">
               <OccurrencePicker open={openRoot === row.root} onOpenChange={open => setOpenRoot(current => open ? row.root : current === row.root ? null : current)}
                 items={items} index={inside} surah={surah} tokens={tokens} groupKey={JSON.stringify([range, row.root])}
                 label={`${row.root}، ${insideLabel} ${toFa(row.inside)}${same ? '' : `، ${secondLabel} ${toFa(row.outside)}`}`}
-                title={<><span className="analysis-position-title font-quran"><QuranText text={row.root} /></span><span className="analysis-position-count">{count}</span></>}
+                title={<span className="analysis-position-title font-quran"><QuranText text={row.root} /></span>} count={count}
                 referenceForVerse={verse => `${t('ui.b1b168c791')} ${toFa(verse)} · ${inVerseRange(verse, range) ? insideLabel : secondLabel}`}
                 onSelect={([a, pos]) => onPickRoot(row.root, a, pos)} />
               <div className="grid gap-1 min-w-0 text-[10px]" style={shade}>

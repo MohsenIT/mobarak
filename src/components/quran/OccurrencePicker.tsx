@@ -37,9 +37,10 @@ export function OccurrencePickerHeading({ onClose, onFull, disabled, operation =
   </div>
 }
 
-export default function OccurrencePicker({ open, onOpenChange, items, index, surah, tokens: sharedTokens, groupKey, label, title, onSelect, onFull, referenceForVerse, operation = 'exact', scopes = ['surah','quran'] }: {
+export default function OccurrencePicker({ open, onOpenChange, items, index, surah, tokens: sharedTokens, groupKey, label, title, count, onSelect, onFull, referenceForVerse, operation = 'exact', scopes = ['surah','quran'] }: {
   open: boolean; onOpenChange: (open: boolean) => void; items: AnalysisLocation[]; index: number
   surah: SurahData | null; tokens?: ContextToken[]; groupKey: string; label: string; title: ReactNode
+  count: string | { source: number; destination: number }
   referenceForVerse?: (ayah: number) => string
   onSelect: (location: AnalysisLocation) => void; onFull?: (scope: OccurrenceScope) => void
   /** Shared contract: tabs only supply the operation and supported scopes. */
@@ -55,7 +56,16 @@ export default function OccurrencePicker({ open, onOpenChange, items, index, sur
   const tokens = useMemo(() => sharedTokens ?? (surah ? occurrenceTokens(surah) : []), [sharedTokens, surah])
   const groups = useMemo(() => groupOccurrencesByAyah(items), [items])
   return <Popover open={open} onOpenChange={onOpenChange}>
-    <PopoverTrigger asChild><button className="analysis-position-button" disabled={index < 0 || !items.length} aria-label={label}>{title}</button></PopoverTrigger>
+    <PopoverTrigger asChild><button className="analysis-position-button" disabled={index < 0 || !items.length} aria-label={label}>
+      {title}
+      {typeof count === 'string'
+        ? <span className="analysis-position-count" dir="rtl">{count}</span>
+        : <span className="analysis-position-count" dir="ltr">
+          <span className="comparison-source comparison-side-title">{toFa(count.source)}</span>
+          {' - '}
+          <span className="comparison-destination comparison-side-title">{toFa(count.destination)}</span>
+        </span>}
+    </button></PopoverTrigger>
     <PopoverContent className="analysis-position-picker" dir="rtl" data-analysis-picker side="top" sideOffset={9}
       aria-label={t("ui.b55272cf13")} onOpenAutoFocus={event => {
         event.preventDefault()

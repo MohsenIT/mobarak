@@ -370,12 +370,19 @@ test('the comparison plots every occurrence against the surah, with distinct ran
  const to=await markers('۱۰۵').boundingBox();
  expect(from.x).toBeGreaterThan(middle.x);
  expect((from.x-middle.x)/(from.x-to.x)).toBeCloseTo((60-2)/(105-2),2);
- const repeats=await markers('۲۴').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().y));
- expect(new Set(repeats).size).toBe(2);
- const color=marker=>marker.evaluate(node=>getComputedStyle(node).backgroundColor);
- const neutral=await color(markers('۶۰'));
- expect(await color(row.locator('.comparison-connection-fill'))).toBe(neutral);
- expect(await color(markers('۱۰۵'))).not.toBe(neutral);
+ await expect(markers('۲۴')).toHaveCount(2);
+ const heights=await axis.locator('span').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().y));
+ expect(new Set(heights).size).toBe(1);
+ const neutral=await markers('۶۰').evaluate(node=>getComputedStyle(node).backgroundColor);
+ await expect(row.locator('.comparison-connection-fill')).not.toHaveCSS('background-color',neutral);
+ const count=row.locator('.analysis-position-count');
+ await expect(count).toHaveText('۳ - ۱');
+ await expect(count).toHaveAttribute('dir','ltr');
+ for (const [side, value] of [['source','۳'],['destination','۱']]) {
+  const title=row.locator(`.comparison-${side}.comparison-side-title`).last();
+  await expect(count.locator(`.comparison-${side}`)).toHaveText(value);
+  await expect(count.locator(`.comparison-${side}`)).toHaveCSS('color',await title.evaluate(node=>getComputedStyle(node).color));
+ }
  await expect(row.getByText('بازهٔ مبدأ ۳',{exact:true})).toBeVisible();
  await expect(row.getByText('بازهٔ مقصد ۱',{exact:true})).toBeVisible();
 });
