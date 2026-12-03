@@ -129,7 +129,7 @@ export default function SurahIndex({ surahN, meta, hidden, active, onClose, onPi
           <button type="button" className="icon-btn" onClick={onClose} aria-label={t('ui.313cbecb4d')}><IconClose /></button>
         </div>
 
-        <div className="flex px-4 pb-2">
+        <div className="flex px-4">
           <label className="flex items-center gap-2 flex-1 min-w-0 rounded-xl border px-3 py-2"
             style={{ borderColor: 'var(--line-strong)', background: 'color-mix(in srgb, var(--paper) 60%, transparent)' }}>
             <IconSearch />
@@ -137,7 +137,7 @@ export default function SurahIndex({ surahN, meta, hidden, active, onClose, onPi
               placeholder={t('ui.cadb0da2e6')} className="bg-transparent outline-none w-full text-sm" style={{ color: 'var(--ink)' }} />
           </label>
         </div>
-        <div className="idx-controls flex items-center justify-between gap-2 mx-4 mb-2">
+        <div className="idx-controls flex items-center justify-between gap-2 px-4">
           <p className="text-xs" style={{ color: 'var(--ink-faint)' }} aria-live="polite">{toFa(sorted.length)}{' '}{t('ui.eecfc08eb8')}</p>
           <div className="flex items-center gap-2">
             <details name={searchPopupName} className="phase3-scope-control" data-keyword-filters onKeyDown={event => {
@@ -183,7 +183,7 @@ export default function SurahIndex({ surahN, meta, hidden, active, onClose, onPi
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto nice-scroll px-3 pb-3">
+        <div className="flex-1 overflow-y-auto nice-scroll px-3 pt-1 pb-3">
           {sorted.length === 0 ? (
             <p className="text-sm text-center py-10" style={{ color: 'var(--ink-faint)' }}>{surah && globalRoots ? t('ui.b548ad6007') : '…'}</p>
           ) : (

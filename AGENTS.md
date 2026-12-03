@@ -107,7 +107,9 @@ add a second instance without discussing it first.
   Relation links use `/relation/s/<surah>` or `/r/s/<surah>`. Bare links
   use the surah defaults. Shared selections use `from` and `to` with
   comma-separated verse intervals. The destination also accepts `same` or
-  `rest`. The reader preserves the relation URL while the comparison is open.
+  `rest`. Opening a comparison from the reader adds a history entry. Valid
+  range edits update that entry in place using `/r`, including for links opened
+  with `/relation`. Closing restores the originating reader entry when available.
 
 - Reading mode ownership: the `ReadingMode` type (`'mushaf' | 'flow'` —
   continuous page view, translation flow) is declared **once**

@@ -7,7 +7,7 @@ import type { QuranSearchHighlight } from '@/lib/quran-search'
 import { readStored, writeStored } from '@/lib/reader-storage'
 import { captureReadingAnchor } from '@/lib/reading-visibility'
 import { readSurahPosition, rememberSurahPosition, SURAH_POSITIONS_KEY } from '@/lib/surah-position'
-import { readRelationLink } from '@/lib/relation-link'
+import { readRelationLink, relationLink } from '@/lib/relation-link'
 import type { ComparisonRange } from '@/lib/root-comparison'
 import { initialReading, readingLocation, readingRoute, searchEntry, searchExit, searchAndGoReadingUrl, type ReadingJump, type ReadingMode } from '@/lib/reading-route'
 
@@ -310,11 +310,22 @@ export function useReadingRoute(handlers: ReadingRouteHandlers, reader: React.Re
   }, [mode, surah, page])
 
   const relationActive = useRef(false)
+  const writeRelation = useCallback((range: ComparisonRange) => {
+    if (NATIVE) return
+    const current = new URL(window.location.href)
+    const next = relationLink(current.origin, range)
+    relationActive.current = true
+    if (next.href === current.href) return
+    if (readRelationLink(current)) window.history.replaceState(window.history.state, '', next)
+    else window.history.pushState({ ...window.history.state, quranRelationEntry: true }, '', next)
+  }, [])
+
   const leaveRelation = useCallback(() => {
     const relation = readRelationLink(new URL(window.location.href))
     if (!relation) return
     relationActive.current = false
-    window.history.replaceState(window.history.state, '', `/s/${relation.s}`)
+    if (window.history.state?.quranRelationEntry) window.history.back()
+    else window.history.replaceState(window.history.state, '', `/s/${relation.s}`)
   }, [])
 
   // Restore whatever the current location describes: this runs once on mount
@@ -439,5 +450,5 @@ export function useReadingRoute(handlers: ReadingRouteHandlers, reader: React.Re
   }, [page, mode, surah])
   useEffect(() => { writeStored('mushaf.surah', surah) }, [surah])
 
-  return { page, setPage, mode, setMode, surah, setSurah, requestMushafPage, mushafNavigationRevision, writeSearchState, leaveSearch, leaveRelation, quickOrigin, captureQuickOrigin, prepareQuickVisit, writeReadingVerse, writePageDestination, returnFromQuick, preserveReadingAnchor, rememberReadingPosition, lastSurahPosition, openSearchAndGo, openSearchAndGoWithState, updateSearchAndGoState, closeSearchAndGo, prepareSearchAndGoDestination, prepareSearchAndGoResult, returnToSearchAndGoResult, dismissSearchAndGoResult }
+  return { page, setPage, mode, setMode, surah, setSurah, requestMushafPage, mushafNavigationRevision, writeSearchState, leaveSearch, writeRelation, leaveRelation, quickOrigin, captureQuickOrigin, prepareQuickVisit, writeReadingVerse, writePageDestination, returnFromQuick, preserveReadingAnchor, rememberReadingPosition, lastSurahPosition, openSearchAndGo, openSearchAndGoWithState, updateSearchAndGoState, closeSearchAndGo, prepareSearchAndGoDestination, prepareSearchAndGoResult, returnToSearchAndGoResult, dismissSearchAndGoResult }
 }

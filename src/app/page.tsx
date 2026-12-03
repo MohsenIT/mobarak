@@ -156,7 +156,7 @@ export default function Home() {
     onSearchAndGoContext: search.restoreUnifiedReturn,
     dismissSearchAndGoKeyboard: search.dismissSearchAndGoKeyboard,
   }, mainRef, SEARCH_AND_GO)
-  const { page, setPage, mode, setMode, surah, setSurah, requestMushafPage, mushafNavigationRevision, writeSearchState, leaveSearch, writeReadingVerse, prepareQuickVisit } = route
+  const { page, setPage, mode, setMode, surah, setSurah, requestMushafPage, mushafNavigationRevision, writeSearchState, leaveSearch, writeRelation, writeReadingVerse, prepareQuickVisit } = route
   const scale = presentation.scaleFor(mode)
   const { setScaleFor } = presentation
   const setScale = useCallback((value: React.SetStateAction<number>) => setScaleFor(mode, value), [mode, setScaleFor])
@@ -211,8 +211,13 @@ export default function Home() {
     // depending on one function is preservable, one depending on the whole
     // hook result is not.
     startContext: compareContext, followContext: followComparisonContext, solo: soloComparisonRoot,
-    setPickedRoot: setComparisonRoot, toggleRoot: toggleComparisonRoot,
+    setPickedRoot: setComparisonRoot, toggleRoot: toggleComparisonRoot, setRange: setComparisonRange,
   } = comparison
+
+  const onComparisonRangeChange = useCallback((range: typeof comparisonRange) => {
+    setComparisonRange(range)
+    if (range) writeRelation(range)
+  }, [setComparisonRange, writeRelation])
 
   /** The analysis panel reports its selection here; a context comparison follows it. */
   const onAnalysisSelection = useCallback((selection: AnalysisSelection) => {
@@ -847,7 +852,7 @@ export default function Home() {
 
       {showComparison && (
         <RangeComparison key={`${comparisonSurah}:${comparison.entryRevision}`} surahN={comparisonSurah} meta={meta}
-          onRangeChange={comparison.setRange}
+          onRangeChange={onComparisonRangeChange}
           onRootsChange={comparison.setRoots}
           initialRange={comparisonRange?.s === comparisonSurah ? comparisonRange : null}
           onClose={() => {

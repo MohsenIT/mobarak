@@ -303,6 +303,11 @@ test('relation links restore ranges and both folded cards show their selections'
  await expect(source.locator('[data-comparison-summary]')).toHaveCount(2);
  await expect(destination.locator('[data-comparison-summary]')).toHaveText('۱۰۶–۱۱۱');
  await expect(destination.getByRole('textbox')).toHaveCount(0);
+ await expect(page).toHaveURL(/\/r\/s\/21\?/);
+ const title=await destination.locator('h3').boundingBox();
+ const chip=await destination.locator('[data-comparison-summary]').boundingBox();
+ expect(Math.abs(title.y+title.height/2-chip.y-chip.height/2)).toBeLessThan(2);
+ await expect(sheet.locator('.idx-controls')).toHaveCSS('border-bottom-width','1px');
 });
 
 test('copying a relation link preserves the edited range and the short route stays shareable',async({page})=>{
@@ -318,14 +323,34 @@ test('copying a relation link preserves the edited range and the short route sta
  await sheet.getByRole('button',{name:'باقی‌ماندهٔ سوره',exact:true}).click();
  await sheet.getByRole('button',{name:'کپی لینک',exact:true}).click();
  expect(await page.evaluate(()=>window.copiedRelation)).toBe(new URL('/r/s/21?from=2-15&to=rest',page.url()).href);
- await page.goto('/r/s/21?from=2-15&to=rest',{waitUntil:'domcontentloaded'});
+ await page.reload({waitUntil:'domcontentloaded'});
  await expect(sheet.getByLabel('از آیه',{exact:true}).first()).toHaveValue('۲');
  await expect(sheet.getByRole('button',{name:'باقی‌ماندهٔ سوره',exact:true})).toHaveAttribute('aria-pressed','true');
- await page.goBack({waitUntil:'domcontentloaded'});
- await expect(sheet.getByLabel('از آیه',{exact:true}).first()).toHaveValue('۱');
- await page.goForward({waitUntil:'domcontentloaded'});
- await expect(sheet.getByLabel('از آیه',{exact:true}).first()).toHaveValue('۲');
  await sheet.getByRole('button',{name:'بستن مقایسه',exact:true}).click();
  await expect(sheet).toHaveCount(0);
  await expect(page).toHaveURL(/\/s\/21$/);
+});
+
+test('selecting ranges updates the short URL and Back returns to the original verse',async({page})=>{
+ await setup(page);
+ await page.goto('/s/21/a/109/w/8',{waitUntil:'domcontentloaded'});
+ const sheet=await openComparison(page,null,null,true);
+ await expect(page).toHaveURL(/\/r\/s\/21\?from=1-15&to=105-112$/);
+ const source=sheet.locator('fieldset.comparison-source');
+ await source.locator('.comparison-context-strip button[aria-pressed=false]').first().click();
+ await expect.poll(()=>new URL(page.url()).searchParams.get('from')).toBe('1-15,16-33');
+ const destination=sheet.locator('fieldset.comparison-destination');
+ await destination.getByLabel('از آیه',{exact:true}).fill('');
+ await expect.poll(()=>new URL(page.url()).searchParams.get('to')).toBe('105-112');
+ await destination.getByLabel('از آیه',{exact:true}).fill('106');
+ await expect.poll(()=>new URL(page.url()).searchParams.get('to')).toBe('106-112');
+ await page.goBack();
+ await expect(page).toHaveURL(/\/s\/21\/a\/109\/w\/8$/);
+ await expect(sheet).toHaveCount(0);
+ await page.goForward();
+ await expect(source.locator('button[aria-pressed=true]')).toHaveCount(2);
+ await expect(destination.getByLabel('از آیه',{exact:true})).toHaveValue('۱۰۶');
+ await sheet.getByRole('button',{name:'بستن مقایسه',exact:true}).click();
+ await expect(page).toHaveURL(/\/s\/21\/a\/109\/w\/8$/);
+ await expect(sheet).toHaveCount(0);
 });

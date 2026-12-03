@@ -31,7 +31,10 @@ export default function ComparisonRangeCard({
   return (
     <fieldset className={`comparison-range-card comparison-${tone} min-w-0`} aria-label={title}>
       <div className="flex items-center gap-1 text-xs">
-        <h3 className="comparison-side-title flex-1">{title}</h3>
+        <div className="flex flex-1 min-w-0 flex-wrap items-center gap-1">
+          <h3 className="comparison-side-title">{title}{collapsed && summary && <span aria-hidden="true">:</span>}</h3>
+          {collapsed && summary}
+        </div>
         {!collapsed && onClear && (
           <button type="button" className="icon-btn sm" onClick={onClear} disabled={!canClear}
             aria-label={clearLabel} title={clearLabel}><IconClose /></button>
@@ -39,7 +42,7 @@ export default function ComparisonRangeCard({
         <button type="button" className="icon-btn sm" aria-label={title} aria-expanded={!collapsed}
           onClick={() => setCollapsed(current => !current)}><ToggleIcon size={16} aria-hidden="true" /></button>
       </div>
-      {collapsed ? summary : <>
+      {!collapsed && <>
         <div className="flex gap-3">
           {[
             { key: 'ui.b8efcc0229', value: from, set: onFromChange },

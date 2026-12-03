@@ -922,7 +922,13 @@ input[type='range'].page-slider::-moz-range-thumb {
 .surah-index-drawer .dictation-field { margin-block-end: 0; }
 .surah-index-drawer .dictation-input-shell { min-height: 26px; }
 
-.idx-controls { position: relative; z-index: 1; }
+.idx-controls {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  padding-block: 10px 4px;
+  border-block-end: 1px solid var(--line);
+}
 .idx-controls [data-keyword-filters] > .idx-filter-menu {
   display: grid;
   gap: 8px;
@@ -2040,7 +2046,7 @@ html[data-app-update] .reader-toolbar { padding-top:0.5rem !important; }
 .phase3-popup h3 { font-size: 12px; color: var(--ink-soft); }
 .phase3-controls [aria-pressed='true'], .phase3-controls [data-changed='true'] { background: var(--word-active); border-color: var(--sage); }
 .search-and-go-settings .phase3-controls { padding-block-end: 4px; }
-[data-phase3-results] .search-results-summary { background: transparent; border-block-end: 0; padding-block: 3px 5px; color: var(--ink-soft); }
+[data-phase3-results] .search-results-summary { background: transparent; padding-block: 3px 5px; color: var(--ink-soft); }
 [data-phase3-results] .search-results-total { font-size: 12px; font-weight: 400; }
 .search-and-go-suggestions { flex: none; }
 .search-and-go-pointer, .search-and-go-divider { flex: none; color: var(--ink-soft); }

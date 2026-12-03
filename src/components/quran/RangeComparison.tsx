@@ -126,13 +126,13 @@ export default function RangeComparison({ surahN, meta, initialRange: linkedRang
       : primaryParts.length ? primaryParts : manualValid ? [{ from, to }] : []
     const mode = isSecond && (same ? 'comparison.same' : !hasSecond ? 'comparison.rest' : null)
     if (!mode && !parts.length) return null
-    return <div className="flex flex-wrap gap-1">
+    return <>
       {mode ? <span className="chip comparison-context-chip" data-comparison-summary>{t(mode)}</span>
         : parts.map((part, index) => {
           const context = contexts.find(item => item.from === part.from && item.to === part.to)
           return <span key={index} className="chip comparison-context-chip" data-comparison-summary>{rangeLabel(part, context?.id)}</span>
         })}
-    </div>
+    </>
   }
 
   const copyLink = async () => {
@@ -201,7 +201,7 @@ export default function RangeComparison({ surahN, meta, initialRange: linkedRang
         <button type="button" className="icon-btn" disabled={!rows.length} onClick={onApply}
           aria-label={t('ui.685e0d6bc0')} title={t('ui.685e0d6bc0')}><ChevronLeft size={20} aria-hidden="true" /></button>
       </div>
-      <div className="px-4 pb-2 space-y-2">
+      <div className="px-4 space-y-2">
         <ComparisonRangeCard title={t('comparison.source')} tone="source" summary={summary(false)} from={fromText} to={toText}
           invalid={!valid} canClear={!!(primaryParts.length || fromText.trim() || toText.trim())}
           onClear={() => { setPrimaryParts([]); setFromText(''); setToText('') }}
@@ -216,7 +216,7 @@ export default function RangeComparison({ surahN, meta, initialRange: linkedRang
           {chips(true)}
         </ComparisonRangeCard>
       </div>
-      <div className="idx-controls flex items-center justify-between gap-2 mx-4 mb-2">
+      <div className="idx-controls flex items-center justify-between gap-2 px-4">
         <p className="text-xs" aria-live="polite">
           {!valid || !validSecond ? t('ui.0c6869f553') : whole ? t('ui.c4ed354a4c')
             : toFa(sorted.length) + ' ' + t(same ? 'ui.eecfc08eb8' : 'ui.895d03a002')}
@@ -251,7 +251,7 @@ export default function RangeComparison({ surahN, meta, initialRange: linkedRang
             options={sortKeys.map(value => ({ value, label: t(sortLabels[value]) }))} onSort={setSort} onReverse={setReverse} />
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto nice-scroll p-3">
+      <div className="flex-1 overflow-y-auto nice-scroll px-3 pt-1 pb-3">
         {error ? <p role="alert">{t('ui.95ceec00b6')}</p>
           : !surah || !roots ? <p role="status">{t('ui.0cfb741f7a')}</p>
           : range && !sorted.length ? <p>{t('ui.33be2b63d7')}</p> : null}
