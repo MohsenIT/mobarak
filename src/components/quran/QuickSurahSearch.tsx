@@ -165,17 +165,17 @@ export default function QuickSurahSearch({ surah: currentSurah, scope, onScopeCh
         enterKeyHint={navigationOnly ? 'go' : 'search'}
         onClear={() => { selection.reset(); setPendingEnter(''); setQuery('') }}
         onChange={event => { selection.reset(); setPendingEnter(''); setQuery(event.target.value) }} aria-label={t('ui.26fa3c1923')}
-        placeholder={t('ui.a2897ec32a')} fitPlaceholder autoComplete="off" spellCheck={false} onKeyDown={event => { if (event.key === 'Escape') onClose(); else if (!event.nativeEvent.isComposing) selection.move(event) }} />
-      <SearchSettingsMenu quick>
-        {settings.map(([key, label, icon]) => <SearchSettingToggle key={key} label={t(label)} icon={icon}
-          checked={matching[key]} disabled={mode !== 'text' && (key === 'includePartial' || key === 'spellingSensitive')}
-          onChange={checked => {
-            const next = { ...matching, [key]: checked }
-            setPendingEnter('')
-            setMatching(next)
-            writeStored(matchingKey, next)
-          }} />)}
-      </SearchSettingsMenu>
+        placeholder={t('ui.a2897ec32a')} fitPlaceholder autoComplete="off" spellCheck={false} onKeyDown={event => { if (event.key === 'Escape') onClose(); else if (!event.nativeEvent.isComposing) selection.move(event) }}
+        trailingControl={<SearchSettingsMenu quick>
+            {settings.map(([key, label, icon]) => <SearchSettingToggle key={key} label={t(label)} icon={icon}
+              checked={matching[key]} disabled={mode !== 'text' && (key === 'includePartial' || key === 'spellingSensitive')}
+              onChange={checked => {
+                const next = { ...matching, [key]: checked }
+                setPendingEnter('')
+                setMatching(next)
+                writeStored(matchingKey, next)
+              }} />)}
+          </SearchSettingsMenu>} />
       <button type="button" className="quick-search-advanced" onClick={() => expand(scope === 'quran')}>
         <AdvancedSearchIcon size={18} />{t('ui.9617b95709')}
       </button>

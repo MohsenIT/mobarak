@@ -11,6 +11,7 @@ test('quick-search modes and scope share a row while advanced sits beside the fi
  const form=page.locator('.quick-surah-search form');
  const advanced=form.getByRole('button',{name:'پیشرفته',exact:true});
  const input=form.getByRole('searchbox');
+ const settings=form.locator('.dictation-input-shell .quick-search-settings summary');
  await expect(mode.getByRole('button')).toHaveCount(3);
  await expect(form.locator('.dictation-leading-icon svg')).toHaveCount(1);
  await expect(advanced.locator('svg')).toHaveCount(1);
@@ -24,6 +25,11 @@ test('quick-search modes and scope share a row while advanced sits beside the fi
   const [field, action]=await Promise.all([input.boundingBox(),advanced.boundingBox()]);
   expect(action.x+action.width).toBeLessThanOrEqual(field.x);
   expect(action.height).toBe(field.height);
+  const gear=await settings.boundingBox();
+  expect(gear.x).toBeGreaterThan(field.x);
+  expect(gear.x+gear.width).toBeLessThan(field.x+field.width);
+  expect(gear.y).toBeGreaterThan(field.y);
+  expect(gear.y+gear.height).toBeLessThan(field.y+field.height);
   const buttons=await mode.getByRole('button').evaluateAll(elements=>elements.map(el=>el.getBoundingClientRect().toJSON()));
   expect(Math.abs(buttons[0].x-buttons[1].right)).toBeLessThan(1);
  }
@@ -111,6 +117,11 @@ test('quick search allows intervening words only when the setting is enabled', a
  const settings=page.locator('.quick-search-settings');
  const trigger=settings.locator('summary');
  await trigger.click();
+ const [fieldBounds, triggerBounds]=await Promise.all([field.boundingBox(),trigger.boundingBox()]);
+ expect(triggerBounds.x).toBeGreaterThan(fieldBounds.x);
+ expect(triggerBounds.x+triggerBounds.width).toBeLessThan(fieldBounds.x+fieldBounds.width);
+ expect(triggerBounds.y).toBeGreaterThan(fieldBounds.y);
+ expect(triggerBounds.y+triggerBounds.height).toBeLessThan(fieldBounds.y+fieldBounds.height);
  const switches=settings.getByRole('switch');
  await expect(switches).toHaveCount(4);
  expect(await switches.evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-checked')))).toEqual(['true','true','false','false']);
