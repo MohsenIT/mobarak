@@ -40,7 +40,7 @@ import SettingsScreen from '@/components/quran/SettingsScreen'
 import SurahIndex from '@/components/quran/SurahIndex'
 import type { AnalysisSelection } from '@/lib/analysis'
 import RangeComparison from '@/components/quran/RangeComparison'
-import { ArrowRight, ChevronDown, X } from 'lucide-react'
+import { ArrowRight, ChevronDown, ChevronLeft, X } from 'lucide-react'
 import AudioToolbarButton from '@/components/quran/AudioToolbarButton'
 import ReaderDisplayMenu from '@/components/quran/ReaderDisplayMenu'
 import { AdvancedSearchIcon, QuickSearchIcon } from '@/components/quran/ReaderSearchIcon'
@@ -714,7 +714,8 @@ export default function Home() {
             </div>
             <div className="mr-auto flex items-center gap-3" dir="ltr">
               <button type="button" className="icon-btn min-w-[44px] min-h-[44px]" aria-label={t("ui.36fdc8888e")} onClick={() => { comparison.dismiss(); setSel(null) }}><X size={22} aria-hidden="true" /></button>
-              <button type="button" className="underline min-h-[44px]" onClick={comparison.openSheet}>{t("ui.e5d9ee962d")}</button>
+              <button type="button" className="icon-btn min-w-[44px] min-h-[44px]" onClick={comparison.openSheet}
+                aria-label={t("ui.e5d9ee962d")} title={t("ui.e5d9ee962d")}><ChevronLeft size={20} aria-hidden="true" /></button>
             </div>
           </div>
           <p style={{ color: 'var(--ink-soft)' }}>{t("ui.a8b5fe8641")}</p>

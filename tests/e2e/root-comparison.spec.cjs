@@ -169,7 +169,7 @@ test('comparison ranges fit the drawer, reset independently and share a reader c
  await page.setViewportSize({width:768,height:789});
  await page.goto('/s/21',{waitUntil:'domcontentloaded'});
  const sheet=await openComparison(page, '1', '15');
- const second=sheet.locator('fieldset');
+ const second=sheet.locator('fieldset.comparison-destination');
  const firstField=sheet.getByLabel('از آیه',{exact:true}).first();
  const secondField=second.getByLabel('از آیه',{exact:true});
  const [first, next, drawer, group]=await Promise.all([firstField.boundingBox(),secondField.boundingBox(),sheet.boundingBox(),second.boundingBox()]);
@@ -197,7 +197,7 @@ test('selects separate contexts on both sides and collapses the second controls'
  const sheet=await openComparison(page,'1','5',true);
  await expect(sheet.getByRole('heading',{name:'ارتباط ریشه‌ای انبیاء',exact:true})).toBeVisible();
  const primary=sheet.getByRole('group',{name:'سیاق‌های مقایسه',exact:true});
- const second=sheet.locator('fieldset');
+ const second=sheet.locator('fieldset.comparison-destination');
  const secondary=second.getByRole('group',{name:'بازهٔ مقصد',exact:true});
  await expect(secondary.getByRole('button').first()).toHaveText(/۱۰۵–۱۱۲/);
  await expect(secondary.getByRole('button').first()).toHaveAttribute('aria-pressed','true');
@@ -210,8 +210,10 @@ test('selects separate contexts on both sides and collapses the second controls'
  await toggle.click();
  await expect(toggle).toHaveAttribute('aria-expanded','false');
  await expect(second.getByLabel('از آیه',{exact:true})).toHaveCount(0);
- await expect(secondary.locator('[aria-pressed=true]')).toHaveCount(2);
+ await expect(secondary).toHaveCount(0);
+ await expect(second.getByRole('heading',{name:'بازهٔ مقصد'})).toBeVisible();
  await toggle.click();
+ await expect(secondary.locator('[aria-pressed=true]')).toHaveCount(2);
  await expect(second.getByLabel('از آیه',{exact:true})).toBeVisible();
  await dismissSheet(page);
  await expect(page.getByText('بازهٔ مبدأ ۱–۱۵ / ۳۴–۴۷',{exact:true})).toBeVisible();
@@ -224,7 +226,7 @@ test('the comparison defaults to the first and last contexts and gives each a co
  await page.goto('/s/21/a/109/w/8',{waitUntil:'domcontentloaded'});
  const sheet=await openComparison(page,null,null,true);
  const source=sheet.getByRole('group',{name:'سیاق‌های مقایسه',exact:true});
- const target=sheet.locator('fieldset');
+ const target=sheet.locator('fieldset.comparison-destination');
  await expect(sheet.getByText('بازهٔ مبدأ',{exact:true})).toBeVisible();
  await expect(source.locator('[aria-pressed=true]')).toHaveText(/۱–۱۵/);
  await expect(target.locator('[aria-pressed=true]')).toHaveText(/۱۰۵–۱۱۲/);
@@ -245,4 +247,30 @@ test('the comparison defaults to the first and last contexts and gives each a co
    await expect(mark).toHaveCSS('background-position','50% 100%');
    await expect(mark).toHaveCSS('background-image',`linear-gradient(${color}, ${color})`);
  }
+});
+
+test('both range cards fold and clear independently', async ({page}) => {
+ await setup(page);
+ await page.setViewportSize({width:1096,height:789});
+ await page.goto('/s/21',{waitUntil:'domcontentloaded'});
+ const sheet=await openComparison(page,null,null,true);
+ const source=sheet.locator('fieldset.comparison-source');
+ const destination=sheet.locator('fieldset.comparison-destination');
+ const title=source.getByRole('heading',{name:'بازهٔ مبدأ',exact:true});
+ const toggle=source.getByRole('button',{name:'بازهٔ مبدأ',exact:true});
+ await expect(title).toBeVisible();
+ await expect(source.locator('[aria-pressed=true]')).toHaveCount(1);
+ await expect(source.getByRole('group',{name:'سیاق‌های مقایسه',exact:true})).toHaveCSS('scrollbar-width','thin');
+ await toggle.click();
+ await expect(title).toBeVisible();
+ await expect(toggle).toHaveAttribute('aria-expanded','false');
+ await expect(source.getByRole('textbox')).toHaveCount(0);
+ await expect(source.getByRole('button')).toHaveCount(1);
+ await toggle.click();
+ await expect(source.locator('[aria-pressed=true]')).toHaveCount(1);
+ await source.getByRole('button',{name:'پاک کردن انتخاب‌ها',exact:true}).click();
+ await expect(source.getByLabel('از آیه',{exact:true})).toHaveValue('');
+ await expect(source.getByLabel('تا آیه',{exact:true})).toHaveValue('');
+ await expect(destination.getByLabel('از آیه',{exact:true})).toHaveValue('۱۰۵');
+ await expect(destination.locator('[aria-pressed=true]')).toHaveCount(1);
 });

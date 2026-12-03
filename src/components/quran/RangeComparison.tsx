@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronDown, ChevronLeft, ChevronUp, Funnel } from 'lucide-react'
+import { ChevronLeft, Funnel } from 'lucide-react'
 import { normalizeDigits } from '@/lib/locale-numbers'
 import { t, uiDirection } from '@/lib/i18n'
 import { compareRootRange, loadGlobalRoots, loadSurah, toFa, type Meta, type SurahData } from '@/lib/quran'
@@ -9,7 +9,7 @@ import { rootHue, rootColorStyle } from '@/lib/comparison-colors'
 import { combineVerseRanges, inComparison, inVerseRange, type ComparisonRange, type VerseInterval } from '@/lib/root-comparison'
 import { occurrenceTokens } from '@/lib/occurrence-context'
 import { getSurahContexts } from '@/lib/contexts'
-import { DictationInput } from './DictationInput'
+import ComparisonRangeCard from './ComparisonRangeCard'
 import { IconClose } from './Ornaments'
 import OccurrencePicker from './OccurrencePicker'
 import QuranText from './QuranText'
@@ -52,7 +52,6 @@ export default function RangeComparison({ surahN, meta, initialRange, onRangeCha
     : []
   const [primaryParts, setPrimaryParts] = useState<readonly VerseInterval[]>(primaryInitial)
   const [secondaryParts, setSecondaryParts] = useState<readonly VerseInterval[]>(secondaryInitial)
-  const [collapsed, setCollapsed] = useState(false)
   const [fromText, setFromText] = useState(initialRange?.parts ? '' : String(initialRange?.from ?? defaultSource?.from ?? 1))
   const [toText, setToText] = useState(initialRange?.parts ? '' : String(initialRange?.to ?? defaultSource?.to ?? Math.max(1, Math.min(5, vc - 1))))
   const [secondFrom, setSecondFrom] = useState(second && second !== 'same' && secondaryInitial.length <= 1 ? String(second.from) : '')
@@ -110,25 +109,6 @@ export default function RangeComparison({ surahN, meta, initialRange, onRangeCha
     setSecondTo('')
   }
 
-  const fields = (isSecond: boolean) => (
-    <div className="flex gap-3">
-      {([
-        { key: 'ui.b8efcc0229', value: isSecond ? secondFrom : fromText, set: isSecond ? setSecondFrom : setFromText },
-        { key: 'ui.d754a5658e', value: isSecond ? secondTo : toText, set: isSecond ? setSecondTo : setToText },
-      ]).map(field => <label key={field.key} className="flex-1 min-w-0 text-xs">
-        {t(field.key)}
-        <DictationInput inputMode="numeric" value={toFa(field.value)}
-          disabled={isSecond && same} aria-invalid={isSecond ? !validSecond : !valid}
-          onChange={event => {
-            if (isSecond) setSecondaryParts([])
-            else setPrimaryParts([])
-            field.set(event.target.value)
-          }}
-          className="block w-full rounded-lg border p-2 mt-1 bg-transparent text-base"
-          style={{ borderColor: 'var(--line-strong)' }} />
-      </label>)}
-    </div>
-  )
   const chips = (isSecond: boolean) => {
     const parts = isSecond ? secondaryParts : primaryParts
     const checked = (context: VerseInterval) => (!isSecond || !same)
@@ -159,7 +139,7 @@ export default function RangeComparison({ surahN, meta, initialRange, onRangeCha
     const selectedCount = contexts.filter(checked).length
     return <div ref={element => { contextStrip.current[isSecond ? 1 : 0] = element }}
       role="group" aria-label={t(isSecond ? 'comparison.second' : 'ui.9fb079d3da')}
-      className="flex min-w-0 gap-1 overflow-x-auto nice-scroll pb-1">
+      className="comparison-context-strip flex min-w-0 gap-1 overflow-x-auto pb-1">
       {contextButtons.slice(0, selectedCount)}
       {isSecond && <>
         <button type="button" className="chip comparison-context-chip" aria-pressed={same} onClick={() => setSame(!same)}>{t('comparison.same')}</button>
@@ -178,27 +158,21 @@ export default function RangeComparison({ surahN, meta, initialRange, onRangeCha
         <button type="button" className="icon-btn" disabled={!rows.length} onClick={onApply}
           aria-label={t('ui.685e0d6bc0')} title={t('ui.685e0d6bc0')}><ChevronLeft size={20} aria-hidden="true" /></button>
       </div>
-      <div className="px-4 pb-2 space-y-2 comparison-source">
-        <h3 className="comparison-side-title text-xs">{t('comparison.source')}</h3>
-        {fields(false)}{chips(false)}
+      <div className="px-4 pb-2 space-y-2">
+        <ComparisonRangeCard title={t('comparison.source')} tone="source" from={fromText} to={toText}
+          invalid={!valid} canClear={!!(primaryParts.length || fromText.trim() || toText.trim())}
+          onClear={() => { setPrimaryParts([]); setFromText(''); setToText('') }}
+          onFromChange={value => { setPrimaryParts([]); setFromText(value) }}
+          onToChange={value => { setPrimaryParts([]); setToText(value) }}>
+          {chips(false)}
+        </ComparisonRangeCard>
+        <ComparisonRangeCard title={t('comparison.second')} tone="destination" from={secondFrom} to={secondTo}
+          disabled={same} invalid={!validSecond} canClear={same || hasSecond} onClear={clearSecondRange}
+          onFromChange={value => { setSecondaryParts([]); setSecondFrom(value) }}
+          onToChange={value => { setSecondaryParts([]); setSecondTo(value) }}>
+          {chips(true)}
+        </ComparisonRangeCard>
       </div>
-      <fieldset className="min-w-0 px-4 pb-2 comparison-destination" aria-label={t('comparison.second')}>
-        <div className={collapsed ? 'flex items-center gap-2' : 'space-y-2'}>
-          {collapsed && <div className="flex-1 min-w-0">{chips(true)}</div>}
-          <div className="flex shrink-0 items-center gap-2 text-xs">
-            {!collapsed && <>
-              <h3 className="comparison-side-title flex-1">{t('comparison.second')}</h3>
-              <button type="button" className="icon-btn sm" onClick={clearSecondRange} disabled={!same && !hasSecond}
-                aria-label={t('searchP3.scopeClear')} title={t('searchP3.scopeClear')}><IconClose /></button>
-            </>}
-            <button type="button" className="icon-btn sm" aria-label={t('comparison.second')}
-              aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
-              {collapsed ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronUp size={16} aria-hidden="true" />}
-            </button>
-          </div>
-          {!collapsed && <>{fields(true)}{chips(true)}</>}
-        </div>
-      </fieldset>
       <div className="idx-controls flex items-center justify-between gap-2 mx-4 mb-2">
         <p className="text-xs" aria-live="polite">
           {!valid || !validSecond ? t('ui.0c6869f553') : whole ? t('ui.c4ed354a4c')

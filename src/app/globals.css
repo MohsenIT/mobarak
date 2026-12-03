@@ -1083,7 +1083,15 @@ input[type='range'].page-slider::-moz-range-thumb {
 
 .comparison-context-chip.chip { min-height: 28px; flex: none; gap: 4px; padding: 2px 6px; font-size: 11px; white-space: nowrap; }
 .comparison-context-chip.chip[aria-pressed='true'] { background: color-mix(in srgb, var(--comparison-side-color) 21%, var(--paper)); border-color: var(--comparison-side-color); }
-.surah-index-drawer > div > .icon-btn:disabled, .comparison-destination .icon-btn:disabled { opacity: .5; cursor: default; }
+.comparison-range-card {
+  display: grid;
+  gap: 6px;
+  padding: 6px 9px;
+  border: 1px solid color-mix(in srgb, var(--comparison-side-color) 45%, var(--line));
+  border-radius: 12px;
+}
+.comparison-context-strip { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.surah-index-drawer > div > .icon-btn:disabled, .comparison-range-card .icon-btn:disabled { opacity: .5; cursor: default; }
 
 .quran-word[data-comparison-root] { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .quran-word.comparison-shared.comparison-muted, .analysis-range .quran-word.comparison-shared.comparison-muted, .mushaf-line[data-analysis-range] .quran-word.comparison-shared.comparison-muted { background: transparent; color: var(--ink); box-shadow: none; }
