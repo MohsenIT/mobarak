@@ -136,6 +136,27 @@ test('long-pressing a root solos it, muting every other root until it is cleared
  await expect(page.locator('.quran-word.comparison-muted')).toHaveCount(0);
 });
 
+test('reopening the comparison on a narrow screen gives the drawer the workspace', async ({page}) => {
+ await setup(page);
+ await page.setViewportSize({width:756,height:789});
+ await page.goto('/r/s/34?from=1-9&to=31-54',{waitUntil:'domcontentloaded'});
+ const sheet=page.locator('.surah-index-drawer');
+ const firstOccurrence=sheet.locator('.idx-first-occurrence').first();
+ const analysis=page.locator('.root-panel');
+ await firstOccurrence.click();
+ await expect(sheet).toHaveCount(0);
+ await expect(analysis).toBeVisible();
+
+ await page.getByRole('button',{name:'بازگشت به مقایسه',exact:true}).click();
+ await expect(sheet).toBeVisible();
+ await expect(page.locator('.reader-workspace')).toHaveAttribute('inert','');
+ await expect(analysis).toHaveCount(0);
+
+ await firstOccurrence.click();
+ await expect(sheet).toHaveCount(0);
+ await expect(analysis).toBeVisible();
+});
+
 test('comparison checkboxes control the reader highlights and its existing status chip', async ({page}) => {
  await setup(page);
  await page.setViewportSize({width:756,height:789});
@@ -148,8 +169,10 @@ test('comparison checkboxes control the reader highlights and its existing statu
  const total=await boxes.count();
  expect(total).toBeGreaterThan(2);
  await expect(sheet.locator('input[type="checkbox"]:checked')).toHaveCount(total);
+ await expect(row.getByRole('checkbox')).toHaveCSS('border-radius','50%');
  const checkbox=await row.getByRole('checkbox').boundingBox();
  const card=await row.boundingBox();
+ expect(card.height).toBeGreaterThanOrEqual(80);
  const rootChip=await row.locator('.analysis-position-button').boundingBox();
  expect(card.width).toBeGreaterThan((await sheet.boundingBox()).width-24);
  expect(checkbox.x).toBeGreaterThan(rootChip.x+rootChip.width);

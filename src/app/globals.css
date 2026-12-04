@@ -391,33 +391,8 @@ body {
   transform: translateX(-50%);
   animation: fadeIn 0.22s ease both;
 }
-/* Stacked state — when the surah-index drawer is also open, the panel
-   needs to render ABOVE the drawer (drawer z=45, panel z=46+). */
-.root-panel.stacked {
-  z-index: 46;
-}
-@media (min-width: 1024px) {
-  /* On desktop, the index drawer is 540px wide on the right.
-     When stacked, turn the panel into a fixed side panel that
-     sits to the LEFT of the drawer so both are visible. */
-  .root-panel.stacked:not(.maximized) {
-    position: fixed;
-    top: 50%;
-    bottom: auto;
-    left: auto;
-    right: max(540px, 4vw);   /* sit just to the left of the 540px drawer */
-    transform: translateY(-50%);
-    width: 400px;
-    max-width: 400px;
-    height: min(92dvh, 760px);
-    max-height: min(92dvh, 760px);
-    border-radius: 14px;
-    margin: 0;
-    border: 1px solid var(--line-strong);
-    box-shadow: 0 18px 50px -30px rgba(0, 0, 0, 0.4);
-    animation: fadeIn 0.22s ease both;
-  }
-}
+/* Keep the portaled desktop analysis pane on the drawer's layer. */
+.root-panel.stacked { z-index: 46; }
 .panel-handle { display: none; }   /* hide drag handle when maximized is handled inline */
 
 .panel-handle {
@@ -1029,22 +1004,6 @@ input[type='range'].page-slider::-moz-range-thumb {
 
 
 
-/* Keep index details in a bottom half-sheet directly over the index. */
-.root-panel.stacked:not(.maximized) {
-  position: fixed;
-  top: auto;
-  bottom: 0;
-  left: auto;
-  right: 0;
-  transform: none;
-  width: var(--reader-side-panel-width);
-  height: var(--sheet-h, 46dvh);
-  max-height: 88dvh;
-  margin: 0;
-  border-radius: 20px 20px 0 0;
-  animation: fadeIn 0.22s ease both;
-}
-
 /* Range colors also override selected/flash word backgrounds. */
 .range-inside, .quran-word.range-inside { background: var(--word-active); color: var(--ink); }
 .range-outside, .quran-word.range-outside { background: var(--word-active); color: var(--ink); }
@@ -1098,8 +1057,8 @@ input[type='range'].page-slider::-moz-range-thumb {
 .idx-row.comparison-result {
   grid-template-columns: 28px max-content minmax(0, 1fr) auto;
   grid-template-areas: "check root scores jump" "check axis axis jump";
-  gap: 7px;
-  padding: 10px 8px;
+  gap: 10px 7px;
+  padding: 15px 8px;
 }
 .comparison-result .analysis-position-button { grid-area: root; justify-self: start; }
 .comparison-result-scores { grid-area: scores; }
@@ -1112,13 +1071,31 @@ input[type='range'].page-slider::-moz-range-thumb {
   min-block-size: 44px;
   cursor: pointer;
 }
+.comparison-root-toggle input,
+.comparison-root-toggle svg { grid-area: 1 / 1; }
 .comparison-root-toggle input {
-  inline-size: 16px;
-  block-size: 16px;
-  accent-color: var(--sage);
+  appearance: none;
+  inline-size: 19px;
+  block-size: 19px;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 50%;
   cursor: inherit;
 }
+.comparison-root-toggle input:checked {
+  background: color-mix(in srgb, var(--sage) 75%, black);
+  border-color: transparent;
+}
+.comparison-root-toggle svg {
+  color: white;
+  pointer-events: none;
+  visibility: hidden;
+}
+.comparison-root-toggle input:checked + svg { visibility: visible; }
 .comparison-root-toggle input:focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; }
+@media (forced-colors: active) {
+  .comparison-root-toggle input { appearance: auto; }
+  .comparison-root-toggle svg { display: none; }
+}
 
 @container comparison-results (max-width: 345px) {
   .idx-row.comparison-result {

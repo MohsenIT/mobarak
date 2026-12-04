@@ -274,6 +274,7 @@ export default function RangeComparison({ surahN, meta, initialRange: linkedRang
               <label className="comparison-root-toggle">
                 <input type="checkbox" aria-label={t('ui.0b6f9a295b', { p0: row.root })}
                   checked={!mutedRoots.has(row.root)} onChange={event => onRootChecked(row.root, event.target.checked)} />
+                <Check size={12} aria-hidden="true" />
               </label>
               <OccurrencePicker open={openRoot === row.root} onOpenChange={open => setOpenRoot(current => open ? row.root : current === row.root ? null : current)}
                 items={items} index={inside} surah={surah} tokens={tokens} groupKey={JSON.stringify([range, row.root])}

@@ -26,7 +26,15 @@ test('a keyword chip counts root occurrences and opens the shared verse picker',
   await picker.getByRole('button', { name: /^آیه ۶۴/ }).click()
   await expect(page).toHaveURL(/\/s\/2\/a\/64\/w\/13$/)
   await expect(picker).toHaveCount(0)
+  const analysis = page.locator('.root-panel')
+  await expect(analysis).toBeVisible()
+  if (page.viewportSize().width < 1024) {
+    await expect(drawer).toBeHidden()
+    await analysis.getByRole('button', { name: 'بازگشت به ریشه‌های کلیدی' }).click()
+    await expect(analysis).toHaveCount(0)
+  }
   await expect(drawer).toBeVisible()
+  await expect(drawer.getByPlaceholder('جستجوی ریشه')).toHaveValue('خسر')
 })
 
 test('the sort popup reverses the order without changing a keyword’s score scale', async ({ page }) => {
