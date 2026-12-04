@@ -223,7 +223,9 @@ export default function Home() {
   } = comparison
 
   const sideDrawerOpen = drawerOpen || indexVisible || showComparison
-  const blockReading = !wideReader && (sideDrawerOpen || (SEARCH_AND_GO && (search.searchAndGoOpen || navigationDockOpen)))
+  const narrowSearchOpen = SEARCH_AND_GO && (search.searchAndGoOpen || navigationDockOpen)
+  const blockReading = !wideReader && (indexVisible || showComparison || narrowSearchOpen || (drawerOpen && drawerView === 'navigation'))
+  const blockAnalysis = !wideReader && (sideDrawerOpen || narrowSearchOpen)
   const portaledAnalysis = wideReader && (indexVisible || showComparison)
 
   const canRevealComparisonRoots = mutedComparisonRoots.size > 0 || !!comparisonVisibility.solo
@@ -366,7 +368,7 @@ export default function Home() {
   }, [mode, meta, requestMushafPage, setComparisonRoot, setSurah, setPullArrival, setFlash, setSearchTarget, setSel])
 
   const tapWord = useCallback((word: Selection) => {
-    if (blockReading) return
+    if (blockAnalysis) return
     setPlaybackTarget(null)
     if (!showComparison && !showIndex && comparisonRange?.s === word.s && inComparison(word.a, comparisonRange) && word.root && comparisonRoots[word.root] !== undefined) {
       toggleComparisonRoot(word.root)
@@ -377,7 +379,7 @@ export default function Home() {
     setFlash(null)
     setComparisonRoot(null)
     setSel(current => current?.s === word.s && current.a === word.a && current.pos === word.pos && (current.part ?? 'stem') === (word.part ?? 'stem') ? null : word)
-  }, [blockReading, comparisonRange, comparisonRoots, showComparison, showIndex, toggleComparisonRoot, setComparisonRoot, setPlaybackTarget, setSel, setFlash])
+  }, [blockAnalysis, comparisonRange, comparisonRoots, showComparison, showIndex, toggleComparisonRoot, setComparisonRoot, setPlaybackTarget, setSel, setFlash])
 
   const goSurah = useCallback((n: number) => {
     setPullArrival(null)
@@ -595,7 +597,7 @@ export default function Home() {
 
   // Desktop can dock the analysis pane beside a drawer. On narrow screens
   // the drawer and the analysis sheet take turns using the reading workspace.
-  const rootPanel = sel && meta && !blockReading ? (
+  const rootPanel = sel && meta && !blockAnalysis ? (
     <RootPanel
       desktopPaneWidth={desktopPaneWidth}
       onDesktopPaneResize={resizeDesktopPane}
@@ -661,7 +663,7 @@ export default function Home() {
       <QuranSearch onNavigate={navigateDestination} key={search.start?.revision ?? 0} onStateChange={writeSearchState} initialSearch={search.start} occurrenceFilter={search.occurrence} onClearOccurrenceFilter={search.clearOccurrence} translator={translator} open={search.advancedOpen} onOpenChange={changeSearchOpen} meta={meta} currentSurah={curSurahN} onPick={(s, a, pos, state) => pickSearchResult(s, a, pos, state)} />
 
       {/* Desktop has explicit previous/next controls in the reading pane below. */}
-      <header dir="rtl" inert={blockReading || undefined} className="reader-toolbar relative z-10 shrink-0 flex items-center gap-1 px-2 sm:px-4 border-b"
+      <header dir="rtl" inert={blockAnalysis || undefined} className="reader-toolbar relative z-10 shrink-0 flex items-center gap-1 px-2 sm:px-4 border-b"
         style={{
           borderColor: 'var(--line)', background: 'color-mix(in srgb, var(--paper) 82%, transparent)',
           backdropFilter: 'blur(8px)', paddingTop: 'max(0.5rem, env(safe-area-inset-top))', paddingBottom: 'var(--reader-toolbar-spacing)',
@@ -732,7 +734,7 @@ export default function Home() {
 
 
       {!showComparison && comparisonRange?.s === curSurahN && (contextComparison || Object.keys(comparisonRoots).length > 0) && (
-        <div className="relative z-10 px-3 py-2 text-xs" inert={blockReading || undefined} style={{ background: 'var(--paper)', borderBottom: '1px solid var(--line)' }}>
+        <div className="relative z-10 px-3 py-2 text-xs" inert={blockAnalysis || undefined} style={{ background: 'var(--paper)', borderBottom: '1px solid var(--line)' }}>
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1" dir="rtl">
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" className="icon-btn min-w-[44px] min-h-[44px]" onClick={comparison.openSheet}

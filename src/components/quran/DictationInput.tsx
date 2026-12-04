@@ -46,13 +46,13 @@ function useDictation(ref:RefObject<HTMLInputElement|HTMLTextAreaElement|null>,s
 function Control({supported,starting,listening,error,toggle,disabled}:{supported:boolean;starting:boolean;listening:boolean;error:string;toggle:()=>void;disabled?:boolean}){
  return <>{supported&&<button type="button" className={`dictation-button${listening?' is-listening':''}`} disabled={disabled} aria-label={t(listening?'voice.stop':'voice.start')} aria-pressed={listening} title={t(listening?'voice.stop':'voice.start')} onClick={toggle}>{listening?<Square size={15} fill="currentColor"/>:<Mic size={18}/>}</button>}<span className="sr-only" role="status">{starting?t('voice.preparing'):listening?t('voice.listening'):error?t(error):''}</span></>
 }
-export const DictationInput=forwardRef<HTMLInputElement,ComponentPropsWithoutRef<'input'>&{speechLocale?:string;onClear?:()=>void;fitPlaceholder?:true|readonly string[];leadingIcon?:ReactNode;trailingControl?:ReactNode}>(function DictationInput({speechLocale,onClear,fitPlaceholder,leadingIcon,trailingControl,...props},forwarded){
+export const DictationInput=forwardRef<HTMLInputElement,ComponentPropsWithoutRef<'input'>&{speechLocale?:string;onClear?:()=>void;fitPlaceholder?:true|readonly string[];leadingIcon?:ReactNode;trailingControl?:ReactNode;inlineControls?:boolean}>(function DictationInput({speechLocale,onClear,fitPlaceholder,leadingIcon,trailingControl,inlineControls=false,...props},forwarded){
  const ref=useRef<HTMLInputElement>(null),state=useDictation(ref,speechLocale)
  useImperativeHandle(forwarded,()=>ref.current!)
  const clear=!!onClear && !!props.value && !state.listening
  const [fittedPlaceholder,setFittedPlaceholder]=useState<string>()
- const controlPadding = (state.supported || clear ? 44 : 0) + (trailingControl ? 36 : 0)
- return <div className="dictation-field"><div className="dictation-input-shell" data-trailing-control={!!trailingControl || undefined}>
+ const controlPadding = inlineControls ? 0 : (state.supported || clear ? 44 : 0) + (trailingControl ? 36 : 0)
+ return <div className="dictation-field"><div className="dictation-input-shell" data-trailing-control={!!trailingControl || undefined} data-inline-controls={inlineControls || undefined}>
   {leadingIcon && <span className="dictation-leading-icon" aria-hidden="true">{leadingIcon}</span>}
   <input {...props} ref={ref} placeholder={fitPlaceholder ? fittedPlaceholder ?? props.placeholder : props.placeholder} readOnly={props.readOnly||state.listening} aria-busy={state.listening} style={{...props.style,width:'100%',minWidth:0,...(leadingIcon?{paddingInlineStart:'34px'}:{}),...(controlPadding?{paddingInlineEnd:`${controlPadding}px`}:{})}}/>
   {clear

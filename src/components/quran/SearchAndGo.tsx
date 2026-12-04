@@ -237,7 +237,7 @@ export default function SearchAndGo({ meta, currentSurah, pinned, recent, onTogg
             onClick={onClose}><BackIcon size={20} aria-hidden="true" /></button>
           <div className="search-page-input">
             <Search size={19} aria-hidden="true" onClick={() => field.current?.focus()} />
-            <DictationInput {...selection.inputProps} aria-expanded={!help && selection.inputProps['aria-expanded']} aria-controls={help ? undefined : selection.inputProps['aria-controls']}
+            <DictationInput inlineControls {...selection.inputProps} aria-expanded={!help && selection.inputProps['aria-expanded']} aria-controls={help ? undefined : selection.inputProps['aria-controls']}
               aria-activedescendant={help ? undefined : selection.inputProps['aria-activedescendant']} ref={field} type="text" enterKeyHint={selection.destination ? 'go' : 'search'}
               value={query} maxLength={160} autoComplete="off" spellCheck={false}
               aria-label={searchLabel} placeholder={placeholder} fitPlaceholder={shorterPlaceholders}

@@ -2014,7 +2014,8 @@ html[data-app-update] .reader-toolbar { padding-top:0.5rem !important; }
   white-space: nowrap;
 }
 .responsive-placeholder-ruler span { display: block; inline-size: max-content; }
-.search-and-go .search-page-input .dictation-button { inset-inline-end: 4px; }
+.dictation-input-shell[data-inline-controls] > input { flex: 1 1 0; }
+.dictation-input-shell[data-inline-controls] > .dictation-button { position: static; transform: none; flex: none; }
 .search-and-go-shortcuts { grid-column: 2; min-width: 0; }
 .search-and-go-shortcuts .drawer-recent-shortcuts { padding: 0; }
 .search-workspace-main > .drawer-content-shell { border-block-start: 1px solid var(--line); }

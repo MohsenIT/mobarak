@@ -486,7 +486,13 @@ test('comparison occurrence rows show the verse and repeat count with range colo
  const shortcutBox=await shortcut.boundingBox();
  expect(close.x).toBeLessThan(shortcutBox.x);
  await shortcut.click();
- await expect(page.locator('[data-search-page] input, [data-search-and-go] input').first()).toHaveValue('قول');
+ const search=page.locator('[data-search-page], [data-search-and-go]');
+ await expect(search.locator('[data-search-address="21:4"]').first()).toBeVisible();
+ if (await page.locator('[data-search-and-go]').count()) {
+  await expect(search.locator('input').first()).toHaveValue('قول');
+ } else {
+  await expect(search.locator('.search-active-filter')).toContainText('قول');
+ }
 });
 
 test('comparison sort and filter menus cover the results timeline', async ({page})=>{

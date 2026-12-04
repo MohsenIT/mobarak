@@ -81,7 +81,7 @@ test('the keyword toolbar aligns below search and filters the roots by minimum v
 
   const chips = drawer.locator('.analysis-position-button')
   expect(new Set(await chips.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().width))).size).toBe(1)
-  await expect(drawer.getByText('محوری', { exact: true }).first()).toBeVisible()
+  await expect(drawer.locator('.idx-keyword-score').getByText('محوری', { exact: true }).first()).toBeVisible()
   await filter.click()
   await expect(drawer.getByRole('slider', { name: 'کلیدواژگی' })).toBeVisible()
   await expect(drawer.getByRole('slider', { name: 'پراکندگی' })).toBeVisible()
