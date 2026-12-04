@@ -36,6 +36,8 @@ interface Props {
   meta: Meta
   translator: Translator
   /** when true, the panel goes full-screen / wide (mobile + desktop) */
+  desktopPaneWidth: number
+  onDesktopPaneResize: (width: number) => void
   sheetH: number
   onSheetHeightChange: (height: number) => void
   maximized: boolean
@@ -63,7 +65,7 @@ export default function RootPanel(props: Props) {
 
 function RootPanelContent({
   sel: anchor, onSelectionChange, onCompareContext, onOpenOccurrences, meta, translator, maximized, onToggleMax, onClose, onJump, onJumpSurah,
-  playbackTarget, stackedOverIndex = false, returnToKeywords, keywordJump, comparisonRange, sheetH, onSheetHeightChange: setSheetH,
+  playbackTarget, stackedOverIndex = false, returnToKeywords, keywordJump, comparisonRange, desktopPaneWidth, onDesktopPaneResize, sheetH, onSheetHeightChange: setSheetH,
 }: Props) {
   const {work:studyWorkspace}=useStudyWorkspace()
   const [tab, setTab] = useState<AnalysisTab>(() => { const saved = keywordJump ? 'root' : readAnalysisView().tab ?? 'root'; return (!anchor.root || anchor.part === 'prefix') && (saved === 'root' || saved === 'form') ? 'word' : saved })
@@ -302,9 +304,9 @@ function RootPanelContent({
         className={panelClass}
         role="dialog"
         aria-label={t("ui.b603cb8ff2")}
-        style={{ touchAction: 'pan-y', ['--sheet-min-height' as string]: `${minimumHeight}px`, ...(!maximized ? { ['--sheet-h' as string]: `${sheetH}dvh` } : {}) }}
+        style={{ touchAction: 'pan-y', ['--desktop-side-panel-width' as string]: `${desktopPaneWidth}px`, ['--sheet-min-height' as string]: `${minimumHeight}px`, ...(!maximized ? { ['--sheet-h' as string]: `${sheetH}dvh` } : {}) }}
       >
-        {!maximized && <DesktopPaneResizeHandle pane="analysis" edge="end" min={280} max={520} />}
+        {!maximized && <DesktopPaneResizeHandle edge="end" width={desktopPaneWidth} onResize={onDesktopPaneResize} />}
         <div className="panel-handle" role="slider" tabIndex={maximized ? -1 : 0}
           aria-label={t("ui.703fe8d1bc")} aria-orientation="vertical" aria-valuemin={Math.ceil(minimumPercent)} aria-valuemax={88}
           aria-valuenow={Math.round(minimized ? minimumPercent : sheetH)} aria-valuetext={minimized ? t("ui.f7a50fd14e") : t("ui.d916f90539",{p0:(toFa(Math.round(sheetH)))})}

@@ -70,18 +70,19 @@ export default function OccurrencePicker({ open, onOpenChange, items, index, sur
       aria-label={t("ui.b55272cf13")} onOpenAutoFocus={event => {
         event.preventDefault()
         requestAnimationFrame(() => {
-          const selected = list.current?.querySelector<HTMLButtonElement>('[aria-current="true"]')
-          selected?.focus({ preventScroll: true })
+          const focusRow = list.current?.querySelector<HTMLButtonElement>('[aria-current="true"]')
+            ?? list.current?.querySelector<HTMLButtonElement>('button')
+          focusRow?.focus({ preventScroll: true })
           if (list.current && offset.current !== null) list.current.scrollTop = offset.current
-          else selected?.scrollIntoView({ block: 'nearest' })
+          else focusRow?.scrollIntoView({ block: 'nearest' })
         })
       }}>
       <OccurrencePickerHeading onClose={() => onOpenChange(false)} onFull={onFull} disabled={!surah} operation={operation} scopes={scopes} />
       <div ref={list} className="occurrence-picker-list nice-scroll" onScroll={event => { offset.current = event.currentTarget.scrollTop }}>
         {groups.map(group => {
-          const selected = group.indexes.includes(index)
-          const location = selected ? items[index] : group.locations[0]
-          return <OccurrenceRow key={group.a} tokens={tokens} a={group.a} pos={location[1]} part={location[2]} locations={group.locations} selected={selected} comparisonSide={sideForVerse?.(group.a)}
+          const containsIndex = group.indexes.includes(index)
+          const location = containsIndex ? items[index] : group.locations[0]
+          return <OccurrenceRow key={group.a} tokens={tokens} a={group.a} pos={location[1]} part={location[2]} locations={group.locations} selected={containsIndex && !sideForVerse} comparisonSide={sideForVerse?.(group.a)}
             onPick={() => { offset.current = list.current?.scrollTop ?? 0; onSelect(location); onOpenChange(false) }} />
         })}
       </div>
@@ -133,7 +134,7 @@ export function OccurrenceRow({ tokens, a, pos, part, locations, selected, refer
       }}
       onPointerUp={() => { drag.current = null }} onPointerCancel={() => { drag.current = null }} onLostPointerCapture={event => { if (event.target === event.currentTarget) drag.current = null }}
       onContextMenu={event => event.preventDefault()}>
-      <span className="occurrence-pan-text">{excerpt.tokens.map((token, i) => <span key={i}>{i > 0 && ' '}{token.kind === 'marker' ? <AyahMarker n={token.a} /> : <span ref={i === excerpt.target ? target : undefined}>{!comparisonSide && locations.some(([ayah, position, wordPart]) => token.a === ayah && token.pos === position && token.part === (wordPart ?? 'stem')) ? <QuranHighlight text={token.text} state={selected && token.pos === pos && token.part === (part ?? 'stem') ? 'selected' : 'match'} /> : <QuranText text={token.text} />}</span>}</span>)}</span>
+      <span className="occurrence-pan-text">{excerpt.tokens.map((token, i) => <span key={i}>{i > 0 && ' '}{token.kind === 'marker' ? <AyahMarker n={token.a} /> : <span ref={i === excerpt.target ? target : undefined}>{locations.some(([ayah, position, wordPart]) => token.a === ayah && token.pos === position && token.part === (wordPart ?? 'stem')) ? <QuranHighlight text={token.text} state={selected && token.pos === pos && token.part === (part ?? 'stem') ? 'selected' : 'match'} /> : <QuranText text={token.text} />}</span>}</span>)}</span>
     </span>
   </button>
 }

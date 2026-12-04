@@ -45,6 +45,8 @@ interface Props {
   onOpenComparison: () => void
   theme: 'paper' | 'night'
   translator: Translator
+  desktopPaneWidth: number
+  onDesktopPaneResize: (width: number) => void
   scale: number
   /** current surah number — used to auto-scroll the surah list to the
       active row when the drawer opens, so the user doesn't have to scroll
@@ -154,7 +156,7 @@ export default function NavDrawer(props: Props) {
       </Dialog>
       <div className="sheet-backdrop pointer-events-none" aria-hidden="true" />
       <aside ref={drawerRef} className="drawer" role="dialog" aria-label={props.view === 'tools' ? t("ui.b563f0690c") : t("ui.38a1e75271")}>
-        <DesktopPaneResizeHandle pane="navigation" edge="start" min={240} max={420} />
+        <DesktopPaneResizeHandle edge="start" width={props.desktopPaneWidth} onResize={props.onDesktopPaneResize} />
         <div className="drawer-header flex items-center justify-between px-4 pt-4 pb-2">
           <div className="flex items-center gap-2">
             <img src="/icons/logo-5-192.png" width="34" height="34" alt="" className="shrink-0 rounded-full" />

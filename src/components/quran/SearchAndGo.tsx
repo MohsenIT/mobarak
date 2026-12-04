@@ -43,9 +43,10 @@ const professionalExamples = [
   ['rangeGap', 'قال ...{2,5} موسى'], ['marks', 'ذِكر'],
 ] as const
 
-export default function SearchAndGo({ meta, currentSurah, pinned, recent, onTogglePin, onRecentSurah, onDestination: navigate, onPick, onClose, start, field, translator, onSearchStateChange, onClearOccurrenceFilter, onReplay, history, onRecordSearch, onToggleHistoryPin, wide = false, docked = false, onActivate, onBrowse }: {
+export default function SearchAndGo({ meta, currentSurah, pinned, recent, onTogglePin, onRecentSurah, onDestination: navigate, onPick, onClose, start, field, translator, onSearchStateChange, onClearOccurrenceFilter, onReplay, history, onRecordSearch, onToggleHistoryPin, wide = false, docked = false, desktopPaneWidth, onActivate, onBrowse }: {
   wide?: boolean
   docked?: boolean
+  desktopPaneWidth: number
   onActivate?: () => void
   onBrowse?: () => void
   field: RefObject<HTMLInputElement | null>
@@ -196,6 +197,7 @@ export default function SearchAndGo({ meta, currentSurah, pinned, recent, onTogg
 
   return <Dialog open modal={!wide} onOpenChange={open => { if (!open) onClose() }}>
     <DialogContent ref={setSurface} fullscreen showOverlay={compact && !wide} showCloseButton={false} data-search-browse-panel={compact || undefined} data-search-dock={compact && docked || undefined} className="search-and-go" data-search-and-go data-search-workspace={SEARCH_AND_GO_PHASE_3 || undefined} data-search-and-go-phase-2={SEARCH_AND_GO_PHASE_2 || undefined} data-search-page={SEARCH_AND_GO_PHASE_2 && !!start?.state || undefined} dir={uiDirection()}
+      style={{ ['--desktop-side-panel-width' as string]: `${desktopPaneWidth}px` }}
       aria-describedby={undefined}
       onOpenAutoFocus={event => {
         event.preventDefault()

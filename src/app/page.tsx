@@ -40,7 +40,9 @@ import SettingsScreen from '@/components/quran/SettingsScreen'
 import SurahIndex from '@/components/quran/SurahIndex'
 import type { AnalysisSelection } from '@/lib/analysis'
 import RangeComparison from '@/components/quran/RangeComparison'
-import { ArrowRight, ChevronDown, ChevronLeft, X } from 'lucide-react'
+import { ArrowRight, ChevronDown, ChevronRight, X } from 'lucide-react'
+import { minDesktopPaneWidth, maxDesktopPaneWidth } from '@/components/quran/DesktopPaneResizeHandle'
+import ComparisonGestureHint from '@/components/quran/ComparisonGestureHint'
 import AudioToolbarButton from '@/components/quran/AudioToolbarButton'
 import ReaderDisplayMenu from '@/components/quran/ReaderDisplayMenu'
 import { AdvancedSearchIcon, QuickSearchIcon } from '@/components/quran/ReaderSearchIcon'
@@ -70,7 +72,13 @@ export default function Home() {
   useUiLanguage()
   useStudyWorkspace()
   const [knownPersianReader]=useState(()=>readStored('mushaf.safavi-default.v1',false)&&['s','f','a','m'].includes(readStored('mushaf.tr','s')))
-  const [desktopPaneWidths] = useState(() => ({ navigation: clamp(readStored('mushaf.desktop-navigation-width', 300), 240, 420), analysis: clamp(readStored('mushaf.desktop-analysis-width', 360), 280, 520) }))
+  const [desktopPaneWidth, setDesktopPaneWidth] = useState(() => clamp(
+    readStored('mushaf.desktop-navigation-width', 300), minDesktopPaneWidth, maxDesktopPaneWidth,
+  ))
+  const resizeDesktopPane = (width: number) => {
+    setDesktopPaneWidth(width)
+    writeStored('mushaf.desktop-navigation-width', width)
+  }
   const [meta, setMeta] = useState<Meta | null>(null)
   // Presentation preferences (theme, translation, scale, bookmarks, pins) and
   // their mushaf.* persistence live in useReaderPresentation.
@@ -583,6 +591,8 @@ export default function Home() {
   // mounts inline. The props are identical either way.
   const rootPanel = sel && meta ? (
     <RootPanel
+      desktopPaneWidth={desktopPaneWidth}
+      onDesktopPaneResize={resizeDesktopPane}
       playbackTarget={playbackTarget}
       onOpenOccurrences={openOccurrences}
       onSelectionChange={onAnalysisSelection}
@@ -640,7 +650,7 @@ export default function Home() {
   return (
     <>
     {!startupComplete && <StartupSplash leaving={startupLeaving} failed={splash.failed} fontsReady={splash.fontsReady} onHoldChange={setStartupHeld} />}
-    {meta && <div className={`reader-app h-dvh overflow-hidden flex flex-col relative${drawerOpen || indexVisible || showComparison ? ' has-overlay' : ''}`} data-search-docked={navigationDocked || undefined} inert={wideReader && SEARCH_AND_GO_PHASE_3 && search.searchAndGoOpen && !navigationDockOpen || undefined} data-side-navigation={drawerOpen||indexVisible||showComparison?'open':undefined} data-portaled-analysis={sel&&(indexVisible||showComparison)&&!panelMax?'open':undefined} style={{ visibility: splash.fontsReady ? undefined : 'hidden', background: 'var(--paper)', ['--desktop-navigation-width' as string]: `${desktopPaneWidths.navigation}px`, ['--desktop-analysis-width' as string]: `${desktopPaneWidths.analysis}px` }}>
+    {meta && <div className={`reader-app h-dvh overflow-hidden flex flex-col relative${drawerOpen || indexVisible || showComparison ? ' has-overlay' : ''}`} data-search-docked={navigationDocked || undefined} inert={wideReader && SEARCH_AND_GO_PHASE_3 && search.searchAndGoOpen && !navigationDockOpen || undefined} data-side-navigation={drawerOpen||indexVisible||showComparison?'open':undefined} data-portaled-analysis={sel&&(indexVisible||showComparison)&&!panelMax?'open':undefined} style={{ visibility: splash.fontsReady ? undefined : 'hidden', background: 'var(--paper)', ['--desktop-side-panel-width' as string]: `${desktopPaneWidth}px` }}>
       <CarStudySync reader={mainRef} revision={`${mode}:${surah}:${page}:${mushafContentRevision}:${showTrans}:${flowSurah?.n}:${loadingPage}`} />
       <PatternBG />
 
@@ -722,7 +732,7 @@ export default function Home() {
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1" dir="rtl">
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" className="icon-btn min-w-[44px] min-h-[44px]" onClick={comparison.openSheet}
-                aria-label={t("ui.e5d9ee962d")} title={t("ui.e5d9ee962d")}><ChevronLeft size={20} aria-hidden="true" /></button>
+                aria-label={t("ui.e5d9ee962d")} title={t("ui.e5d9ee962d")}><ChevronRight size={20} aria-hidden="true" /></button>
               <span className="comparison-range-band rounded px-2 py-1">{t("comparison.source")}{' '}{(comparisonRange.parts ?? [comparisonRange]).map(({ from, to }) => `${toFa(from)}–${toFa(to)}`).join(' / ')}</span>
               {comparisonVisibility.solo ? <button className="chip" aria-label={t("ui.8ecef9ea93")} onClick={comparison.revealAll}>{t("ui.52a86c5c98")}{' '}{comparisonVisibility.solo.split('').join(' ')} ×</button>
                 : comparisonVisibility.hidden.size > 0 ? <button className="chip" aria-label={t("ui.e0b2c3ffe6")} onClick={comparison.unhideAll}>{toFa(comparisonVisibility.hidden.size)}{' '}{t("ui.5277283f26")}</button> : <span>{t("ui.fbd767126d")}</span>}
@@ -731,7 +741,7 @@ export default function Home() {
               <button type="button" className="icon-btn min-w-[44px] min-h-[44px]" aria-label={t("ui.36fdc8888e")} onClick={() => { comparison.dismiss(); route.leaveRelation(); setSel(null) }}><X size={22} aria-hidden="true" /></button>
             </div>
           </div>
-          <p style={{ color: 'var(--ink-soft)' }}>{t("ui.a8b5fe8641")}</p>
+          <ComparisonGestureHint />
         </div>
       )}
       {/* ===== Main + side root panel ===== */}
@@ -799,7 +809,7 @@ export default function Home() {
         pinned={pinnedSurahs} recent={recentSurahs}
         onTogglePin={n => setPinnedSurahs(old => { const next = togglePinnedSurah(old, n); writeStored('mushaf.pinned-surahs', next); return next })}
         field={search.searchAndGoInput} onClose={closeUnifiedPanel}
-        wide={wideReader && SEARCH_AND_GO_PHASE_3} docked={navigationDocked}
+        wide={wideReader && SEARCH_AND_GO_PHASE_3} docked={navigationDocked} desktopPaneWidth={desktopPaneWidth}
         onActivate={navigationDockOpen ? activateNavigationDock : undefined}
         onBrowse={wideReader ? () => {
           if (!search.searchAndGoOpen) return
@@ -824,6 +834,8 @@ export default function Home() {
       {/* ===== Drawer ===== */}
       {drawerOpen && (
         <NavDrawer key={drawerView} view={drawerView}
+          desktopPaneWidth={desktopPaneWidth}
+          onDesktopPaneResize={resizeDesktopPane}
           meta={meta}
           bookmarks={bookmarks}
           recentSurahs={recentSurahs}

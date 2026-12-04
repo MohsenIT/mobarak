@@ -168,7 +168,16 @@ test('comparison ranges fit the drawer, reset independently and share a reader c
  await setup(page);
  await page.setViewportSize({width:768,height:789});
  await page.goto('/s/21',{waitUntil:'domcontentloaded'});
- const sheet=await openComparison(page, '1', '15');
+ await page.locator('button[aria-label="منوی برنامه"]').click();
+ const navigation=page.locator('.drawer');
+ await expect(navigation).toBeVisible();
+ const navigationWidth=(await navigation.boundingBox()).width;
+ await navigation.locator('.drawer-tool-row').filter({hasText:'ارتباط ریشه‌ای بازه آیات'}).click();
+ const sheet=page.locator('.surah-index-drawer');
+ await expect(sheet).toBeVisible();
+ await expect(sheet).toHaveCSS('width',`${navigationWidth}px`);
+ await sheet.getByRole('button',{name:'باقی‌ماندهٔ سوره',exact:true}).click();
+ await sheet.getByLabel('تا آیه',{exact:true}).first().fill('15');
  const second=sheet.locator('fieldset.comparison-destination');
  const firstField=sheet.getByLabel('از آیه',{exact:true}).first();
  const secondField=second.getByLabel('از آیه',{exact:true});
@@ -187,7 +196,9 @@ test('comparison ranges fit the drawer, reset independently and share a reader c
  const reopen=page.getByRole('button',{name:'بازگشت به مقایسه'});
  const [label, control]=await Promise.all([band.boundingBox(),reopen.boundingBox()]);
  expect(control.x).toBeGreaterThan(label.x+label.width);
- await expect(reopen.locator('.lucide-chevron-left')).toBeVisible();
+ await expect(reopen.locator('.lucide-chevron-right')).toBeVisible();
+ await expect(page.locator('.lucide-tap')).toBeVisible();
+ await expect(page.locator('.lucide-hold')).toBeVisible();
  expect(Math.abs(label.y+label.height/2-control.y-control.height/2)).toBeLessThan(3);
 });
 
@@ -401,7 +412,10 @@ test('comparison occurrence rows show the verse and repeat count with range colo
  await expect(destination.locator('.analysis-occurrence-reference')).toHaveText('آیه ۱۰۸');
  await expect(source).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
  await expect(destination).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
- await expect(list.locator('[data-highlight-state]')).toHaveCount(0);
+ await expect(source.locator('.analysis-occurrence-reference')).toHaveCSS('font-weight','700');
+ await expect(source.locator('[data-highlight-state="match"]').first()).toBeVisible();
+ await expect(destination.locator('[data-highlight-state="match"]').first()).toBeVisible();
+ await expect(list.locator('[aria-current="true"], [data-highlight-state="selected"]')).toHaveCount(0);
  const color=node=>node.evaluate(el=>getComputedStyle(el).color);
  expect(await color(source.locator('.analysis-occurrence-reference'))).not.toBe(await color(destination.locator('.analysis-occurrence-reference')));
  const close=await list.getByRole('button',{name:'بستن فهرست تکرارها'}).boundingBox();

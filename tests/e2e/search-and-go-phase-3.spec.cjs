@@ -643,6 +643,7 @@ test('navigation starts in a side panel and expands the same search field on foc
 
 test('wide navigation leaves the reader and quick-search return usable beside it', async ({ page }) => {
   await page.setViewportSize({ width: 1197, height: 909 });
+  await page.addInitScript(() => localStorage.setItem('mushaf.desktop-navigation-width', '384'));
   await page.goto('/s/10/a/7');
   const initial = page.url();
   await page.locator('.reader-surah-link').click();
@@ -650,6 +651,7 @@ test('wide navigation leaves the reader and quick-search return usable beside it
   const toolbar = page.locator('.reader-toolbar');
   const text = page.locator('.surah-pull-content [data-quran-copy-surface]').first();
   await expect(panel).toBeVisible();
+  await expect(panel).toHaveCSS('inline-size', '384px');
   await expect.poll(async () => {
     const p = await panel.boundingBox();
     const r = await text.boundingBox();
