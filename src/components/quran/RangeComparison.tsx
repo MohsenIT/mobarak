@@ -26,6 +26,8 @@ interface Props {
   meta: Meta
   initialRange?: ComparisonRange | null
   onRootsChange: (roots: Record<string, number>) => void
+  mutedRoots: ReadonlySet<string>
+  onRootChecked: (root: string, checked: boolean) => void
   onRangeChange: (range: ComparisonRange | null) => void
   onClose: () => void
   onApply: () => void
@@ -42,7 +44,7 @@ function parseVerse(value: string) {
   return /^\d+$/.test(digits) ? Number(digits) : NaN
 }
 
-export default function RangeComparison({ surahN, meta, initialRange: linkedRange, onRangeChange, onRootsChange, onClose, onApply, onPickRoot, onOpenOccurrences }: Props) {
+export default function RangeComparison({ surahN, meta, initialRange: linkedRange, onRangeChange, onRootsChange, mutedRoots, onRootChecked, onClose, onApply, onPickRoot, onOpenOccurrences }: Props) {
   const [surah, setSurah] = useState<SurahData | null>(null)
   const [roots, setRoots] = useState<Record<string, Record<string, number>> | null>(null)
   const [error, setError] = useState(false)
@@ -256,11 +258,11 @@ export default function RangeComparison({ surahN, meta, initialRange: linkedRang
             options={sortKeys.map(value => ({ value, label: t(sortLabels[value]) }))} onSort={setSort} onReverse={setReverse} />
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto nice-scroll px-3 pt-1 pb-3">
+      <div className="flex-1 overflow-y-auto nice-scroll px-1.5 pt-1 pb-3">
         {error ? <p role="alert">{t('ui.95ceec00b6')}</p>
           : !surah || !roots ? <p role="status">{t('ui.0cfb741f7a')}</p>
           : range && !sorted.length ? <p>{t('ui.33be2b63d7')}</p> : null}
-        {range && surah && <div className="idx-results">
+        {range && surah && <div className="idx-results comparison-results">
           {sorted.map(row => {
             const occurrences = surah.ri[row.root] ?? []
             const items = occurrences.filter(([ayah]) => inComparison(ayah, range))
@@ -269,6 +271,10 @@ export default function RangeComparison({ surahN, meta, initialRange: linkedRang
             const count = same ? toFa(row.inside) : { source: row.inside, destination: row.outside }
             const insideLabel = t('comparison.source')
             return <div key={row.root} className="idx-row comparison-result">
+              <label className="comparison-root-toggle">
+                <input type="checkbox" aria-label={t('ui.0b6f9a295b', { p0: row.root })}
+                  checked={!mutedRoots.has(row.root)} onChange={event => onRootChecked(row.root, event.target.checked)} />
+              </label>
               <OccurrencePicker open={openRoot === row.root} onOpenChange={open => setOpenRoot(current => open ? row.root : current === row.root ? null : current)}
                 items={items} index={inside} surah={surah} tokens={tokens} groupKey={JSON.stringify([range, row.root])}
                 label={`${row.root}، ${insideLabel} ${toFa(row.inside)}${same ? '' : `، ${secondLabel} ${toFa(row.outside)}`}`}
@@ -279,7 +285,7 @@ export default function RangeComparison({ surahN, meta, initialRange: linkedRang
                   const word = surah.v[ayah - 1]?.w[position - 1]
                   if (word) onOpenOccurrences({ s: surahN, a: ayah, pos: position, ...wordTarget(word), root: row.root, tab: 'root' }, scope)
                 }} />
-              <div className="grid gap-1 min-w-0 text-[10px]">
+              <div className="comparison-result-scores grid gap-1 min-w-0 text-[10px]">
                 <div className="flex justify-between gap-1">
                   <span>{t('ui.cdc6fcf112')}{' '}{toFa(Math.round(row.connection * 100))}٪</span>
                   <span>{t('ui.f34eb913af')}{' '}{toFa(Math.round(row.keyword * 100))}٪</span>

@@ -5,6 +5,7 @@ import { compareRootRange, loadGlobalRoots, loadSurah } from '@/lib/quran'
 import { rootHue } from '@/lib/comparison-colors'
 import {
   mutedComparisonRoots,
+  setComparisonRootChecked,
   toggleComparisonRoot,
   visibleComparison,
   type ComparisonRange,
@@ -87,6 +88,8 @@ export function useComparison({
   const visibility = visibilityState.key === key ? visibilityState.value : visibleComparison()
 
   const muted = useMemo(() => mutedComparisonRoots(roots, visibility), [roots, visibility])
+  const rootNames = Object.keys(roots)
+  const singleVisibleRoot = rootNames.length - muted.size === 1 ? rootNames.find(root => !muted.has(root)) : undefined
 
   /** Apply a change to the muted/soloed set of the current range. */
   const updateVisibility = useCallback((change: (current: ComparisonVisibility) => ComparisonVisibility) => {
@@ -142,14 +145,15 @@ export function useComparison({
   /** Tapping a highlighted root mutes it, or reveals it again. */
   const toggleRoot = useCallback((root: string) => updateVisibility(current => toggleComparisonRoot(root, current)), [updateVisibility])
 
+  const setRootChecked = useCallback((root: string, checked: boolean) => {
+    updateVisibility(current => setComparisonRootChecked(roots, current, root, checked))
+  }, [roots, updateVisibility])
+
   /** Long-press / sheet pick: show this root on its own. */
   const solo = useCallback((root: string) => updateVisibility(current => ({ ...current, solo: root })), [updateVisibility])
 
   /** The reader-side chip: reveal every root and leave solo mode. */
   const revealAll = useCallback(() => updateVisibility(visibleComparison), [updateVisibility])
-
-  /** The muted-count chip: reveal the muted roots, leaving any solo alone. */
-  const unhideAll = useCallback(() => updateVisibility(current => ({ ...current, hidden: new Set<string>() })), [updateVisibility])
 
   /** The sheet reports the roots it found; they belong to the range in force now. */
   const setRoots = useCallback((next: Record<string, number>) => {
@@ -162,6 +166,6 @@ export function useComparison({
     surah, range, setRange: changeRange,
     roots, setRoots,
     pickedRoot, setPickedRoot,
-    visibility, muted, toggleRoot, solo, revealAll, unhideAll,
+    visibility, muted, singleVisibleRoot, toggleRoot, setRootChecked, solo, revealAll,
   }
 }

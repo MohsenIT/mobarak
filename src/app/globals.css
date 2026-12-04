@@ -1090,13 +1090,42 @@ input[type='range'].page-slider::-moz-range-thumb {
 .comparison-side-title { color: color-mix(in srgb, var(--comparison-side-color) 68%, var(--ink)); font-weight: 600; }
 .mushaf-line[data-comparison-band]::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--comparison-underlines); pointer-events: none; }
 
-.idx-row.comparison-result {
-  grid-template-columns: max-content minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 5px 8px;
+.comparison-results {
+  container: comparison-results / inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 8px;
 }
-.comparison-result .comparison-occurrence-axis { grid-column: 1 / 3; }
-.comparison-result .idx-first-occurrence { grid-column: 3; grid-row: 1 / 3; align-self: center; }
+.idx-row.comparison-result {
+  grid-template-columns: 28px max-content minmax(0, 1fr) auto;
+  grid-template-areas: "check root scores jump" "check axis axis jump";
+  gap: 7px;
+  padding: 10px 8px;
+}
+.comparison-result .analysis-position-button { grid-area: root; justify-self: start; }
+.comparison-result-scores { grid-area: scores; }
+.comparison-result .comparison-occurrence-axis { grid-area: axis; }
+.comparison-result .idx-first-occurrence { grid-area: jump; }
+.comparison-root-toggle {
+  grid-area: check;
+  display: grid;
+  place-items: center;
+  min-block-size: 44px;
+  cursor: pointer;
+}
+.comparison-root-toggle input {
+  inline-size: 16px;
+  block-size: 16px;
+  accent-color: var(--sage);
+  cursor: inherit;
+}
+.comparison-root-toggle input:focus-visible { outline: 2px solid var(--sage); outline-offset: 3px; }
+
+@container comparison-results (max-width: 345px) {
+  .idx-row.comparison-result {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    grid-template-areas: "check root jump" "check scores jump" "check axis jump";
+  }
+}
 .comparison-connection-fill { background: var(--comparison-neutral); }
 .comparison-occurrence-axis { position: relative; height: 8px; margin-inline: 3px; }
 .comparison-occurrence-axis::before {

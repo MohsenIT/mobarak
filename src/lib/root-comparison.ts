@@ -54,6 +54,16 @@ export function mutedComparisonRoots(roots: Record<string, number>, visibility: 
   return new Set(Object.keys(roots).filter(root => solo ? root !== solo : hidden.has(root)))
 }
 
+/** Update one checkbox, preserving the displayed state of every other root. */
+export function setComparisonRootChecked(
+  roots: Record<string, number>, visibility: ComparisonVisibility, root: string, checked: boolean,
+): ComparisonVisibility {
+  const hidden = mutedComparisonRoots(roots, visibility)
+  if (checked) hidden.delete(root)
+  else hidden.add(root)
+  return { hidden, solo: null }
+}
+
 /**
  * Tapping a root while a comparison is active. Tapping a muted root reveals it,
  * tapping a visible root mutes it, and tapping in solo mode leaves solo mode —

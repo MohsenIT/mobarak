@@ -136,6 +136,46 @@ test('long-pressing a root solos it, muting every other root until it is cleared
  await expect(page.locator('.quran-word.comparison-muted')).toHaveCount(0);
 });
 
+test('comparison checkboxes control the reader highlights and its existing status chip', async ({page}) => {
+ await setup(page);
+ await page.setViewportSize({width:756,height:789});
+ await page.goto('/r/s/34?from=1-9&to=31-54',{waitUntil:'domcontentloaded'});
+ const sheet=page.locator('.surah-index-drawer');
+ const row=sheet.locator('.comparison-result').first();
+ const boxes=sheet.getByRole('checkbox');
+ const chosen=sheet.getByRole('checkbox',{name:'ریشهٔ عذب',exact:true});
+ await expect(chosen).toBeChecked();
+ const total=await boxes.count();
+ expect(total).toBeGreaterThan(2);
+ await expect(sheet.locator('input[type="checkbox"]:checked')).toHaveCount(total);
+ const checkbox=await row.getByRole('checkbox').boundingBox();
+ const card=await row.boundingBox();
+ const rootChip=await row.locator('.analysis-position-button').boundingBox();
+ expect(card.width).toBeGreaterThan((await sheet.boundingBox()).width-24);
+ expect(checkbox.x).toBeGreaterThan(rootChip.x+rootChip.width);
+ expect(Math.abs(checkbox.y+checkbox.height/2-card.y-card.height/2)).toBeLessThan(2);
+
+ for (const box of await boxes.all()) {
+  if ((await box.getAttribute('aria-label')) !== 'ریشهٔ عذب') await box.uncheck();
+ }
+ await expect(sheet.locator('input[type="checkbox"]:checked')).toHaveCount(1);
+ await dismissSheet(page);
+ const band=page.getByRole('button',{name:'نمایش همهٔ ریشه‌ها'});
+ await expect(band).toContainText('ع ذ ب');
+ const shown='.quran-word.comparison-shared:not(.comparison-muted)';
+ await expect(page.locator(`${shown}[data-comparison-root="عذب"]`).first()).toBeAttached();
+ await expect(page.locator(`${shown}:not([data-comparison-root="عذب"])`)).toHaveCount(0);
+
+ await page.getByRole('button',{name:'بازگشت به مقایسه',exact:true}).click();
+ await expect(chosen).toBeChecked();
+ await expect(sheet.locator('input[type="checkbox"]:checked')).toHaveCount(1);
+ await chosen.uncheck();
+ await dismissSheet(page);
+ await expect(page.locator(shown)).toHaveCount(0);
+ await page.getByRole('button',{name:'روشن کردن همهٔ ریشه‌ها'}).click();
+ await expect(page.locator('.quran-word.comparison-muted')).toHaveCount(0);
+});
+
 test('closing the comparison clears every comparison highlight',async({page})=>{
  await setup(page);
  await page.goto('/s/55',{waitUntil:'domcontentloaded'});
@@ -171,11 +211,11 @@ test('comparison ranges fit the drawer, reset independently and share a reader c
  await page.locator('button[aria-label="منوی برنامه"]').click();
  const navigation=page.locator('.drawer');
  await expect(navigation).toBeVisible();
- const navigationWidth=(await navigation.boundingBox()).width;
+ const navigationWidth=await navigation.evaluate(element=>getComputedStyle(element).width);
  await navigation.locator('.drawer-tool-row').filter({hasText:'ارتباط ریشه‌ای بازه آیات'}).click();
  const sheet=page.locator('.surah-index-drawer');
  await expect(sheet).toBeVisible();
- await expect(sheet).toHaveCSS('width',`${navigationWidth}px`);
+ await expect(sheet).toHaveCSS('width',navigationWidth);
  await sheet.getByRole('button',{name:'باقی‌ماندهٔ سوره',exact:true}).click();
  await sheet.getByLabel('تا آیه',{exact:true}).first().fill('15');
  const second=sheet.locator('fieldset.comparison-destination');

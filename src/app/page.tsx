@@ -214,13 +214,15 @@ export default function Home() {
   const {
     show: showComparison, context: contextComparison, surah: comparisonSurah, range: comparisonRange,
     roots: comparisonRoots, pickedRoot: comparisonRoot, muted: mutedComparisonRoots,
-    visibility: comparisonVisibility,
+    visibility: comparisonVisibility, singleVisibleRoot,
     // Destructured for the same reason as the search callbacks: a callback
     // depending on one function is preservable, one depending on the whole
     // hook result is not.
     startContext: compareContext, followContext: followComparisonContext, solo: soloComparisonRoot,
     setPickedRoot: setComparisonRoot, toggleRoot: toggleComparisonRoot, setRange: setComparisonRange,
   } = comparison
+
+  const canRevealComparisonRoots = mutedComparisonRoots.size > 0 || !!comparisonVisibility.solo
 
   const onComparisonRangeChange = useCallback((range: typeof comparisonRange) => {
     setComparisonRange(range)
@@ -734,8 +736,9 @@ export default function Home() {
               <button type="button" className="icon-btn min-w-[44px] min-h-[44px]" onClick={comparison.openSheet}
                 aria-label={t("ui.e5d9ee962d")} title={t("ui.e5d9ee962d")}><ChevronRight size={20} aria-hidden="true" /></button>
               <span className="comparison-range-band rounded px-2 py-1">{t("comparison.source")}{' '}{(comparisonRange.parts ?? [comparisonRange]).map(({ from, to }) => `${toFa(from)}–${toFa(to)}`).join(' / ')}</span>
-              {comparisonVisibility.solo ? <button className="chip" aria-label={t("ui.8ecef9ea93")} onClick={comparison.revealAll}>{t("ui.52a86c5c98")}{' '}{comparisonVisibility.solo.split('').join(' ')} ×</button>
-                : comparisonVisibility.hidden.size > 0 ? <button className="chip" aria-label={t("ui.e0b2c3ffe6")} onClick={comparison.unhideAll}>{toFa(comparisonVisibility.hidden.size)}{' '}{t("ui.5277283f26")}</button> : <span>{t("ui.fbd767126d")}</span>}
+              {singleVisibleRoot ? <button className="chip" disabled={!canRevealComparisonRoots} aria-label={canRevealComparisonRoots ? t("ui.8ecef9ea93") : undefined}
+                onClick={comparison.revealAll}>{t("ui.52a86c5c98")}{' '}{singleVisibleRoot.split('').join(' ')}{canRevealComparisonRoots && ' ×'}</button>
+                : mutedComparisonRoots.size > 0 ? <button className="chip" aria-label={t("ui.e0b2c3ffe6")} onClick={comparison.revealAll}>{toFa(mutedComparisonRoots.size)}{' '}{t("ui.5277283f26")}</button> : <span>{t("ui.fbd767126d")}</span>}
             </div>
             <div className="mr-auto flex items-center gap-3" dir="ltr">
               <button type="button" className="icon-btn min-w-[44px] min-h-[44px]" aria-label={t("ui.36fdc8888e")} onClick={() => { comparison.dismiss(); route.leaveRelation(); setSel(null) }}><X size={22} aria-hidden="true" /></button>
@@ -866,6 +869,8 @@ export default function Home() {
         <RangeComparison key={`${comparisonSurah}:${comparison.entryRevision}`} surahN={comparisonSurah} meta={meta}
           onRangeChange={onComparisonRangeChange}
           onRootsChange={comparison.setRoots}
+          mutedRoots={mutedComparisonRoots}
+          onRootChecked={comparison.setRootChecked}
           initialRange={comparisonRange?.s === comparisonSurah ? comparisonRange : null}
           onClose={() => {
             comparison.closeSheet()

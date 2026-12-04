@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { comparisonSide, mutedComparisonRoots, toggleComparisonRoot, visibleComparison } from './root-comparison'
+import { comparisonSide, mutedComparisonRoots, setComparisonRootChecked, toggleComparisonRoot, visibleComparison } from './root-comparison'
 
 const roots = { كتب: 10, علم: 20, رحم: 30 }
 
@@ -42,6 +42,14 @@ test('tapping the soloed root itself mutes it and leaves solo mode', () => {
   const next = toggleComparisonRoot('كتب', { hidden: new Set(), solo: 'كتب' })
   expect(next.solo).toBeNull()
   expect([...next.hidden]).toEqual(['كتب'])
+})
+
+test('changing a checkbox in solo mode preserves the other checkboxes', () => {
+  const solo = { hidden: new Set<string>(), solo: 'كتب' }
+  const both = setComparisonRootChecked(roots, solo, 'علم', true)
+  expect([...mutedComparisonRoots(roots, both)]).toEqual(['رحم'])
+  const none = setComparisonRootChecked(roots, solo, 'كتب', false)
+  expect([...mutedComparisonRoots(roots, none)]).toEqual(Object.keys(roots))
 })
 
 test('toggling never mutates the set it was given', () => {
