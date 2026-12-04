@@ -1868,6 +1868,7 @@ html[data-app-update] .reader-toolbar { padding-top:0.5rem !important; }
   }
   .reader-workspace > .root-panel:not(.maximized) { flex:0 0 var(--desktop-side-panel-width); width:var(--desktop-side-panel-width); max-width:var(--desktop-side-panel-width); min-width:0; }
   .root-panel.stacked:not(.maximized) {
+    position: fixed;
     top:calc(var(--reader-toolbar-height,64px) + var(--app-update-height,0px)); bottom:0; left:0; right:auto; transform:none;
     width:var(--desktop-side-panel-width); max-width:var(--desktop-side-panel-width); height:auto; max-height:none; margin:0; border-radius:0;
   }
