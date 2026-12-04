@@ -1,5 +1,6 @@
 import { inVerseRange, type ComparisonTarget, type VerseInterval } from './root-comparison'
 import { readingAssetUrl, readingHashes } from './reading-assets'
+import { keynessAsset, readKeynessTable } from './keyness/preview'
 import {formatDigits} from './locale-numbers'
 import {t,currentLanguage} from './i18n'
 import {EXTRA_TRANSLATIONS,type Translator} from './translations'
@@ -62,6 +63,15 @@ async function loadReadingData<T>(path: string): Promise<T> {
     byte => byte.toString(16).padStart(2, '0')).join('')
   if (actual !== hash) throw new Error('Reading data version')
   return JSON.parse(new TextDecoder().decode(bytes))
+}
+
+let keynessPromise: Promise<ReturnType<typeof readKeynessTable>> | null = null
+export function loadExperimentalKeyness() {
+  if (!keynessPromise) keynessPromise = loadReadingData<unknown>(keynessAsset).then(readKeynessTable).catch(error => {
+    keynessPromise = null
+    throw error
+  })
+  return keynessPromise
 }
 
 let metaPromise: Promise<Meta> | null = null

@@ -461,6 +461,13 @@ to be written.
 
 ## Definition of Done
 
+The experimental keyness model is precomputed by `scripts/keyness/run.ts`.
+The tracked legacy baseline and experimental results are described in
+[the keyness methodology](docs/keyness/method.md). The beta preview loads
+the versioned artifact only on opt-in and shares its scores between the
+surah index and range comparison. Keep human reference labels in the
+experiment scripts and the range connection score independent.
+
 Search and Go is enabled at build time with `NEXT_PUBLIC_SEARCH_AND_GO=1`.
 `useReadingRoute` owns its single overlay entry and reading-origin snapshot.
 A jump or advanced-search handoff replaces that entry. Typing and focus stay

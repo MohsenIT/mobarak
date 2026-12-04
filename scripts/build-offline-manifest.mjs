@@ -12,6 +12,8 @@ async function walk(dir) {
     if (item.isDirectory()) { await walk(file); continue }
     if (!/\.(json|woff2?|ttf|otf|webp|jpe?g|png|svg)$/.test(file) || file.endsWith('offline-manifest.json')) continue
     const relative = file.slice(base.length)
+    // The beta preview fetches experimental scores on demand.
+    if (relative.startsWith('/data/keyness/')) continue
     const translation=translations.find(item=>relative===`/data/translations/${item.id}.json`)
     const group = translation?`translation:${translation.id}`:['tahqiq', 'maqayis', 'ishtiqaqi', 'mizan'].find(book => relative.startsWith(`/data/${book}/`)) || 'core'
     const data = await readFile(file)

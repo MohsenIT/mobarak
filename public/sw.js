@@ -83,7 +83,7 @@ self.addEventListener('fetch', event => {
       if (!cachedAssets || cachedAssets.some(response => !response)) saved = null
     }
     const explicitUpdate = url.searchParams.has('_refresh') || url.searchParams.has('_startupRetry')
-    const layoutData = url.pathname === '/data/meta.json' || /^\/data\/surah\/\d+\.json$/.test(url.pathname)
+    const layoutData = url.pathname === '/data/meta.json' || url.pathname === '/data/keyness/experimental-v1.json' || /^\/data\/surah\/\d+\.json$/.test(url.pathname)
     const revision = (layoutData || font) && url.searchParams.get('sha256')
     const logo = url.pathname === '/icons/app-logo-v3-maskable-512.png'
     if (saved && (navigation ? !explicitUpdate : staticAsset || font || layoutData || logo)) return saved

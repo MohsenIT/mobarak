@@ -1,0 +1,6532 @@
+{
+  "trials": 2048,
+  "refinement": 256,
+  "seed": 20261204,
+  "baseline": {
+    "parameters": {
+      "family": "additive",
+      "corpusWords": 80000,
+      "expectedFloor": 0.0001,
+      "liftCap": 5,
+      "liftPower": 1,
+      "volumeScale": 20,
+      "volumePower": 1,
+      "dfWeight": 0,
+      "weights": {
+        "opposition": 0,
+        "collocation": 0,
+        "dispersion": 0,
+        "lemma": 0,
+        "position": 0
+      },
+      "saturation": 1,
+      "correlation": 0,
+      "interaction": 0.5,
+      "oppositionPrior": 1,
+      "conceptualWeight": 0.8,
+      "complementaryWeight": 0.55,
+      "window": 5,
+      "recurrence": 2,
+      "order": 0.7,
+      "shape": 0.35,
+      "collocationPrior": 1.5,
+      "independence": 0.4,
+      "clusterGap": 0.08,
+      "contextWeight": 0.5,
+      "uniformity": 0.35,
+      "dispersionPrior": 1,
+      "lemmaPrior": 6,
+      "edge": 0.12,
+      "edgePrior": 1,
+      "bothEnds": 0.65
+    },
+    "metrics": [
+      {
+        "objective": 0.45388332629007755,
+        "recall10": 0.5,
+        "recall20": 0.75,
+        "recall30": 0.9166666666666666,
+        "rankUtility": 0.35622843651746255,
+        "pairUtility": 0.19861072535388852,
+        "order": 0.3607843137254902,
+        "drift": 0,
+        "meanRank": 13.416666666666666,
+        "medianRank": 10.5,
+        "pairsTop10": 0,
+        "pairsTop20": 0,
+        "pairsTop30": 0.5
+      },
+      {
+        "objective": 0.3718663863542132,
+        "recall10": 0.26666666666666666,
+        "recall20": 0.4666666666666667,
+        "recall30": 0.6666666666666666,
+        "rankUtility": 0.3031761344913511,
+        "pairUtility": 0.21705773900578543,
+        "order": 0.7052941176470588,
+        "drift": 0,
+        "meanRank": 25.333333333333332,
+        "medianRank": 24,
+        "pairsTop10": 0,
+        "pairsTop20": 0.4,
+        "pairsTop30": 0.6
+      },
+      {
+        "objective": 0.5030090808177992,
+        "recall10": 0.5,
+        "recall20": 0.7857142857142857,
+        "recall30": 1,
+        "rankUtility": 0.33107629728656324,
+        "pairUtility": 0.3562071871080222,
+        "order": 0.5941558441558441,
+        "drift": 0,
+        "meanRank": 11.928571428571429,
+        "medianRank": 10.5,
+        "pairsTop10": 1,
+        "pairsTop20": 1,
+        "pairsTop30": 1
+      },
+      {
+        "objective": 0.7211393872439109,
+        "recall10": 0.875,
+        "recall20": 1,
+        "recall30": 1,
+        "rankUtility": 0.4683453145991578,
+        "pairUtility": null,
+        "order": 0.7404761904761906,
+        "drift": 0,
+        "meanRank": 6.375,
+        "medianRank": 6.5,
+        "pairsTop10": null,
+        "pairsTop20": null,
+        "pairsTop30": null
+      }
+    ]
+  },
+  "final": {
+    "parameters": {
+      "family": "additive",
+      "corpusWords": 88000,
+      "expectedFloor": 0.0001,
+      "liftCap": 3.5,
+      "liftPower": 1.25,
+      "volumeScale": 10,
+      "volumePower": 1,
+      "dfWeight": 0.08,
+      "weights": {
+        "opposition": 0,
+        "collocation": 0,
+        "dispersion": 0,
+        "lemma": 0,
+        "position": 0
+      },
+      "saturation": 0.65,
+      "correlation": 0,
+      "interaction": 0.5,
+      "oppositionPrior": 4,
+      "conceptualWeight": 0.3,
+      "complementaryWeight": 0.8,
+      "window": 2,
+      "recurrence": 5,
+      "order": 1,
+      "shape": 0.35,
+      "collocationPrior": 0.5,
+      "independence": 0.4,
+      "clusterGap": 0.08,
+      "contextWeight": 0.5,
+      "uniformity": 0.7,
+      "dispersionPrior": 3,
+      "lemmaPrior": 6,
+      "edge": 0.25,
+      "edgePrior": 3,
+      "bothEnds": 0.65
+    },
+    "metrics": [
+      {
+        "objective": 0.4616705176061111,
+        "recall10": 0.5833333333333334,
+        "recall20": 0.75,
+        "recall30": 0.9166666666666666,
+        "rankUtility": 0.36075305098956545,
+        "pairUtility": 0.19624962184968892,
+        "order": 0.36764705882352944,
+        "drift": 0.21590398800086108,
+        "meanRank": 13.75,
+        "medianRank": 9.5,
+        "pairsTop10": 0,
+        "pairsTop20": 0,
+        "pairsTop30": 0.5
+      },
+      {
+        "objective": 0.38527312816051595,
+        "recall10": 0.3333333333333333,
+        "recall20": 0.4666666666666667,
+        "recall30": 0.7333333333333333,
+        "rankUtility": 0.3258881552072573,
+        "pairUtility": 0.23328289913316672,
+        "order": 0.7347058823529411,
+        "drift": 0.37168165201253145,
+        "meanRank": 22.866666666666667,
+        "medianRank": 23,
+        "pairsTop10": 0.2,
+        "pairsTop20": 0.2,
+        "pairsTop30": 0.8
+      },
+      {
+        "objective": 0.5171111730612556,
+        "recall10": 0.5714285714285714,
+        "recall20": 0.8571428571428571,
+        "recall30": 1,
+        "rankUtility": 0.33766676110210003,
+        "pairUtility": 0.3562071871080222,
+        "order": 0.5681818181818181,
+        "drift": 0.16928620703443475,
+        "meanRank": 11.142857142857142,
+        "medianRank": 9.5,
+        "pairsTop10": 1,
+        "pairsTop20": 1,
+        "pairsTop30": 1
+      },
+      {
+        "objective": 0.709496198364768,
+        "recall10": 0.875,
+        "recall20": 1,
+        "recall30": 1,
+        "rankUtility": 0.47970691763473544,
+        "pairUtility": null,
+        "order": 0.7476190476190476,
+        "drift": 0.3432366429178684,
+        "meanRank": 5.875,
+        "medianRank": 5.5,
+        "pairsTop10": null,
+        "pairsTop20": null,
+        "pairsTop30": null
+      }
+    ]
+  },
+  "augmented": {
+    "parameters": {
+      "family": "additive",
+      "corpusWords": 80000,
+      "expectedFloor": 0.0001,
+      "liftCap": 5,
+      "liftPower": 1,
+      "volumeScale": 20,
+      "volumePower": 1,
+      "dfWeight": 0,
+      "weights": {
+        "opposition": 0.25,
+        "collocation": 0,
+        "dispersion": 0,
+        "lemma": 0,
+        "position": 0
+      },
+      "saturation": 1,
+      "correlation": 0,
+      "interaction": 0.5,
+      "oppositionPrior": 1,
+      "conceptualWeight": 0.8,
+      "complementaryWeight": 0.55,
+      "window": 5,
+      "recurrence": 2,
+      "order": 0.7,
+      "shape": 0.35,
+      "collocationPrior": 1.5,
+      "independence": 0.4,
+      "clusterGap": 0.08,
+      "contextWeight": 0.5,
+      "uniformity": 0.35,
+      "dispersionPrior": 1,
+      "lemmaPrior": 6,
+      "edge": 0.12,
+      "edgePrior": 1,
+      "bothEnds": 0.65
+    },
+    "metrics": [
+      {
+        "objective": 0.4932102302304845,
+        "recall10": 0.5833333333333334,
+        "recall20": 0.8333333333333334,
+        "recall30": 1,
+        "rankUtility": 0.37313787740243165,
+        "pairUtility": 0.22020815112515807,
+        "order": 0.3656862745098039,
+        "drift": 0.07309087293574812,
+        "meanRank": 11.583333333333334,
+        "medianRank": 9.5,
+        "pairsTop10": 0,
+        "pairsTop20": 0.5,
+        "pairsTop30": 1
+      },
+      {
+        "objective": 0.3967445657251559,
+        "recall10": 0.3333333333333333,
+        "recall20": 0.5333333333333333,
+        "recall30": 0.6666666666666666,
+        "rankUtility": 0.3255085818811014,
+        "pairUtility": 0.23326953538762973,
+        "order": 0.7211764705882353,
+        "drift": 0.16583030600395143,
+        "meanRank": 25.133333333333333,
+        "medianRank": 20,
+        "pairsTop10": 0.2,
+        "pairsTop20": 0.4,
+        "pairsTop30": 0.6
+      },
+      {
+        "objective": 0.5002748112001573,
+        "recall10": 0.5,
+        "recall20": 0.7857142857142857,
+        "recall30": 1,
+        "rankUtility": 0.3309907152202363,
+        "pairUtility": 0.3562071871080222,
+        "order": 0.5831168831168831,
+        "drift": 0.03200839581062698,
+        "meanRank": 12.071428571428571,
+        "medianRank": 10.5,
+        "pairsTop10": 1,
+        "pairsTop20": 1,
+        "pairsTop30": 1
+      },
+      {
+        "objective": 0.7168505412118151,
+        "recall10": 0.875,
+        "recall20": 1,
+        "recall30": 1,
+        "rankUtility": 0.48061571415878884,
+        "pairUtility": null,
+        "order": 0.7547619047619046,
+        "drift": 0.22044071533467624,
+        "meanRank": 6.125,
+        "medianRank": 5.5,
+        "pairsTop10": null,
+        "pairsTop20": null,
+        "pairsTop30": null
+      }
+    ]
+  },
+  "augmentedFamily": "additive",
+  "models": {
+    "additive": {
+      "parameters": {
+        "family": "additive",
+        "corpusWords": 80000,
+        "expectedFloor": 0.0001,
+        "liftCap": 5,
+        "liftPower": 1,
+        "volumeScale": 20,
+        "volumePower": 1,
+        "dfWeight": 0,
+        "weights": {
+          "opposition": 0.25,
+          "collocation": 0,
+          "dispersion": 0,
+          "lemma": 0,
+          "position": 0
+        },
+        "saturation": 1,
+        "correlation": 0,
+        "interaction": 0.5,
+        "oppositionPrior": 1,
+        "conceptualWeight": 0.8,
+        "complementaryWeight": 0.55,
+        "window": 5,
+        "recurrence": 2,
+        "order": 0.7,
+        "shape": 0.35,
+        "collocationPrior": 1.5,
+        "independence": 0.4,
+        "clusterGap": 0.08,
+        "contextWeight": 0.5,
+        "uniformity": 0.35,
+        "dispersionPrior": 1,
+        "lemmaPrior": 6,
+        "edge": 0.12,
+        "edgePrior": 1,
+        "bothEnds": 0.65
+      },
+      "metrics": [
+        {
+          "objective": 0.4932102302304845,
+          "recall10": 0.5833333333333334,
+          "recall20": 0.8333333333333334,
+          "recall30": 1,
+          "rankUtility": 0.37313787740243165,
+          "pairUtility": 0.22020815112515807,
+          "order": 0.3656862745098039,
+          "drift": 0.07309087293574812,
+          "meanRank": 11.583333333333334,
+          "medianRank": 9.5,
+          "pairsTop10": 0,
+          "pairsTop20": 0.5,
+          "pairsTop30": 1
+        },
+        {
+          "objective": 0.3967445657251559,
+          "recall10": 0.3333333333333333,
+          "recall20": 0.5333333333333333,
+          "recall30": 0.6666666666666666,
+          "rankUtility": 0.3255085818811014,
+          "pairUtility": 0.23326953538762973,
+          "order": 0.7211764705882353,
+          "drift": 0.16583030600395143,
+          "meanRank": 25.133333333333333,
+          "medianRank": 20,
+          "pairsTop10": 0.2,
+          "pairsTop20": 0.4,
+          "pairsTop30": 0.6
+        },
+        {
+          "objective": 0.5002748112001573,
+          "recall10": 0.5,
+          "recall20": 0.7857142857142857,
+          "recall30": 1,
+          "rankUtility": 0.3309907152202363,
+          "pairUtility": 0.3562071871080222,
+          "order": 0.5831168831168831,
+          "drift": 0.03200839581062698,
+          "meanRank": 12.071428571428571,
+          "medianRank": 10.5,
+          "pairsTop10": 1,
+          "pairsTop20": 1,
+          "pairsTop30": 1
+        },
+        {
+          "objective": 0.7168505412118151,
+          "recall10": 0.875,
+          "recall20": 1,
+          "recall30": 1,
+          "rankUtility": 0.48061571415878884,
+          "pairUtility": null,
+          "order": 0.7547619047619046,
+          "drift": 0.22044071533467624,
+          "meanRank": 6.125,
+          "medianRank": 5.5,
+          "pairsTop10": null,
+          "pairsTop20": null,
+          "pairsTop30": null
+        }
+      ]
+    },
+    "multiplicative": {
+      "parameters": {
+        "family": "multiplicative",
+        "corpusWords": 77429,
+        "expectedFloor": 0.00001,
+        "liftCap": 5,
+        "liftPower": 1,
+        "volumeScale": 20,
+        "volumePower": 1,
+        "dfWeight": 0,
+        "weights": {
+          "opposition": 0.7,
+          "collocation": 0,
+          "dispersion": 0.12,
+          "lemma": 0.04,
+          "position": 0.12
+        },
+        "saturation": 1,
+        "correlation": 0,
+        "interaction": 0.75,
+        "oppositionPrior": 0.5,
+        "conceptualWeight": 1,
+        "complementaryWeight": 0.3,
+        "window": 12,
+        "recurrence": 4,
+        "order": 1,
+        "shape": 0.35,
+        "collocationPrior": 1.5,
+        "independence": 0.8,
+        "clusterGap": 0.15,
+        "contextWeight": 0.5,
+        "uniformity": 0,
+        "dispersionPrior": 1,
+        "lemmaPrior": 0,
+        "edge": 0.18,
+        "edgePrior": 3,
+        "bothEnds": 0
+      },
+      "metrics": [
+        {
+          "objective": 0.49554392119002705,
+          "recall10": 0.5833333333333334,
+          "recall20": 0.8333333333333334,
+          "recall30": 1,
+          "rankUtility": 0.37427814818776833,
+          "pairUtility": 0.22436748907722837,
+          "order": 0.3911764705882353,
+          "drift": 0.09785735525532535,
+          "meanRank": 11.25,
+          "medianRank": 9.5,
+          "pairsTop10": 0,
+          "pairsTop20": 0.5,
+          "pairsTop30": 1
+        },
+        {
+          "objective": 0.40036430968718645,
+          "recall10": 0.3333333333333333,
+          "recall20": 0.6,
+          "recall30": 0.6666666666666666,
+          "rankUtility": 0.3292504748018396,
+          "pairUtility": 0.2316729741795987,
+          "order": 0.7305882352941176,
+          "drift": 0.2936625229961797,
+          "meanRank": 23.6,
+          "medianRank": 16,
+          "pairsTop10": 0.2,
+          "pairsTop20": 0.6,
+          "pairsTop30": 0.6
+        },
+        {
+          "objective": 0.5022683462746969,
+          "recall10": 0.5,
+          "recall20": 0.7857142857142857,
+          "recall30": 1,
+          "rankUtility": 0.33025390222781403,
+          "pairUtility": 0.38685280723454163,
+          "order": 0.5753246753246753,
+          "drift": 0.06333244816802208,
+          "meanRank": 12.357142857142858,
+          "medianRank": 10,
+          "pairsTop10": 1,
+          "pairsTop20": 1,
+          "pairsTop30": 1
+        },
+        {
+          "objective": 0.7185321002422803,
+          "recall10": 0.875,
+          "recall20": 1,
+          "recall30": 1,
+          "rankUtility": 0.4774191347582416,
+          "pairUtility": null,
+          "order": 0.7714285714285712,
+          "drift": 0.19970044946596355,
+          "meanRank": 6.375,
+          "medianRank": 6,
+          "pairsTop10": null,
+          "pairsTop20": null,
+          "pairsTop30": null
+        }
+      ]
+    },
+    "hybrid": {
+      "parameters": {
+        "family": "hybrid",
+        "corpusWords": 88000,
+        "expectedFloor": 0.005,
+        "liftCap": 3.5,
+        "liftPower": 0.75,
+        "volumeScale": 10,
+        "volumePower": 0.55,
+        "dfWeight": 0,
+        "weights": {
+          "opposition": 0.45,
+          "collocation": 0.25,
+          "dispersion": 0.12,
+          "lemma": 0.04,
+          "position": 0.25
+        },
+        "saturation": 1.5,
+        "correlation": 0.25,
+        "interaction": 0.5,
+        "oppositionPrior": 2,
+        "conceptualWeight": 0.3,
+        "complementaryWeight": 0.8,
+        "window": 12,
+        "recurrence": 5,
+        "order": 0.35,
+        "shape": 0,
+        "collocationPrior": 3,
+        "independence": 0.4,
+        "clusterGap": 0.03,
+        "contextWeight": 0.25,
+        "uniformity": 0.7,
+        "dispersionPrior": 6,
+        "lemmaPrior": 12,
+        "edge": 0.12,
+        "edgePrior": 6,
+        "bothEnds": 0
+      },
+      "metrics": [
+        {
+          "objective": 0.45705429356851,
+          "recall10": 0.5833333333333334,
+          "recall20": 0.75,
+          "recall30": 0.9166666666666666,
+          "rankUtility": 0.35026502222051953,
+          "pairUtility": 0.20438234132698369,
+          "order": 0.36666666666666664,
+          "drift": 0.2572496414877202,
+          "meanRank": 13.166666666666666,
+          "medianRank": 9.5,
+          "pairsTop10": 0,
+          "pairsTop20": 0,
+          "pairsTop30": 0.5
+        },
+        {
+          "objective": 0.394883292972736,
+          "recall10": 0.3333333333333333,
+          "recall20": 0.5333333333333333,
+          "recall30": 0.7333333333333333,
+          "rankUtility": 0.32926312636400407,
+          "pairUtility": 0.24198956328951587,
+          "order": 0.7394117647058823,
+          "drift": 0.3986349110402878,
+          "meanRank": 22.4,
+          "medianRank": 20,
+          "pairsTop10": 0.2,
+          "pairsTop20": 0.4,
+          "pairsTop30": 0.8
+        },
+        {
+          "objective": 0.536002787911446,
+          "recall10": 0.5714285714285714,
+          "recall20": 0.8571428571428571,
+          "recall30": 1,
+          "rankUtility": 0.3362385530561893,
+          "pairUtility": 0.5,
+          "order": 0.5818181818181817,
+          "drift": 0.24010761965791183,
+          "meanRank": 11.428571428571429,
+          "medianRank": 9.5,
+          "pairsTop10": 1,
+          "pairsTop20": 1,
+          "pairsTop30": 1
+        },
+        {
+          "objective": 0.7037717583899026,
+          "recall10": 0.875,
+          "recall20": 1,
+          "recall30": 1,
+          "rankUtility": 0.4823719514553964,
+          "pairUtility": null,
+          "order": 0.7142857142857142,
+          "drift": 0.401241407212776,
+          "meanRank": 6,
+          "medianRank": 4.5,
+          "pairsTop10": null,
+          "pairsTop20": null,
+          "pairsTop30": null
+        }
+      ]
+    },
+    "lexical": {
+      "parameters": {
+        "family": "additive",
+        "corpusWords": 88000,
+        "expectedFloor": 0.0001,
+        "liftCap": 3.5,
+        "liftPower": 1.25,
+        "volumeScale": 10,
+        "volumePower": 1,
+        "dfWeight": 0.08,
+        "weights": {
+          "opposition": 0,
+          "collocation": 0,
+          "dispersion": 0,
+          "lemma": 0,
+          "position": 0
+        },
+        "saturation": 0.65,
+        "correlation": 0,
+        "interaction": 0.5,
+        "oppositionPrior": 4,
+        "conceptualWeight": 0.3,
+        "complementaryWeight": 0.8,
+        "window": 2,
+        "recurrence": 5,
+        "order": 1,
+        "shape": 0.35,
+        "collocationPrior": 0.5,
+        "independence": 0.4,
+        "clusterGap": 0.08,
+        "contextWeight": 0.5,
+        "uniformity": 0.7,
+        "dispersionPrior": 3,
+        "lemmaPrior": 6,
+        "edge": 0.25,
+        "edgePrior": 3,
+        "bothEnds": 0.65
+      },
+      "metrics": [
+        {
+          "objective": 0.4616705176061111,
+          "recall10": 0.5833333333333334,
+          "recall20": 0.75,
+          "recall30": 0.9166666666666666,
+          "rankUtility": 0.36075305098956545,
+          "pairUtility": 0.19624962184968892,
+          "order": 0.36764705882352944,
+          "drift": 0.21590398800086108,
+          "meanRank": 13.75,
+          "medianRank": 9.5,
+          "pairsTop10": 0,
+          "pairsTop20": 0,
+          "pairsTop30": 0.5
+        },
+        {
+          "objective": 0.38527312816051595,
+          "recall10": 0.3333333333333333,
+          "recall20": 0.4666666666666667,
+          "recall30": 0.7333333333333333,
+          "rankUtility": 0.3258881552072573,
+          "pairUtility": 0.23328289913316672,
+          "order": 0.7347058823529411,
+          "drift": 0.37168165201253145,
+          "meanRank": 22.866666666666667,
+          "medianRank": 23,
+          "pairsTop10": 0.2,
+          "pairsTop20": 0.2,
+          "pairsTop30": 0.8
+        },
+        {
+          "objective": 0.5171111730612556,
+          "recall10": 0.5714285714285714,
+          "recall20": 0.8571428571428571,
+          "recall30": 1,
+          "rankUtility": 0.33766676110210003,
+          "pairUtility": 0.3562071871080222,
+          "order": 0.5681818181818181,
+          "drift": 0.16928620703443475,
+          "meanRank": 11.142857142857142,
+          "medianRank": 9.5,
+          "pairsTop10": 1,
+          "pairsTop20": 1,
+          "pairsTop30": 1
+        },
+        {
+          "objective": 0.709496198364768,
+          "recall10": 0.875,
+          "recall20": 1,
+          "recall30": 1,
+          "rankUtility": 0.47970691763473544,
+          "pairUtility": null,
+          "order": 0.7476190476190476,
+          "drift": 0.3432366429178684,
+          "meanRank": 5.875,
+          "medianRank": 5.5,
+          "pairsTop10": null,
+          "pairsTop20": null,
+          "pairsTop30": null
+        }
+      ]
+    }
+  },
+  "selection": {
+    "selected": "lexical",
+    "comparisons": [
+      {
+        "family": "lexical",
+        "objective": 0.5019686517994044
+      },
+      {
+        "family": "additive",
+        "objective": 0.5010786046796106
+      },
+      {
+        "family": "hybrid",
+        "objective": 0.49370824443714334
+      },
+      {
+        "family": "multiplicative",
+        "objective": 0.4739489758602545
+      }
+    ]
+  },
+  "folds": [
+    {
+      "surah": 10,
+      "training": [
+        14,
+        3,
+        57
+      ],
+      "selection": {
+        "selected": "additive",
+        "comparisons": [
+          {
+            "family": "additive",
+            "objective": 0.517199708269818
+          },
+          {
+            "family": "lexical",
+            "objective": 0.5037926316664647
+          },
+          {
+            "family": "multiplicative",
+            "objective": 0.4925540444361886
+          },
+          {
+            "family": "hybrid",
+            "objective": 0.4890030658553061
+          }
+        ]
+      },
+      "parameters": {
+        "family": "additive",
+        "corpusWords": 80000,
+        "expectedFloor": 0.0001,
+        "liftCap": 3.5,
+        "liftPower": 1.25,
+        "volumeScale": 20,
+        "volumePower": 1,
+        "dfWeight": 0.08,
+        "weights": {
+          "opposition": 0,
+          "collocation": 0,
+          "dispersion": 0.04,
+          "lemma": 0,
+          "position": 0
+        },
+        "saturation": 1.5,
+        "correlation": 0,
+        "interaction": 0.75,
+        "oppositionPrior": 1,
+        "conceptualWeight": 0.8,
+        "complementaryWeight": 0.8,
+        "window": 1,
+        "recurrence": 2,
+        "order": 0.7,
+        "shape": 0.35,
+        "collocationPrior": 1.5,
+        "independence": 0.4,
+        "clusterGap": 0.08,
+        "contextWeight": 0.75,
+        "uniformity": 0,
+        "dispersionPrior": 0,
+        "lemmaPrior": 6,
+        "edge": 0.12,
+        "edgePrior": 3,
+        "bothEnds": 0.65
+      },
+      "baseline": {
+        "objective": 0.45388332629007755,
+        "recall10": 0.5,
+        "recall20": 0.75,
+        "recall30": 0.9166666666666666,
+        "rankUtility": 0.35622843651746255,
+        "pairUtility": 0.19861072535388852,
+        "order": 0.3607843137254902,
+        "drift": 0,
+        "meanRank": 13.416666666666666,
+        "medianRank": 10.5,
+        "pairsTop10": 0,
+        "pairsTop20": 0,
+        "pairsTop30": 0.5
+      },
+      "heldOut": {
+        "objective": 0.45550109894133933,
+        "recall10": 0.5833333333333334,
+        "recall20": 0.75,
+        "recall30": 0.8333333333333334,
+        "rankUtility": 0.35135483330323597,
+        "pairUtility": 0.20432785220615246,
+        "order": 0.37058823529411766,
+        "drift": 0.1702885481692249,
+        "meanRank": 13.5,
+        "medianRank": 9.5,
+        "pairsTop10": 0,
+        "pairsTop20": 0,
+        "pairsTop30": 0.5
+      },
+      "augmentedFamily": "additive",
+      "augmented": {
+        "objective": 0.45550109894133933,
+        "recall10": 0.5833333333333334,
+        "recall20": 0.75,
+        "recall30": 0.8333333333333334,
+        "rankUtility": 0.35135483330323597,
+        "pairUtility": 0.20432785220615246,
+        "order": 0.37058823529411766,
+        "drift": 0.1702885481692249,
+        "meanRank": 13.5,
+        "medianRank": 9.5,
+        "pairsTop10": 0,
+        "pairsTop20": 0,
+        "pairsTop30": 0.5
+      },
+      "augmentedParameters": {
+        "family": "additive",
+        "corpusWords": 80000,
+        "expectedFloor": 0.0001,
+        "liftCap": 3.5,
+        "liftPower": 1.25,
+        "volumeScale": 20,
+        "volumePower": 1,
+        "dfWeight": 0.08,
+        "weights": {
+          "opposition": 0,
+          "collocation": 0,
+          "dispersion": 0.04,
+          "lemma": 0,
+          "position": 0
+        },
+        "saturation": 1.5,
+        "correlation": 0,
+        "interaction": 0.75,
+        "oppositionPrior": 1,
+        "conceptualWeight": 0.8,
+        "complementaryWeight": 0.8,
+        "window": 1,
+        "recurrence": 2,
+        "order": 0.7,
+        "shape": 0.35,
+        "collocationPrior": 1.5,
+        "independence": 0.4,
+        "clusterGap": 0.08,
+        "contextWeight": 0.75,
+        "uniformity": 0,
+        "dispersionPrior": 0,
+        "lemmaPrior": 6,
+        "edge": 0.12,
+        "edgePrior": 3,
+        "bothEnds": 0.65
+      },
+      "byFamily": {
+        "additive": {
+          "objective": 0.45550109894133933,
+          "recall10": 0.5833333333333334,
+          "recall20": 0.75,
+          "recall30": 0.8333333333333334,
+          "rankUtility": 0.35135483330323597,
+          "pairUtility": 0.20432785220615246,
+          "order": 0.37058823529411766,
+          "drift": 0.1702885481692249,
+          "meanRank": 13.5,
+          "medianRank": 9.5,
+          "pairsTop10": 0,
+          "pairsTop20": 0,
+          "pairsTop30": 0.5
+        },
+        "multiplicative": {
+          "objective": 0.3699893570559732,
+          "recall10": 0.3333333333333333,
+          "recall20": 0.6666666666666666,
+          "recall30": 0.8333333333333334,
+          "rankUtility": 0.33109542417256715,
+          "pairUtility": 0.1904252326907644,
+          "order": 0.3313725490196079,
+          "drift": 0.4185682908666821,
+          "meanRank": 17.5,
+          "medianRank": 16.5,
+          "pairsTop10": 0,
+          "pairsTop20": 0,
+          "pairsTop30": 0
+        },
+        "hybrid": {
+          "objective": 0.44957611533270675,
+          "recall10": 0.5833333333333334,
+          "recall20": 0.75,
+          "recall30": 0.8333333333333334,
+          "rankUtility": 0.34945514051963283,
+          "pairUtility": 0.20186816073721164,
+          "order": 0.3656862745098039,
+          "drift": 0.25830737488120503,
+          "meanRank": 13.5,
+          "medianRank": 9.5,
+          "pairsTop10": 0,
+          "pairsTop20": 0,
+          "pairsTop30": 0.5
+        },
+        "lexical": {
+          "objective": 0.4555426529263331,
+          "recall10": 0.5833333333333334,
+          "recall20": 0.75,
+          "recall30": 0.9166666666666666,
+          "rankUtility": 0.34921423754278547,
+          "pairUtility": 0.19928300505164143,
+          "order": 0.3598039215686274,
+          "drift": 0.25110346256501415,
+          "meanRank": 13.583333333333334,
+          "medianRank": 9.5,
+          "pairsTop10": 0,
+          "pairsTop20": 0,
+          "pairsTop30": 0.5
+        }
+      }
+    },
+    {
+      "surah": 14,
+      "training": [
+        10,
+        3,
+        57
+      ],
+      "selection": {
+        "selected": "multiplicative",
+        "comparisons": [
+          {
+            "family": "multiplicative",
+            "objective": 0.5289772517869525
+          },
+          {
+            "family": "lexical",
+            "objective": 0.5274990047173159
+          },
+          {
+            "family": "additive",
+            "objective": 0.5123677656625442
+          },
+          {
+            "family": "hybrid",
+            "objective": 0.5085083562799556
+          }
+        ]
+      },
+      "parameters": {
+        "family": "multiplicative",
+        "corpusWords": 72000,
+        "expectedFloor": 0.03,
+        "liftCap": 5,
+        "liftPower": 0.75,
+        "volumeScale": 45,
+        "volumePower": 0.8,
+        "dfWeight": 0,
+        "weights": {
+          "opposition": 1,
+          "collocation": 0,
+          "dispersion": 0,
+          "lemma": 0,
+          "position": 0
+        },
+        "saturation": 1,
+        "correlation": 0.5,
+        "interaction": 0.5,
+        "oppositionPrior": 0.5,
+        "conceptualWeight": 1,
+        "complementaryWeight": 0.3,
+        "window": 12,
+        "recurrence": 3,
+        "order": 0.35,
+        "shape": 0,
+        "collocationPrior": 3,
+        "independence": 0,
+        "clusterGap": 0.08,
+        "contextWeight": 0.75,
+        "uniformity": 0,
+        "dispersionPrior": 6,
+        "lemmaPrior": 2,
+        "edge": 0.05,
+        "edgePrior": 0,
+        "bothEnds": 0
+      },
+      "baseline": {
+        "objective": 0.3718663863542132,
+        "recall10": 0.26666666666666666,
+        "recall20": 0.4666666666666667,
+        "recall30": 0.6666666666666666,
+        "rankUtility": 0.3031761344913511,
+        "pairUtility": 0.21705773900578543,
+        "order": 0.7052941176470588,
+        "drift": 0,
+        "meanRank": 25.333333333333332,
+        "medianRank": 24,
+        "pairsTop10": 0,
+        "pairsTop20": 0.4,
+        "pairsTop30": 0.6
+      },
+      "heldOut": {
+        "objective": 0.37826514531681443,
+        "recall10": 0.3333333333333333,
+        "recall20": 0.5333333333333333,
+        "recall30": 0.6,
+        "rankUtility": 0.31392491754844654,
+        "pairUtility": 0.2329699609086378,
+        "order": 0.7429411764705882,
+        "drift": 0.39029708550326003,
+        "meanRank": 25.333333333333332,
+        "medianRank": 20,
+        "pairsTop10": 0.2,
+        "pairsTop20": 0.4,
+        "pairsTop30": 0.6
+      },
+      "augmentedFamily": "multiplicative",
+      "augmented": {
+        "objective": 0.37826514531681443,
+        "recall10": 0.3333333333333333,
+        "recall20": 0.5333333333333333,
+        "recall30": 0.6,
+        "rankUtility": 0.31392491754844654,
+        "pairUtility": 0.2329699609086378,
+        "order": 0.7429411764705882,
+        "drift": 0.39029708550326003,
+        "meanRank": 25.333333333333332,
+        "medianRank": 20,
+        "pairsTop10": 0.2,
+        "pairsTop20": 0.4,
+        "pairsTop30": 0.6
+      },
+      "augmentedParameters": {
+        "family": "multiplicative",
+        "corpusWords": 72000,
+        "expectedFloor": 0.03,
+        "liftCap": 5,
+        "liftPower": 0.75,
+        "volumeScale": 45,
+        "volumePower": 0.8,
+        "dfWeight": 0,
+        "weights": {
+          "opposition": 1,
+          "collocation": 0,
+          "dispersion": 0,
+          "lemma": 0,
+          "position": 0
+        },
+        "saturation": 1,
+        "correlation": 0.5,
+        "interaction": 0.5,
+        "oppositionPrior": 0.5,
+        "conceptualWeight": 1,
+        "complementaryWeight": 0.3,
+        "window": 12,
+        "recurrence": 3,
+        "order": 0.35,
+        "shape": 0,
+        "collocationPrior": 3,
+        "independence": 0,
+        "clusterGap": 0.08,
+        "contextWeight": 0.75,
+        "uniformity": 0,
+        "dispersionPrior": 6,
+        "lemmaPrior": 2,
+        "edge": 0.05,
+        "edgePrior": 0,
+        "bothEnds": 0
+      },
+      "byFamily": {
+        "additive": {
+          "objective": 0.37003384833731645,
+          "recall10": 0.26666666666666666,
+          "recall20": 0.5333333333333333,
+          "recall30": 0.6666666666666666,
+          "rankUtility": 0.31334825036631286,
+          "pairUtility": 0.22021190497235574,
+          "order": 0.7235294117647058,
+          "drift": 0.3137886575976727,
+          "meanRank": 25.533333333333335,
+          "medianRank": 19,
+          "pairsTop10": 0,
+          "pairsTop20": 0.4,
+          "pairsTop30": 0.6
+        },
+        "multiplicative": {
+          "objective": 0.37826514531681443,
+          "recall10": 0.3333333333333333,
+          "recall20": 0.5333333333333333,
+          "recall30": 0.6,
+          "rankUtility": 0.31392491754844654,
+          "pairUtility": 0.2329699609086378,
+          "order": 0.7429411764705882,
+          "drift": 0.39029708550326003,
+          "meanRank": 25.333333333333332,
+          "medianRank": 20,
+          "pairsTop10": 0.2,
+          "pairsTop20": 0.4,
+          "pairsTop30": 0.6
+        },
+        "hybrid": {
+          "objective": 0.3737171781724708,
+          "recall10": 0.3333333333333333,
+          "recall20": 0.5333333333333333,
+          "recall30": 0.6,
+          "rankUtility": 0.3127647084944535,
+          "pairUtility": 0.22511577524621132,
+          "order": 0.6829411764705882,
+          "drift": 0.3295724080249022,
+          "meanRank": 25.666666666666668,
+          "medianRank": 20,
+          "pairsTop10": 0.2,
+          "pairsTop20": 0.6,
+          "pairsTop30": 0.6
+        },
+        "lexical": {
+          "objective": 0.3634485065752064,
+          "recall10": 0.26666666666666666,
+          "recall20": 0.4,
+          "recall30": 0.6666666666666666,
+          "rankUtility": 0.31441286443702077,
+          "pairUtility": 0.22511341883709557,
+          "order": 0.7388235294117647,
+          "drift": 0.17824056822316536,
+          "meanRank": 24.133333333333333,
+          "medianRank": 24,
+          "pairsTop10": 0.2,
+          "pairsTop20": 0.2,
+          "pairsTop30": 0.6
+        }
+      }
+    },
+    {
+      "surah": 3,
+      "training": [
+        10,
+        14,
+        57
+      ],
+      "selection": {
+        "selected": "lexical",
+        "comparisons": [
+          {
+            "family": "lexical",
+            "objective": 0.5014822601270422
+          },
+          {
+            "family": "additive",
+            "objective": 0.4993758892112156
+          },
+          {
+            "family": "multiplicative",
+            "objective": 0.4823425596269543
+          },
+          {
+            "family": "hybrid",
+            "objective": 0.4516657497919705
+          }
+        ]
+      },
+      "parameters": {
+        "family": "additive",
+        "corpusWords": 77429,
+        "expectedFloor": 0.0001,
+        "liftCap": 3.5,
+        "liftPower": 1.25,
+        "volumeScale": 32,
+        "volumePower": 1,
+        "dfWeight": 0.08,
+        "weights": {
+          "opposition": 0,
+          "collocation": 0,
+          "dispersion": 0,
+          "lemma": 0,
+          "position": 0
+        },
+        "saturation": 1,
+        "correlation": 0,
+        "interaction": 0.75,
+        "oppositionPrior": 2,
+        "conceptualWeight": 0.3,
+        "complementaryWeight": 0.55,
+        "window": 5,
+        "recurrence": 2,
+        "order": 1,
+        "shape": 0,
+        "collocationPrior": 3,
+        "independence": 0.4,
+        "clusterGap": 0.08,
+        "contextWeight": 0.5,
+        "uniformity": 0.7,
+        "dispersionPrior": 1,
+        "lemmaPrior": 6,
+        "edge": 0.12,
+        "edgePrior": 1,
+        "bothEnds": 0.65
+      },
+      "baseline": {
+        "objective": 0.5030090808177992,
+        "recall10": 0.5,
+        "recall20": 0.7857142857142857,
+        "recall30": 1,
+        "rankUtility": 0.33107629728656324,
+        "pairUtility": 0.3562071871080222,
+        "order": 0.5941558441558441,
+        "drift": 0,
+        "meanRank": 11.928571428571429,
+        "medianRank": 10.5,
+        "pairsTop10": 1,
+        "pairsTop20": 1,
+        "pairsTop30": 1
+      },
+      "heldOut": {
+        "objective": 0.5073608794220553,
+        "recall10": 0.5,
+        "recall20": 0.8571428571428571,
+        "recall30": 1,
+        "rankUtility": 0.3308355709823109,
+        "pairUtility": 0.3562071871080222,
+        "order": 0.5681818181818179,
+        "drift": 0.030759463265629172,
+        "meanRank": 11.857142857142858,
+        "medianRank": 11,
+        "pairsTop10": 1,
+        "pairsTop20": 1,
+        "pairsTop30": 1
+      },
+      "augmentedFamily": "additive",
+      "augmented": {
+        "objective": 0.5002748112001573,
+        "recall10": 0.5,
+        "recall20": 0.7857142857142857,
+        "recall30": 1,
+        "rankUtility": 0.3309907152202363,
+        "pairUtility": 0.3562071871080222,
+        "order": 0.5831168831168831,
+        "drift": 0.03200839581062698,
+        "meanRank": 12.071428571428571,
+        "medianRank": 10.5,
+        "pairsTop10": 1,
+        "pairsTop20": 1,
+        "pairsTop30": 1
+      },
+      "augmentedParameters": {
+        "family": "additive",
+        "corpusWords": 80000,
+        "expectedFloor": 0.0001,
+        "liftCap": 5,
+        "liftPower": 1,
+        "volumeScale": 20,
+        "volumePower": 1,
+        "dfWeight": 0,
+        "weights": {
+          "opposition": 0.25,
+          "collocation": 0,
+          "dispersion": 0,
+          "lemma": 0,
+          "position": 0
+        },
+        "saturation": 1,
+        "correlation": 0,
+        "interaction": 0.5,
+        "oppositionPrior": 1,
+        "conceptualWeight": 0.8,
+        "complementaryWeight": 0.55,
+        "window": 5,
+        "recurrence": 2,
+        "order": 0.7,
+        "shape": 0.35,
+        "collocationPrior": 1.5,
+        "independence": 0.4,
+        "clusterGap": 0.08,
+        "contextWeight": 0.5,
+        "uniformity": 0.35,
+        "dispersionPrior": 1,
+        "lemmaPrior": 6,
+        "edge": 0.12,
+        "edgePrior": 1,
+        "bothEnds": 0.65
+      },
+      "byFamily": {
+        "additive": {
+          "objective": 0.5002748112001573,
+          "recall10": 0.5,
+          "recall20": 0.7857142857142857,
+          "recall30": 1,
+          "rankUtility": 0.3309907152202363,
+          "pairUtility": 0.3562071871080222,
+          "order": 0.5831168831168831,
+          "drift": 0.03200839581062698,
+          "meanRank": 12.071428571428571,
+          "medianRank": 10.5,
+          "pairsTop10": 1,
+          "pairsTop20": 1,
+          "pairsTop30": 1
+        },
+        "multiplicative": {
+          "objective": 0.4711937364997985,
+          "recall10": 0.5,
+          "recall20": 0.7857142857142857,
+          "recall30": 0.8571428571428571,
+          "rankUtility": 0.36000319709372697,
+          "pairUtility": 0.2890648263178879,
+          "order": 0.5305194805194806,
+          "drift": 0.2815239467956012,
+          "meanRank": 14.214285714285714,
+          "medianRank": 11.5,
+          "pairsTop10": 1,
+          "pairsTop20": 1,
+          "pairsTop30": 1
+        },
+        "hybrid": {
+          "objective": 0.4799104659211808,
+          "recall10": 0.5,
+          "recall20": 0.7857142857142857,
+          "recall30": 0.9285714285714286,
+          "rankUtility": 0.35424930628990103,
+          "pairUtility": 0.2890648263178879,
+          "order": 0.5681818181818183,
+          "drift": 0.25652251235156365,
+          "meanRank": 13.928571428571429,
+          "medianRank": 12,
+          "pairsTop10": 1,
+          "pairsTop20": 1,
+          "pairsTop30": 1
+        },
+        "lexical": {
+          "objective": 0.5073608794220553,
+          "recall10": 0.5,
+          "recall20": 0.8571428571428571,
+          "recall30": 1,
+          "rankUtility": 0.3308355709823109,
+          "pairUtility": 0.3562071871080222,
+          "order": 0.5681818181818179,
+          "drift": 0.030759463265629172,
+          "meanRank": 11.857142857142858,
+          "medianRank": 11,
+          "pairsTop10": 1,
+          "pairsTop20": 1,
+          "pairsTop30": 1
+        }
+      }
+    },
+    {
+      "surah": 57,
+      "training": [
+        10,
+        14,
+        3
+      ],
+      "selection": {
+        "selected": "lexical",
+        "comparisons": [
+          {
+            "family": "lexical",
+            "objective": 0.45225622987268727
+          },
+          {
+            "family": "additive",
+            "objective": 0.41543533194070803
+          },
+          {
+            "family": "hybrid",
+            "objective": 0.4030949977444635
+          },
+          {
+            "family": "multiplicative",
+            "objective": 0.393637561881432
+          }
+        ]
+      },
+      "parameters": {
+        "family": "additive",
+        "corpusWords": 77429,
+        "expectedFloor": 0.005,
+        "liftCap": 3.5,
+        "liftPower": 1.25,
+        "volumeScale": 10,
+        "volumePower": 1.2,
+        "dfWeight": 0.08,
+        "weights": {
+          "opposition": 0,
+          "collocation": 0,
+          "dispersion": 0,
+          "lemma": 0,
+          "position": 0
+        },
+        "saturation": 0.35,
+        "correlation": 0,
+        "interaction": 0.5,
+        "oppositionPrior": 4,
+        "conceptualWeight": 0.3,
+        "complementaryWeight": 1,
+        "window": 12,
+        "recurrence": 4,
+        "order": 0,
+        "shape": 0,
+        "collocationPrior": 0.5,
+        "independence": 0.4,
+        "clusterGap": 0.25,
+        "contextWeight": 0,
+        "uniformity": 0.35,
+        "dispersionPrior": 3,
+        "lemmaPrior": 6,
+        "edge": 0.18,
+        "edgePrior": 1,
+        "bothEnds": 0.35
+      },
+      "baseline": {
+        "objective": 0.7211393872439109,
+        "recall10": 0.875,
+        "recall20": 1,
+        "recall30": 1,
+        "rankUtility": 0.4683453145991578,
+        "pairUtility": null,
+        "order": 0.7404761904761906,
+        "drift": 0,
+        "meanRank": 6.375,
+        "medianRank": 6.5,
+        "pairsTop10": null,
+        "pairsTop20": null,
+        "pairsTop30": null
+      },
+      "heldOut": {
+        "objective": 0.6815225682740228,
+        "recall10": 0.75,
+        "recall20": 1,
+        "recall30": 1,
+        "rankUtility": 0.4580556293346133,
+        "pairUtility": null,
+        "order": 0.7547619047619047,
+        "drift": 0.15297594612672305,
+        "meanRank": 6.25,
+        "medianRank": 5.5,
+        "pairsTop10": null,
+        "pairsTop20": null,
+        "pairsTop30": null
+      },
+      "augmentedFamily": "additive",
+      "augmented": {
+        "objective": 0.6785046602396295,
+        "recall10": 0.75,
+        "recall20": 1,
+        "recall30": 1,
+        "rankUtility": 0.48010072195550463,
+        "pairUtility": null,
+        "order": 0.7714285714285712,
+        "drift": 0.43409761467290864,
+        "meanRank": 6.625,
+        "medianRank": 4.5,
+        "pairsTop10": null,
+        "pairsTop20": null,
+        "pairsTop30": null
+      },
+      "augmentedParameters": {
+        "family": "additive",
+        "corpusWords": 88000,
+        "expectedFloor": 0.005,
+        "liftCap": 3.5,
+        "liftPower": 1.25,
+        "volumeScale": 10,
+        "volumePower": 0.8,
+        "dfWeight": 0.08,
+        "weights": {
+          "opposition": 1,
+          "collocation": 0.04,
+          "dispersion": 0.12,
+          "lemma": 0.25,
+          "position": 0.04
+        },
+        "saturation": 1,
+        "correlation": 0,
+        "interaction": 0.5,
+        "oppositionPrior": 0.5,
+        "conceptualWeight": 1,
+        "complementaryWeight": 0.3,
+        "window": 5,
+        "recurrence": 2,
+        "order": 0.7,
+        "shape": 0,
+        "collocationPrior": 3,
+        "independence": 0.8,
+        "clusterGap": 0.15,
+        "contextWeight": 0.5,
+        "uniformity": 0.7,
+        "dispersionPrior": 6,
+        "lemmaPrior": 12,
+        "edge": 0.12,
+        "edgePrior": 0,
+        "bothEnds": 0
+      },
+      "byFamily": {
+        "additive": {
+          "objective": 0.6785046602396295,
+          "recall10": 0.75,
+          "recall20": 1,
+          "recall30": 1,
+          "rankUtility": 0.48010072195550463,
+          "pairUtility": null,
+          "order": 0.7714285714285712,
+          "drift": 0.43409761467290864,
+          "meanRank": 6.625,
+          "medianRank": 4.5,
+          "pairsTop10": null,
+          "pairsTop20": null,
+          "pairsTop30": null
+        },
+        "multiplicative": {
+          "objective": 0.6763476645684319,
+          "recall10": 0.75,
+          "recall20": 1,
+          "recall30": 1,
+          "rankUtility": 0.4716272333266699,
+          "pairUtility": null,
+          "order": 0.7833333333333334,
+          "drift": 0.43546706151766434,
+          "meanRank": 7.25,
+          "medianRank": 5,
+          "pairsTop10": null,
+          "pairsTop20": null,
+          "pairsTop30": null
+        },
+        "hybrid": {
+          "objective": 0.6716292183222149,
+          "recall10": 0.75,
+          "recall20": 1,
+          "recall30": 1,
+          "rankUtility": 0.46479354129092953,
+          "pairUtility": null,
+          "order": 0.7785714285714287,
+          "drift": 0.46235404082554254,
+          "meanRank": 7.5,
+          "medianRank": 5.5,
+          "pairsTop10": null,
+          "pairsTop20": null,
+          "pairsTop30": null
+        },
+        "lexical": {
+          "objective": 0.6815225682740228,
+          "recall10": 0.75,
+          "recall20": 1,
+          "recall30": 1,
+          "rankUtility": 0.4580556293346133,
+          "pairUtility": null,
+          "order": 0.7547619047619047,
+          "drift": 0.15297594612672305,
+          "meanRank": 6.25,
+          "medianRank": 5.5,
+          "pairsTop10": null,
+          "pairsTop20": null,
+          "pairsTop30": null
+        }
+      }
+    }
+  ],
+  "ablations": [
+    {
+      "component": "opposition",
+      "fixed": {
+        "parameters": {
+          "family": "additive",
+          "corpusWords": 80000,
+          "expectedFloor": 0.0001,
+          "liftCap": 5,
+          "liftPower": 1,
+          "volumeScale": 20,
+          "volumePower": 1,
+          "dfWeight": 0,
+          "weights": {
+            "opposition": 0,
+            "collocation": 0,
+            "dispersion": 0,
+            "lemma": 0,
+            "position": 0
+          },
+          "saturation": 1,
+          "correlation": 0,
+          "interaction": 0.5,
+          "oppositionPrior": 1,
+          "conceptualWeight": 0.8,
+          "complementaryWeight": 0.55,
+          "window": 5,
+          "recurrence": 2,
+          "order": 0.7,
+          "shape": 0.35,
+          "collocationPrior": 1.5,
+          "independence": 0.4,
+          "clusterGap": 0.08,
+          "contextWeight": 0.5,
+          "uniformity": 0.35,
+          "dispersionPrior": 1,
+          "lemmaPrior": 6,
+          "edge": 0.12,
+          "edgePrior": 1,
+          "bothEnds": 0.65
+        },
+        "metrics": [
+          {
+            "objective": 0.45388332629007755,
+            "recall10": 0.5,
+            "recall20": 0.75,
+            "recall30": 0.9166666666666666,
+            "rankUtility": 0.35622843651746255,
+            "pairUtility": 0.19861072535388852,
+            "order": 0.3607843137254902,
+            "drift": 0,
+            "meanRank": 13.416666666666666,
+            "medianRank": 10.5,
+            "pairsTop10": 0,
+            "pairsTop20": 0,
+            "pairsTop30": 0.5
+          },
+          {
+            "objective": 0.3718663863542132,
+            "recall10": 0.26666666666666666,
+            "recall20": 0.4666666666666667,
+            "recall30": 0.6666666666666666,
+            "rankUtility": 0.3031761344913511,
+            "pairUtility": 0.21705773900578543,
+            "order": 0.7052941176470588,
+            "drift": 0,
+            "meanRank": 25.333333333333332,
+            "medianRank": 24,
+            "pairsTop10": 0,
+            "pairsTop20": 0.4,
+            "pairsTop30": 0.6
+          },
+          {
+            "objective": 0.5030090808177992,
+            "recall10": 0.5,
+            "recall20": 0.7857142857142857,
+            "recall30": 1,
+            "rankUtility": 0.33107629728656324,
+            "pairUtility": 0.3562071871080222,
+            "order": 0.5941558441558441,
+            "drift": 0,
+            "meanRank": 11.928571428571429,
+            "medianRank": 10.5,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          },
+          {
+            "objective": 0.7211393872439109,
+            "recall10": 0.875,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.4683453145991578,
+            "pairUtility": null,
+            "order": 0.7404761904761906,
+            "drift": 0,
+            "meanRank": 6.375,
+            "medianRank": 6.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          }
+        ]
+      },
+      "retuned": {
+        "parameters": {
+          "family": "additive",
+          "corpusWords": 80000,
+          "expectedFloor": 0.0001,
+          "liftCap": 3.5,
+          "liftPower": 1.25,
+          "volumeScale": 20,
+          "volumePower": 1,
+          "dfWeight": 0.08,
+          "weights": {
+            "opposition": 0,
+            "collocation": 0,
+            "dispersion": 0.04,
+            "lemma": 0,
+            "position": 0
+          },
+          "saturation": 1.5,
+          "correlation": 0,
+          "interaction": 0.75,
+          "oppositionPrior": 1,
+          "conceptualWeight": 0.8,
+          "complementaryWeight": 0.8,
+          "window": 1,
+          "recurrence": 2,
+          "order": 0.7,
+          "shape": 0.35,
+          "collocationPrior": 1.5,
+          "independence": 0.4,
+          "clusterGap": 0.08,
+          "contextWeight": 0.75,
+          "uniformity": 0,
+          "dispersionPrior": 0,
+          "lemmaPrior": 6,
+          "edge": 0.12,
+          "edgePrior": 3,
+          "bothEnds": 0.65
+        },
+        "metrics": [
+          {
+            "objective": 0.45550109894133933,
+            "recall10": 0.5833333333333334,
+            "recall20": 0.75,
+            "recall30": 0.8333333333333334,
+            "rankUtility": 0.35135483330323597,
+            "pairUtility": 0.20432785220615246,
+            "order": 0.37058823529411766,
+            "drift": 0.1702885481692249,
+            "meanRank": 13.5,
+            "medianRank": 9.5,
+            "pairsTop10": 0,
+            "pairsTop20": 0,
+            "pairsTop30": 0.5
+          },
+          {
+            "objective": 0.39090315555143534,
+            "recall10": 0.3333333333333333,
+            "recall20": 0.4666666666666667,
+            "recall30": 0.7333333333333333,
+            "rankUtility": 0.3256806468202271,
+            "pairUtility": 0.23068554987562062,
+            "order": 0.7241176470588235,
+            "drift": 0.2286600271240593,
+            "meanRank": 22.4,
+            "medianRank": 23,
+            "pairsTop10": 0.2,
+            "pairsTop20": 0.2,
+            "pairsTop30": 0.8
+          },
+          {
+            "objective": 0.5225364579158561,
+            "recall10": 0.5714285714285714,
+            "recall20": 0.8571428571428571,
+            "recall30": 1,
+            "rankUtility": 0.33362305724006336,
+            "pairUtility": 0.3562071871080222,
+            "order": 0.5753246753246752,
+            "drift": 0.04676029719388186,
+            "meanRank": 11.5,
+            "medianRank": 9.5,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          },
+          {
+            "objective": 0.7267544009059426,
+            "recall10": 0.875,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.49053578638099704,
+            "pairUtility": null,
+            "order": 0.7690476190476192,
+            "drift": 0.13767167924846324,
+            "meanRank": 5.875,
+            "medianRank": 5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          }
+        ]
+      },
+      "heldOut": [
+        {
+          "surah": 10,
+          "fixed": {
+            "objective": 0.45550109894133933,
+            "recall10": 0.5833333333333334,
+            "recall20": 0.75,
+            "recall30": 0.8333333333333334,
+            "rankUtility": 0.35135483330323597,
+            "pairUtility": 0.20432785220615246,
+            "order": 0.37058823529411766,
+            "drift": 0.1702885481692249,
+            "meanRank": 13.5,
+            "medianRank": 9.5,
+            "pairsTop10": 0,
+            "pairsTop20": 0,
+            "pairsTop30": 0.5
+          },
+          "retuned": {
+            "objective": 0.45550109894133933,
+            "recall10": 0.5833333333333334,
+            "recall20": 0.75,
+            "recall30": 0.8333333333333334,
+            "rankUtility": 0.35135483330323597,
+            "pairUtility": 0.20432785220615246,
+            "order": 0.37058823529411766,
+            "drift": 0.1702885481692249,
+            "meanRank": 13.5,
+            "medianRank": 9.5,
+            "pairsTop10": 0,
+            "pairsTop20": 0,
+            "pairsTop30": 0.5
+          }
+        },
+        {
+          "surah": 14,
+          "fixed": {
+            "objective": 0.36427278191735324,
+            "recall10": 0.26666666666666666,
+            "recall20": 0.4666666666666667,
+            "recall30": 0.6666666666666666,
+            "rankUtility": 0.29526384164426706,
+            "pairUtility": 0.21568611700369597,
+            "order": 0.7094117647058823,
+            "drift": 0.10060646691899078,
+            "meanRank": 25.6,
+            "medianRank": 24,
+            "pairsTop10": 0,
+            "pairsTop20": 0.4,
+            "pairsTop30": 0.6
+          },
+          "retuned": {
+            "objective": 0.3639288461581929,
+            "recall10": 0.26666666666666666,
+            "recall20": 0.4,
+            "recall30": 0.6666666666666666,
+            "rankUtility": 0.3153814911285801,
+            "pairUtility": 0.22539721042322197,
+            "order": 0.7411764705882353,
+            "drift": 0.18097142051567328,
+            "meanRank": 23.866666666666667,
+            "medianRank": 24,
+            "pairsTop10": 0.2,
+            "pairsTop20": 0.2,
+            "pairsTop30": 0.6
+          }
+        },
+        {
+          "surah": 3,
+          "fixed": {
+            "objective": 0.5030090808177992,
+            "recall10": 0.5,
+            "recall20": 0.7857142857142857,
+            "recall30": 1,
+            "rankUtility": 0.33107629728656324,
+            "pairUtility": 0.3562071871080222,
+            "order": 0.5941558441558441,
+            "drift": 0,
+            "meanRank": 11.928571428571429,
+            "medianRank": 10.5,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          },
+          "retuned": {
+            "objective": 0.506908567587168,
+            "recall10": 0.5,
+            "recall20": 0.8571428571428571,
+            "recall30": 1,
+            "rankUtility": 0.3306451665708729,
+            "pairUtility": 0.3562071871080222,
+            "order": 0.5655844155844154,
+            "drift": 0.03327806388850374,
+            "meanRank": 11.928571428571429,
+            "medianRank": 11,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          }
+        },
+        {
+          "surah": 57,
+          "fixed": {
+            "objective": 0.7109436342783348,
+            "recall10": 0.875,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.48786838875431743,
+            "pairUtility": null,
+            "order": 0.7238095238095238,
+            "drift": 0.32547763078538605,
+            "meanRank": 5.625,
+            "medianRank": 4.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          },
+          "retuned": {
+            "objective": 0.6489976095053429,
+            "recall10": 0.75,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.40524058106519906,
+            "pairUtility": null,
+            "order": 0.75,
+            "drift": 0.3573231833712549,
+            "meanRank": 6.375,
+            "medianRank": 5.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          }
+        }
+      ],
+      "heldOutFixed": {
+        "objective": 0.5084316489887066,
+        "recall10": 0.55625,
+        "recall20": 0.7505952380952381,
+        "recall30": 0.875,
+        "rankUtility": 0.3663908402470959,
+        "pairUtility": 0.25874038543929023,
+        "order": 0.599491341991342,
+        "drift": 0.14909316146840043,
+        "meanRank": 14.163392857142858,
+        "medianRank": 12.125,
+        "pairsTop10": 0.3333333333333333,
+        "pairsTop20": 0.4666666666666666,
+        "pairsTop30": 0.7000000000000001
+      },
+      "heldOutRetuned": {
+        "objective": 0.4938340305480107,
+        "recall10": 0.525,
+        "recall20": 0.7517857142857143,
+        "recall30": 0.875,
+        "rankUtility": 0.35065551801697203,
+        "pairUtility": 0.2619774165791322,
+        "order": 0.6068372803666922,
+        "drift": 0.1854653039861642,
+        "meanRank": 13.917559523809524,
+        "medianRank": 12.5,
+        "pairsTop10": 0.39999999999999997,
+        "pairsTop20": 0.39999999999999997,
+        "pairsTop30": 0.7000000000000001
+      }
+    },
+    {
+      "component": "collocation",
+      "fixed": {
+        "parameters": {
+          "family": "additive",
+          "corpusWords": 80000,
+          "expectedFloor": 0.0001,
+          "liftCap": 5,
+          "liftPower": 1,
+          "volumeScale": 20,
+          "volumePower": 1,
+          "dfWeight": 0,
+          "weights": {
+            "opposition": 0.25,
+            "collocation": 0,
+            "dispersion": 0,
+            "lemma": 0,
+            "position": 0
+          },
+          "saturation": 1,
+          "correlation": 0,
+          "interaction": 0.5,
+          "oppositionPrior": 1,
+          "conceptualWeight": 0.8,
+          "complementaryWeight": 0.55,
+          "window": 5,
+          "recurrence": 2,
+          "order": 0.7,
+          "shape": 0.35,
+          "collocationPrior": 1.5,
+          "independence": 0.4,
+          "clusterGap": 0.08,
+          "contextWeight": 0.5,
+          "uniformity": 0.35,
+          "dispersionPrior": 1,
+          "lemmaPrior": 6,
+          "edge": 0.12,
+          "edgePrior": 1,
+          "bothEnds": 0.65
+        },
+        "metrics": [
+          {
+            "objective": 0.4932102302304845,
+            "recall10": 0.5833333333333334,
+            "recall20": 0.8333333333333334,
+            "recall30": 1,
+            "rankUtility": 0.37313787740243165,
+            "pairUtility": 0.22020815112515807,
+            "order": 0.3656862745098039,
+            "drift": 0.07309087293574812,
+            "meanRank": 11.583333333333334,
+            "medianRank": 9.5,
+            "pairsTop10": 0,
+            "pairsTop20": 0.5,
+            "pairsTop30": 1
+          },
+          {
+            "objective": 0.3967445657251559,
+            "recall10": 0.3333333333333333,
+            "recall20": 0.5333333333333333,
+            "recall30": 0.6666666666666666,
+            "rankUtility": 0.3255085818811014,
+            "pairUtility": 0.23326953538762973,
+            "order": 0.7211764705882353,
+            "drift": 0.16583030600395143,
+            "meanRank": 25.133333333333333,
+            "medianRank": 20,
+            "pairsTop10": 0.2,
+            "pairsTop20": 0.4,
+            "pairsTop30": 0.6
+          },
+          {
+            "objective": 0.5002748112001573,
+            "recall10": 0.5,
+            "recall20": 0.7857142857142857,
+            "recall30": 1,
+            "rankUtility": 0.3309907152202363,
+            "pairUtility": 0.3562071871080222,
+            "order": 0.5831168831168831,
+            "drift": 0.03200839581062698,
+            "meanRank": 12.071428571428571,
+            "medianRank": 10.5,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          },
+          {
+            "objective": 0.7168505412118151,
+            "recall10": 0.875,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.48061571415878884,
+            "pairUtility": null,
+            "order": 0.7547619047619046,
+            "drift": 0.22044071533467624,
+            "meanRank": 6.125,
+            "medianRank": 5.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          }
+        ]
+      },
+      "retuned": {
+        "parameters": {
+          "family": "additive",
+          "corpusWords": 88000,
+          "expectedFloor": 0.0001,
+          "liftCap": 5,
+          "liftPower": 1,
+          "volumeScale": 20,
+          "volumePower": 0.8,
+          "dfWeight": 0.18,
+          "weights": {
+            "opposition": 0.25,
+            "collocation": 0,
+            "dispersion": 0.04,
+            "lemma": 0,
+            "position": 0.04
+          },
+          "saturation": 0.35,
+          "correlation": 0,
+          "interaction": 0,
+          "oppositionPrior": 4,
+          "conceptualWeight": 1,
+          "complementaryWeight": 0.55,
+          "window": 3,
+          "recurrence": 3,
+          "order": 1,
+          "shape": 0,
+          "collocationPrior": 1.5,
+          "independence": 0.4,
+          "clusterGap": 0.15,
+          "contextWeight": 0.5,
+          "uniformity": 0,
+          "dispersionPrior": 1,
+          "lemmaPrior": 2,
+          "edge": 0.18,
+          "edgePrior": 6,
+          "bothEnds": 0.65
+        },
+        "metrics": [
+          {
+            "objective": 0.5271255256000015,
+            "recall10": 0.5833333333333334,
+            "recall20": 0.9166666666666666,
+            "recall30": 1,
+            "rankUtility": 0.38762514669876086,
+            "pairUtility": 0.28050179101514316,
+            "order": 0.5147058823529411,
+            "drift": 0.1751159859759407,
+            "meanRank": 9.833333333333334,
+            "medianRank": 8.5,
+            "pairsTop10": 0.5,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          },
+          {
+            "objective": 0.3912000048583379,
+            "recall10": 0.3333333333333333,
+            "recall20": 0.6,
+            "recall30": 0.6,
+            "rankUtility": 0.3309639146052311,
+            "pairUtility": 0.24206994468170326,
+            "order": 0.7135294117647057,
+            "drift": 0.37934929597771405,
+            "meanRank": 24.8,
+            "medianRank": 18,
+            "pairsTop10": 0.2,
+            "pairsTop20": 0.6,
+            "pairsTop30": 0.6
+          },
+          {
+            "objective": 0.48016864958446226,
+            "recall10": 0.5,
+            "recall20": 0.7857142857142857,
+            "recall30": 0.8571428571428571,
+            "rankUtility": 0.3240134279429042,
+            "pairUtility": 0.38685280723454163,
+            "order": 0.5538961038961038,
+            "drift": 0.19021449054977435,
+            "meanRank": 14.571428571428571,
+            "medianRank": 11.5,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          },
+          {
+            "objective": 0.7131588212547573,
+            "recall10": 0.875,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.4834959156908229,
+            "pairUtility": null,
+            "order": 0.7404761904761904,
+            "drift": 0.2843809758320799,
+            "meanRank": 6.625,
+            "medianRank": 4.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          }
+        ]
+      },
+      "heldOut": [
+        {
+          "surah": 10,
+          "fixed": {
+            "objective": 0.45550109894133933,
+            "recall10": 0.5833333333333334,
+            "recall20": 0.75,
+            "recall30": 0.8333333333333334,
+            "rankUtility": 0.35135483330323597,
+            "pairUtility": 0.20432785220615246,
+            "order": 0.37058823529411766,
+            "drift": 0.1702885481692249,
+            "meanRank": 13.5,
+            "medianRank": 9.5,
+            "pairsTop10": 0,
+            "pairsTop20": 0,
+            "pairsTop30": 0.5
+          },
+          "retuned": {
+            "objective": 0.45550109894133933,
+            "recall10": 0.5833333333333334,
+            "recall20": 0.75,
+            "recall30": 0.8333333333333334,
+            "rankUtility": 0.35135483330323597,
+            "pairUtility": 0.20432785220615246,
+            "order": 0.37058823529411766,
+            "drift": 0.1702885481692249,
+            "meanRank": 13.5,
+            "medianRank": 9.5,
+            "pairsTop10": 0,
+            "pairsTop20": 0,
+            "pairsTop30": 0.5
+          }
+        },
+        {
+          "surah": 14,
+          "fixed": {
+            "objective": 0.37826514531681443,
+            "recall10": 0.3333333333333333,
+            "recall20": 0.5333333333333333,
+            "recall30": 0.6,
+            "rankUtility": 0.31392491754844654,
+            "pairUtility": 0.2329699609086378,
+            "order": 0.7429411764705882,
+            "drift": 0.39029708550326003,
+            "meanRank": 25.333333333333332,
+            "medianRank": 20,
+            "pairsTop10": 0.2,
+            "pairsTop20": 0.4,
+            "pairsTop30": 0.6
+          },
+          "retuned": {
+            "objective": 0.3787297657495896,
+            "recall10": 0.3333333333333333,
+            "recall20": 0.4666666666666667,
+            "recall30": 0.6666666666666666,
+            "rankUtility": 0.32292599151835616,
+            "pairUtility": 0.22245139840172157,
+            "order": 0.7570588235294117,
+            "drift": 0.3873584679006883,
+            "meanRank": 26.133333333333333,
+            "medianRank": 23,
+            "pairsTop10": 0.2,
+            "pairsTop20": 0.4,
+            "pairsTop30": 0.6
+          }
+        },
+        {
+          "surah": 3,
+          "fixed": {
+            "objective": 0.5002748112001573,
+            "recall10": 0.5,
+            "recall20": 0.7857142857142857,
+            "recall30": 1,
+            "rankUtility": 0.3309907152202363,
+            "pairUtility": 0.3562071871080222,
+            "order": 0.5831168831168831,
+            "drift": 0.03200839581062698,
+            "meanRank": 12.071428571428571,
+            "medianRank": 10.5,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          },
+          "retuned": {
+            "objective": 0.466241066617195,
+            "recall10": 0.42857142857142855,
+            "recall20": 0.7857142857142857,
+            "recall30": 0.8571428571428571,
+            "rankUtility": 0.35493725390673353,
+            "pairUtility": 0.3333333333333333,
+            "order": 0.5935064935064933,
+            "drift": 0.3181810034447935,
+            "meanRank": 17.5,
+            "medianRank": 13,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          }
+        },
+        {
+          "surah": 57,
+          "fixed": {
+            "objective": 0.6785046602396295,
+            "recall10": 0.75,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.48010072195550463,
+            "pairUtility": null,
+            "order": 0.7714285714285712,
+            "drift": 0.43409761467290864,
+            "meanRank": 6.625,
+            "medianRank": 4.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          },
+          "retuned": {
+            "objective": 0.6293511434851298,
+            "recall10": 0.625,
+            "recall20": 0.875,
+            "recall30": 1,
+            "rankUtility": 0.4595973570808285,
+            "pairUtility": null,
+            "order": 0.8261904761904761,
+            "drift": 0.4359917796465218,
+            "meanRank": 8.25,
+            "medianRank": 7,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          }
+        }
+      ],
+      "heldOutFixed": {
+        "objective": 0.5031364289244851,
+        "recall10": 0.5416666666666667,
+        "recall20": 0.7672619047619047,
+        "recall30": 0.8583333333333334,
+        "rankUtility": 0.3690927970068559,
+        "pairUtility": 0.2645016667409375,
+        "order": 0.61701871657754,
+        "drift": 0.25667291103900514,
+        "meanRank": 14.382440476190474,
+        "medianRank": 11.125,
+        "pairsTop10": 0.39999999999999997,
+        "pairsTop20": 0.4666666666666666,
+        "pairsTop30": 0.7000000000000001
+      },
+      "heldOutRetuned": {
+        "objective": 0.4824557686983134,
+        "recall10": 0.49255952380952384,
+        "recall20": 0.7193452380952381,
+        "recall30": 0.8392857142857143,
+        "rankUtility": 0.3722038589522885,
+        "pairUtility": 0.25337086131373576,
+        "order": 0.6368360071301247,
+        "drift": 0.32795494979030715,
+        "meanRank": 16.34583333333333,
+        "medianRank": 13.125,
+        "pairsTop10": 0.39999999999999997,
+        "pairsTop20": 0.4666666666666666,
+        "pairsTop30": 0.7000000000000001
+      }
+    },
+    {
+      "component": "dispersion",
+      "fixed": {
+        "parameters": {
+          "family": "additive",
+          "corpusWords": 80000,
+          "expectedFloor": 0.0001,
+          "liftCap": 5,
+          "liftPower": 1,
+          "volumeScale": 20,
+          "volumePower": 1,
+          "dfWeight": 0,
+          "weights": {
+            "opposition": 0.25,
+            "collocation": 0,
+            "dispersion": 0,
+            "lemma": 0,
+            "position": 0
+          },
+          "saturation": 1,
+          "correlation": 0,
+          "interaction": 0.5,
+          "oppositionPrior": 1,
+          "conceptualWeight": 0.8,
+          "complementaryWeight": 0.55,
+          "window": 5,
+          "recurrence": 2,
+          "order": 0.7,
+          "shape": 0.35,
+          "collocationPrior": 1.5,
+          "independence": 0.4,
+          "clusterGap": 0.08,
+          "contextWeight": 0.5,
+          "uniformity": 0.35,
+          "dispersionPrior": 1,
+          "lemmaPrior": 6,
+          "edge": 0.12,
+          "edgePrior": 1,
+          "bothEnds": 0.65
+        },
+        "metrics": [
+          {
+            "objective": 0.4932102302304845,
+            "recall10": 0.5833333333333334,
+            "recall20": 0.8333333333333334,
+            "recall30": 1,
+            "rankUtility": 0.37313787740243165,
+            "pairUtility": 0.22020815112515807,
+            "order": 0.3656862745098039,
+            "drift": 0.07309087293574812,
+            "meanRank": 11.583333333333334,
+            "medianRank": 9.5,
+            "pairsTop10": 0,
+            "pairsTop20": 0.5,
+            "pairsTop30": 1
+          },
+          {
+            "objective": 0.3967445657251559,
+            "recall10": 0.3333333333333333,
+            "recall20": 0.5333333333333333,
+            "recall30": 0.6666666666666666,
+            "rankUtility": 0.3255085818811014,
+            "pairUtility": 0.23326953538762973,
+            "order": 0.7211764705882353,
+            "drift": 0.16583030600395143,
+            "meanRank": 25.133333333333333,
+            "medianRank": 20,
+            "pairsTop10": 0.2,
+            "pairsTop20": 0.4,
+            "pairsTop30": 0.6
+          },
+          {
+            "objective": 0.5002748112001573,
+            "recall10": 0.5,
+            "recall20": 0.7857142857142857,
+            "recall30": 1,
+            "rankUtility": 0.3309907152202363,
+            "pairUtility": 0.3562071871080222,
+            "order": 0.5831168831168831,
+            "drift": 0.03200839581062698,
+            "meanRank": 12.071428571428571,
+            "medianRank": 10.5,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          },
+          {
+            "objective": 0.7168505412118151,
+            "recall10": 0.875,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.48061571415878884,
+            "pairUtility": null,
+            "order": 0.7547619047619046,
+            "drift": 0.22044071533467624,
+            "meanRank": 6.125,
+            "medianRank": 5.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          }
+        ]
+      },
+      "retuned": {
+        "parameters": {
+          "family": "additive",
+          "corpusWords": 80000,
+          "expectedFloor": 0.0001,
+          "liftCap": 5,
+          "liftPower": 1,
+          "volumeScale": 20,
+          "volumePower": 1,
+          "dfWeight": 0,
+          "weights": {
+            "opposition": 0.25,
+            "collocation": 0,
+            "dispersion": 0,
+            "lemma": 0,
+            "position": 0
+          },
+          "saturation": 1,
+          "correlation": 0,
+          "interaction": 0.5,
+          "oppositionPrior": 1,
+          "conceptualWeight": 0.8,
+          "complementaryWeight": 0.55,
+          "window": 5,
+          "recurrence": 2,
+          "order": 0.7,
+          "shape": 0.35,
+          "collocationPrior": 1.5,
+          "independence": 0.4,
+          "clusterGap": 0.08,
+          "contextWeight": 0.5,
+          "uniformity": 0.35,
+          "dispersionPrior": 1,
+          "lemmaPrior": 6,
+          "edge": 0.12,
+          "edgePrior": 1,
+          "bothEnds": 0.65
+        },
+        "metrics": [
+          {
+            "objective": 0.4932102302304845,
+            "recall10": 0.5833333333333334,
+            "recall20": 0.8333333333333334,
+            "recall30": 1,
+            "rankUtility": 0.37313787740243165,
+            "pairUtility": 0.22020815112515807,
+            "order": 0.3656862745098039,
+            "drift": 0.07309087293574812,
+            "meanRank": 11.583333333333334,
+            "medianRank": 9.5,
+            "pairsTop10": 0,
+            "pairsTop20": 0.5,
+            "pairsTop30": 1
+          },
+          {
+            "objective": 0.3967445657251559,
+            "recall10": 0.3333333333333333,
+            "recall20": 0.5333333333333333,
+            "recall30": 0.6666666666666666,
+            "rankUtility": 0.3255085818811014,
+            "pairUtility": 0.23326953538762973,
+            "order": 0.7211764705882353,
+            "drift": 0.16583030600395143,
+            "meanRank": 25.133333333333333,
+            "medianRank": 20,
+            "pairsTop10": 0.2,
+            "pairsTop20": 0.4,
+            "pairsTop30": 0.6
+          },
+          {
+            "objective": 0.5002748112001573,
+            "recall10": 0.5,
+            "recall20": 0.7857142857142857,
+            "recall30": 1,
+            "rankUtility": 0.3309907152202363,
+            "pairUtility": 0.3562071871080222,
+            "order": 0.5831168831168831,
+            "drift": 0.03200839581062698,
+            "meanRank": 12.071428571428571,
+            "medianRank": 10.5,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          },
+          {
+            "objective": 0.7168505412118151,
+            "recall10": 0.875,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.48061571415878884,
+            "pairUtility": null,
+            "order": 0.7547619047619046,
+            "drift": 0.22044071533467624,
+            "meanRank": 6.125,
+            "medianRank": 5.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          }
+        ]
+      },
+      "heldOut": [
+        {
+          "surah": 10,
+          "fixed": {
+            "objective": 0.46197477920274016,
+            "recall10": 0.5833333333333334,
+            "recall20": 0.75,
+            "recall30": 0.9166666666666666,
+            "rankUtility": 0.35107883240414645,
+            "pairUtility": 0.2016487329900683,
+            "order": 0.37058823529411766,
+            "drift": 0.16417891233266124,
+            "meanRank": 13.583333333333334,
+            "medianRank": 9.5,
+            "pairsTop10": 0,
+            "pairsTop20": 0,
+            "pairsTop30": 0.5
+          },
+          "retuned": {
+            "objective": 0.4324919486707021,
+            "recall10": 0.5,
+            "recall20": 0.75,
+            "recall30": 0.8333333333333334,
+            "rankUtility": 0.3457364308688025,
+            "pairUtility": 0.1967318105459392,
+            "order": 0.3784313725490196,
+            "drift": 0.25070755273676526,
+            "meanRank": 14.5,
+            "medianRank": 10,
+            "pairsTop10": 0,
+            "pairsTop20": 0,
+            "pairsTop30": 0.5
+          }
+        },
+        {
+          "surah": 14,
+          "fixed": {
+            "objective": 0.37826514531681443,
+            "recall10": 0.3333333333333333,
+            "recall20": 0.5333333333333333,
+            "recall30": 0.6,
+            "rankUtility": 0.31392491754844654,
+            "pairUtility": 0.2329699609086378,
+            "order": 0.7429411764705882,
+            "drift": 0.39029708550326003,
+            "meanRank": 25.333333333333332,
+            "medianRank": 20,
+            "pairsTop10": 0.2,
+            "pairsTop20": 0.4,
+            "pairsTop30": 0.6
+          },
+          "retuned": {
+            "objective": 0.36858263844324074,
+            "recall10": 0.3333333333333333,
+            "recall20": 0.5333333333333333,
+            "recall30": 0.6,
+            "rankUtility": 0.30833054750338673,
+            "pairUtility": 0.2289601271052915,
+            "order": 0.6864705882352942,
+            "drift": 0.4198159547786886,
+            "meanRank": 25.8,
+            "medianRank": 19,
+            "pairsTop10": 0.2,
+            "pairsTop20": 0.6,
+            "pairsTop30": 0.6
+          }
+        },
+        {
+          "surah": 3,
+          "fixed": {
+            "objective": 0.5002748112001573,
+            "recall10": 0.5,
+            "recall20": 0.7857142857142857,
+            "recall30": 1,
+            "rankUtility": 0.3309907152202363,
+            "pairUtility": 0.3562071871080222,
+            "order": 0.5831168831168831,
+            "drift": 0.03200839581062698,
+            "meanRank": 12.071428571428571,
+            "medianRank": 10.5,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          },
+          "retuned": {
+            "objective": 0.4857588038043881,
+            "recall10": 0.5,
+            "recall20": 0.7857142857142857,
+            "recall30": 0.9285714285714286,
+            "rankUtility": 0.3280224129224166,
+            "pairUtility": 0.3333333333333333,
+            "order": 0.5545454545454545,
+            "drift": 0.06150029488863584,
+            "meanRank": 12.857142857142858,
+            "medianRank": 11,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          }
+        },
+        {
+          "surah": 57,
+          "fixed": {
+            "objective": 0.6784974234084087,
+            "recall10": 0.75,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.48010072195550463,
+            "pairUtility": null,
+            "order": 0.7714285714285712,
+            "drift": 0.4342423512973259,
+            "meanRank": 6.625,
+            "medianRank": 4.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          },
+          "retuned": {
+            "objective": 0.6754749835971731,
+            "recall10": 0.75,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.46734439868081257,
+            "pairUtility": null,
+            "order": 0.7904761904761903,
+            "drift": 0.4344570006660303,
+            "meanRank": 7.625,
+            "medianRank": 6.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          }
+        }
+      ],
+      "heldOutFixed": {
+        "objective": 0.5047530397820301,
+        "recall10": 0.5416666666666667,
+        "recall20": 0.7672619047619047,
+        "recall30": 0.8791666666666667,
+        "rankUtility": 0.36902379678208347,
+        "pairUtility": 0.2636086270022428,
+        "order": 0.61701871657754,
+        "drift": 0.25518168623596854,
+        "meanRank": 14.403273809523808,
+        "medianRank": 11.125,
+        "pairsTop10": 0.39999999999999997,
+        "pairsTop20": 0.4666666666666666,
+        "pairsTop30": 0.7000000000000001
+      },
+      "heldOutRetuned": {
+        "objective": 0.490577093628876,
+        "recall10": 0.5208333333333333,
+        "recall20": 0.7672619047619047,
+        "recall30": 0.8404761904761905,
+        "rankUtility": 0.3623584474938546,
+        "pairUtility": 0.2530084236615213,
+        "order": 0.6024809014514896,
+        "drift": 0.29162020076753004,
+        "meanRank": 15.195535714285715,
+        "medianRank": 11.625,
+        "pairsTop10": 0.39999999999999997,
+        "pairsTop20": 0.5333333333333333,
+        "pairsTop30": 0.7000000000000001
+      }
+    },
+    {
+      "component": "lemma",
+      "fixed": {
+        "parameters": {
+          "family": "additive",
+          "corpusWords": 80000,
+          "expectedFloor": 0.0001,
+          "liftCap": 5,
+          "liftPower": 1,
+          "volumeScale": 20,
+          "volumePower": 1,
+          "dfWeight": 0,
+          "weights": {
+            "opposition": 0.25,
+            "collocation": 0,
+            "dispersion": 0,
+            "lemma": 0,
+            "position": 0
+          },
+          "saturation": 1,
+          "correlation": 0,
+          "interaction": 0.5,
+          "oppositionPrior": 1,
+          "conceptualWeight": 0.8,
+          "complementaryWeight": 0.55,
+          "window": 5,
+          "recurrence": 2,
+          "order": 0.7,
+          "shape": 0.35,
+          "collocationPrior": 1.5,
+          "independence": 0.4,
+          "clusterGap": 0.08,
+          "contextWeight": 0.5,
+          "uniformity": 0.35,
+          "dispersionPrior": 1,
+          "lemmaPrior": 6,
+          "edge": 0.12,
+          "edgePrior": 1,
+          "bothEnds": 0.65
+        },
+        "metrics": [
+          {
+            "objective": 0.4932102302304845,
+            "recall10": 0.5833333333333334,
+            "recall20": 0.8333333333333334,
+            "recall30": 1,
+            "rankUtility": 0.37313787740243165,
+            "pairUtility": 0.22020815112515807,
+            "order": 0.3656862745098039,
+            "drift": 0.07309087293574812,
+            "meanRank": 11.583333333333334,
+            "medianRank": 9.5,
+            "pairsTop10": 0,
+            "pairsTop20": 0.5,
+            "pairsTop30": 1
+          },
+          {
+            "objective": 0.3967445657251559,
+            "recall10": 0.3333333333333333,
+            "recall20": 0.5333333333333333,
+            "recall30": 0.6666666666666666,
+            "rankUtility": 0.3255085818811014,
+            "pairUtility": 0.23326953538762973,
+            "order": 0.7211764705882353,
+            "drift": 0.16583030600395143,
+            "meanRank": 25.133333333333333,
+            "medianRank": 20,
+            "pairsTop10": 0.2,
+            "pairsTop20": 0.4,
+            "pairsTop30": 0.6
+          },
+          {
+            "objective": 0.5002748112001573,
+            "recall10": 0.5,
+            "recall20": 0.7857142857142857,
+            "recall30": 1,
+            "rankUtility": 0.3309907152202363,
+            "pairUtility": 0.3562071871080222,
+            "order": 0.5831168831168831,
+            "drift": 0.03200839581062698,
+            "meanRank": 12.071428571428571,
+            "medianRank": 10.5,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          },
+          {
+            "objective": 0.7168505412118151,
+            "recall10": 0.875,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.48061571415878884,
+            "pairUtility": null,
+            "order": 0.7547619047619046,
+            "drift": 0.22044071533467624,
+            "meanRank": 6.125,
+            "medianRank": 5.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          }
+        ]
+      },
+      "retuned": {
+        "parameters": {
+          "family": "additive",
+          "corpusWords": 80000,
+          "expectedFloor": 0.0001,
+          "liftCap": 5,
+          "liftPower": 1,
+          "volumeScale": 20,
+          "volumePower": 1,
+          "dfWeight": 0,
+          "weights": {
+            "opposition": 0.25,
+            "collocation": 0,
+            "dispersion": 0,
+            "lemma": 0,
+            "position": 0
+          },
+          "saturation": 1,
+          "correlation": 0,
+          "interaction": 0.5,
+          "oppositionPrior": 1,
+          "conceptualWeight": 0.8,
+          "complementaryWeight": 0.55,
+          "window": 5,
+          "recurrence": 2,
+          "order": 0.7,
+          "shape": 0.35,
+          "collocationPrior": 1.5,
+          "independence": 0.4,
+          "clusterGap": 0.08,
+          "contextWeight": 0.5,
+          "uniformity": 0.35,
+          "dispersionPrior": 1,
+          "lemmaPrior": 6,
+          "edge": 0.12,
+          "edgePrior": 1,
+          "bothEnds": 0.65
+        },
+        "metrics": [
+          {
+            "objective": 0.4932102302304845,
+            "recall10": 0.5833333333333334,
+            "recall20": 0.8333333333333334,
+            "recall30": 1,
+            "rankUtility": 0.37313787740243165,
+            "pairUtility": 0.22020815112515807,
+            "order": 0.3656862745098039,
+            "drift": 0.07309087293574812,
+            "meanRank": 11.583333333333334,
+            "medianRank": 9.5,
+            "pairsTop10": 0,
+            "pairsTop20": 0.5,
+            "pairsTop30": 1
+          },
+          {
+            "objective": 0.3967445657251559,
+            "recall10": 0.3333333333333333,
+            "recall20": 0.5333333333333333,
+            "recall30": 0.6666666666666666,
+            "rankUtility": 0.3255085818811014,
+            "pairUtility": 0.23326953538762973,
+            "order": 0.7211764705882353,
+            "drift": 0.16583030600395143,
+            "meanRank": 25.133333333333333,
+            "medianRank": 20,
+            "pairsTop10": 0.2,
+            "pairsTop20": 0.4,
+            "pairsTop30": 0.6
+          },
+          {
+            "objective": 0.5002748112001573,
+            "recall10": 0.5,
+            "recall20": 0.7857142857142857,
+            "recall30": 1,
+            "rankUtility": 0.3309907152202363,
+            "pairUtility": 0.3562071871080222,
+            "order": 0.5831168831168831,
+            "drift": 0.03200839581062698,
+            "meanRank": 12.071428571428571,
+            "medianRank": 10.5,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          },
+          {
+            "objective": 0.7168505412118151,
+            "recall10": 0.875,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.48061571415878884,
+            "pairUtility": null,
+            "order": 0.7547619047619046,
+            "drift": 0.22044071533467624,
+            "meanRank": 6.125,
+            "medianRank": 5.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          }
+        ]
+      },
+      "heldOut": [
+        {
+          "surah": 10,
+          "fixed": {
+            "objective": 0.45550109894133933,
+            "recall10": 0.5833333333333334,
+            "recall20": 0.75,
+            "recall30": 0.8333333333333334,
+            "rankUtility": 0.35135483330323597,
+            "pairUtility": 0.20432785220615246,
+            "order": 0.37058823529411766,
+            "drift": 0.1702885481692249,
+            "meanRank": 13.5,
+            "medianRank": 9.5,
+            "pairsTop10": 0,
+            "pairsTop20": 0,
+            "pairsTop30": 0.5
+          },
+          "retuned": {
+            "objective": 0.45550109894133933,
+            "recall10": 0.5833333333333334,
+            "recall20": 0.75,
+            "recall30": 0.8333333333333334,
+            "rankUtility": 0.35135483330323597,
+            "pairUtility": 0.20432785220615246,
+            "order": 0.37058823529411766,
+            "drift": 0.1702885481692249,
+            "meanRank": 13.5,
+            "medianRank": 9.5,
+            "pairsTop10": 0,
+            "pairsTop20": 0,
+            "pairsTop30": 0.5
+          }
+        },
+        {
+          "surah": 14,
+          "fixed": {
+            "objective": 0.37826514531681443,
+            "recall10": 0.3333333333333333,
+            "recall20": 0.5333333333333333,
+            "recall30": 0.6,
+            "rankUtility": 0.31392491754844654,
+            "pairUtility": 0.2329699609086378,
+            "order": 0.7429411764705882,
+            "drift": 0.39029708550326003,
+            "meanRank": 25.333333333333332,
+            "medianRank": 20,
+            "pairsTop10": 0.2,
+            "pairsTop20": 0.4,
+            "pairsTop30": 0.6
+          },
+          "retuned": {
+            "objective": 0.3709388378672743,
+            "recall10": 0.3333333333333333,
+            "recall20": 0.5333333333333333,
+            "recall30": 0.6666666666666666,
+            "rankUtility": 0.30345312431884425,
+            "pairUtility": 0.22539171426137344,
+            "order": 0.6805882352941177,
+            "drift": 0.4227467262587794,
+            "meanRank": 25.266666666666666,
+            "medianRank": 17,
+            "pairsTop10": 0,
+            "pairsTop20": 0.6,
+            "pairsTop30": 0.6
+          }
+        },
+        {
+          "surah": 3,
+          "fixed": {
+            "objective": 0.5002748112001573,
+            "recall10": 0.5,
+            "recall20": 0.7857142857142857,
+            "recall30": 1,
+            "rankUtility": 0.3309907152202363,
+            "pairUtility": 0.3562071871080222,
+            "order": 0.5831168831168831,
+            "drift": 0.03200839581062698,
+            "meanRank": 12.071428571428571,
+            "medianRank": 10.5,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          },
+          "retuned": {
+            "objective": 0.48090943175955136,
+            "recall10": 0.5,
+            "recall20": 0.7857142857142857,
+            "recall30": 0.8571428571428571,
+            "rankUtility": 0.34683869652156996,
+            "pairUtility": 0.3562071871080222,
+            "order": 0.5519480519480521,
+            "drift": 0.23934276282299083,
+            "meanRank": 14.714285714285714,
+            "medianRank": 12,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          }
+        },
+        {
+          "surah": 57,
+          "fixed": {
+            "objective": 0.6542197352944832,
+            "recall10": 0.625,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.4794835541584314,
+            "pairUtility": null,
+            "order": 0.8119047619047618,
+            "drift": 0.4217163563674462,
+            "meanRank": 7,
+            "medianRank": 4.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          },
+          "retuned": {
+            "objective": 0.6742882791061283,
+            "recall10": 0.75,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.4657078473896078,
+            "pairUtility": null,
+            "order": 0.7619047619047619,
+            "drift": 0.37748671850894056,
+            "meanRank": 7.75,
+            "medianRank": 5.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          }
+        }
+      ],
+      "heldOutFixed": {
+        "objective": 0.4970651976881985,
+        "recall10": 0.5104166666666667,
+        "recall20": 0.7672619047619047,
+        "recall30": 0.8583333333333334,
+        "rankUtility": 0.3689385050575876,
+        "pairUtility": 0.2645016667409375,
+        "order": 0.6271377641965877,
+        "drift": 0.25357759646263955,
+        "meanRank": 14.476190476190474,
+        "medianRank": 11.125,
+        "pairsTop10": 0.39999999999999997,
+        "pairsTop20": 0.4666666666666666,
+        "pairsTop30": 0.7000000000000001
+      },
+      "heldOutRetuned": {
+        "objective": 0.49540941191857335,
+        "recall10": 0.5416666666666667,
+        "recall20": 0.7672619047619047,
+        "recall30": 0.8392857142857143,
+        "rankUtility": 0.36683862538331447,
+        "pairUtility": 0.2619755845251827,
+        "order": 0.5912573211102623,
+        "drift": 0.3024661889399839,
+        "meanRank": 15.307738095238095,
+        "medianRank": 11,
+        "pairsTop10": 0.3333333333333333,
+        "pairsTop20": 0.5333333333333333,
+        "pairsTop30": 0.7000000000000001
+      }
+    },
+    {
+      "component": "position",
+      "fixed": {
+        "parameters": {
+          "family": "additive",
+          "corpusWords": 80000,
+          "expectedFloor": 0.0001,
+          "liftCap": 5,
+          "liftPower": 1,
+          "volumeScale": 20,
+          "volumePower": 1,
+          "dfWeight": 0,
+          "weights": {
+            "opposition": 0.25,
+            "collocation": 0,
+            "dispersion": 0,
+            "lemma": 0,
+            "position": 0
+          },
+          "saturation": 1,
+          "correlation": 0,
+          "interaction": 0.5,
+          "oppositionPrior": 1,
+          "conceptualWeight": 0.8,
+          "complementaryWeight": 0.55,
+          "window": 5,
+          "recurrence": 2,
+          "order": 0.7,
+          "shape": 0.35,
+          "collocationPrior": 1.5,
+          "independence": 0.4,
+          "clusterGap": 0.08,
+          "contextWeight": 0.5,
+          "uniformity": 0.35,
+          "dispersionPrior": 1,
+          "lemmaPrior": 6,
+          "edge": 0.12,
+          "edgePrior": 1,
+          "bothEnds": 0.65
+        },
+        "metrics": [
+          {
+            "objective": 0.4932102302304845,
+            "recall10": 0.5833333333333334,
+            "recall20": 0.8333333333333334,
+            "recall30": 1,
+            "rankUtility": 0.37313787740243165,
+            "pairUtility": 0.22020815112515807,
+            "order": 0.3656862745098039,
+            "drift": 0.07309087293574812,
+            "meanRank": 11.583333333333334,
+            "medianRank": 9.5,
+            "pairsTop10": 0,
+            "pairsTop20": 0.5,
+            "pairsTop30": 1
+          },
+          {
+            "objective": 0.3967445657251559,
+            "recall10": 0.3333333333333333,
+            "recall20": 0.5333333333333333,
+            "recall30": 0.6666666666666666,
+            "rankUtility": 0.3255085818811014,
+            "pairUtility": 0.23326953538762973,
+            "order": 0.7211764705882353,
+            "drift": 0.16583030600395143,
+            "meanRank": 25.133333333333333,
+            "medianRank": 20,
+            "pairsTop10": 0.2,
+            "pairsTop20": 0.4,
+            "pairsTop30": 0.6
+          },
+          {
+            "objective": 0.5002748112001573,
+            "recall10": 0.5,
+            "recall20": 0.7857142857142857,
+            "recall30": 1,
+            "rankUtility": 0.3309907152202363,
+            "pairUtility": 0.3562071871080222,
+            "order": 0.5831168831168831,
+            "drift": 0.03200839581062698,
+            "meanRank": 12.071428571428571,
+            "medianRank": 10.5,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          },
+          {
+            "objective": 0.7168505412118151,
+            "recall10": 0.875,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.48061571415878884,
+            "pairUtility": null,
+            "order": 0.7547619047619046,
+            "drift": 0.22044071533467624,
+            "meanRank": 6.125,
+            "medianRank": 5.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          }
+        ]
+      },
+      "retuned": {
+        "parameters": {
+          "family": "additive",
+          "corpusWords": 80000,
+          "expectedFloor": 0.0001,
+          "liftCap": 5,
+          "liftPower": 1,
+          "volumeScale": 20,
+          "volumePower": 1,
+          "dfWeight": 0,
+          "weights": {
+            "opposition": 0.25,
+            "collocation": 0,
+            "dispersion": 0,
+            "lemma": 0,
+            "position": 0
+          },
+          "saturation": 1,
+          "correlation": 0,
+          "interaction": 0.5,
+          "oppositionPrior": 1,
+          "conceptualWeight": 0.8,
+          "complementaryWeight": 0.55,
+          "window": 5,
+          "recurrence": 2,
+          "order": 0.7,
+          "shape": 0.35,
+          "collocationPrior": 1.5,
+          "independence": 0.4,
+          "clusterGap": 0.08,
+          "contextWeight": 0.5,
+          "uniformity": 0.35,
+          "dispersionPrior": 1,
+          "lemmaPrior": 6,
+          "edge": 0.12,
+          "edgePrior": 1,
+          "bothEnds": 0.65
+        },
+        "metrics": [
+          {
+            "objective": 0.4932102302304845,
+            "recall10": 0.5833333333333334,
+            "recall20": 0.8333333333333334,
+            "recall30": 1,
+            "rankUtility": 0.37313787740243165,
+            "pairUtility": 0.22020815112515807,
+            "order": 0.3656862745098039,
+            "drift": 0.07309087293574812,
+            "meanRank": 11.583333333333334,
+            "medianRank": 9.5,
+            "pairsTop10": 0,
+            "pairsTop20": 0.5,
+            "pairsTop30": 1
+          },
+          {
+            "objective": 0.3967445657251559,
+            "recall10": 0.3333333333333333,
+            "recall20": 0.5333333333333333,
+            "recall30": 0.6666666666666666,
+            "rankUtility": 0.3255085818811014,
+            "pairUtility": 0.23326953538762973,
+            "order": 0.7211764705882353,
+            "drift": 0.16583030600395143,
+            "meanRank": 25.133333333333333,
+            "medianRank": 20,
+            "pairsTop10": 0.2,
+            "pairsTop20": 0.4,
+            "pairsTop30": 0.6
+          },
+          {
+            "objective": 0.5002748112001573,
+            "recall10": 0.5,
+            "recall20": 0.7857142857142857,
+            "recall30": 1,
+            "rankUtility": 0.3309907152202363,
+            "pairUtility": 0.3562071871080222,
+            "order": 0.5831168831168831,
+            "drift": 0.03200839581062698,
+            "meanRank": 12.071428571428571,
+            "medianRank": 10.5,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          },
+          {
+            "objective": 0.7168505412118151,
+            "recall10": 0.875,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.48061571415878884,
+            "pairUtility": null,
+            "order": 0.7547619047619046,
+            "drift": 0.22044071533467624,
+            "meanRank": 6.125,
+            "medianRank": 5.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          }
+        ]
+      },
+      "heldOut": [
+        {
+          "surah": 10,
+          "fixed": {
+            "objective": 0.45550109894133933,
+            "recall10": 0.5833333333333334,
+            "recall20": 0.75,
+            "recall30": 0.8333333333333334,
+            "rankUtility": 0.35135483330323597,
+            "pairUtility": 0.20432785220615246,
+            "order": 0.37058823529411766,
+            "drift": 0.1702885481692249,
+            "meanRank": 13.5,
+            "medianRank": 9.5,
+            "pairsTop10": 0,
+            "pairsTop20": 0,
+            "pairsTop30": 0.5
+          },
+          "retuned": {
+            "objective": 0.42017048292869585,
+            "recall10": 0.5,
+            "recall20": 0.75,
+            "recall30": 0.9166666666666666,
+            "rankUtility": 0.3112828085884725,
+            "pairUtility": 0.20817207757804604,
+            "order": 0.3450980392156864,
+            "drift": 0.35694897937756875,
+            "meanRank": 13.333333333333334,
+            "medianRank": 10.5,
+            "pairsTop10": 0,
+            "pairsTop20": 0,
+            "pairsTop30": 0.5
+          }
+        },
+        {
+          "surah": 14,
+          "fixed": {
+            "objective": 0.37826514531681443,
+            "recall10": 0.3333333333333333,
+            "recall20": 0.5333333333333333,
+            "recall30": 0.6,
+            "rankUtility": 0.31392491754844654,
+            "pairUtility": 0.2329699609086378,
+            "order": 0.7429411764705882,
+            "drift": 0.39029708550326003,
+            "meanRank": 25.333333333333332,
+            "medianRank": 20,
+            "pairsTop10": 0.2,
+            "pairsTop20": 0.4,
+            "pairsTop30": 0.6
+          },
+          "retuned": {
+            "objective": 0.3793481742425064,
+            "recall10": 0.26666666666666666,
+            "recall20": 0.6,
+            "recall30": 0.6666666666666666,
+            "rankUtility": 0.31818750539200036,
+            "pairUtility": 0.21949041856207155,
+            "order": 0.6994117647058824,
+            "drift": 0.27097717132518695,
+            "meanRank": 25.066666666666666,
+            "medianRank": 19,
+            "pairsTop10": 0,
+            "pairsTop20": 0.6,
+            "pairsTop30": 0.6
+          }
+        },
+        {
+          "surah": 3,
+          "fixed": {
+            "objective": 0.5002748112001573,
+            "recall10": 0.5,
+            "recall20": 0.7857142857142857,
+            "recall30": 1,
+            "rankUtility": 0.3309907152202363,
+            "pairUtility": 0.3562071871080222,
+            "order": 0.5831168831168831,
+            "drift": 0.03200839581062698,
+            "meanRank": 12.071428571428571,
+            "medianRank": 10.5,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          },
+          "retuned": {
+            "objective": 0.5002748112001573,
+            "recall10": 0.5,
+            "recall20": 0.7857142857142857,
+            "recall30": 1,
+            "rankUtility": 0.3309907152202363,
+            "pairUtility": 0.3562071871080222,
+            "order": 0.5831168831168831,
+            "drift": 0.03200839581062698,
+            "meanRank": 12.071428571428571,
+            "medianRank": 10.5,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          }
+        },
+        {
+          "surah": 57,
+          "fixed": {
+            "objective": 0.6788278340441947,
+            "recall10": 0.75,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.4815658447325773,
+            "pairUtility": null,
+            "order": 0.769047619047619,
+            "drift": 0.43409761467290864,
+            "meanRank": 6.5,
+            "medianRank": 4.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          },
+          "retuned": {
+            "objective": 0.6780693502918274,
+            "recall10": 0.75,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.4755361134448484,
+            "pairUtility": null,
+            "order": 0.7833333333333333,
+            "drift": 0.43322412449357806,
+            "meanRank": 7.125,
+            "medianRank": 4.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          }
+        }
+      ],
+      "heldOutFixed": {
+        "objective": 0.5032172223756264,
+        "recall10": 0.5416666666666667,
+        "recall20": 0.7672619047619047,
+        "recall30": 0.8583333333333334,
+        "rankUtility": 0.369459077701124,
+        "pairUtility": 0.2645016667409375,
+        "order": 0.616423478482302,
+        "drift": 0.25667291103900514,
+        "meanRank": 14.351190476190474,
+        "medianRank": 11.125,
+        "pairsTop10": 0.39999999999999997,
+        "pairsTop20": 0.4666666666666666,
+        "pairsTop30": 0.7000000000000001
+      },
+      "heldOutRetuned": {
+        "objective": 0.49446570466579676,
+        "recall10": 0.5041666666666667,
+        "recall20": 0.7839285714285714,
+        "recall30": 0.8958333333333333,
+        "rankUtility": 0.3589992856613894,
+        "pairUtility": 0.2612898944160466,
+        "order": 0.6027400050929463,
+        "drift": 0.2732896677517402,
+        "meanRank": 14.399107142857142,
+        "medianRank": 11.125,
+        "pairsTop10": 0.3333333333333333,
+        "pairsTop20": 0.5333333333333333,
+        "pairsTop30": 0.7000000000000001
+      }
+    }
+  ],
+  "trace": [
+    {
+      "family": "additive",
+      "training": [
+        3,
+        57
+      ],
+      "best": [
+        0.612074234030855,
+        0.6246454294108994,
+        0.6246454294108994,
+        0.6246454294108994,
+        0.6246454294108994,
+        0.6246454294108994,
+        0.6246454294108994,
+        0.6246454294108994,
+        0.6246454294108994,
+        0.6256767051186269
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        14,
+        57
+      ],
+      "best": [
+        0.546502886799062,
+        0.5588287782286889,
+        0.5588287782286889,
+        0.5588287782286889,
+        0.5588287782286889,
+        0.5588287782286889,
+        0.5588287782286889,
+        0.5588287782286889,
+        0.5588287782286889,
+        0.5610482325921144
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        14,
+        3
+      ],
+      "best": [
+        0.4374377335860062,
+        0.45671980673364576,
+        0.45673528163682436,
+        0.45902501054650136,
+        0.4595836471206287,
+        0.46202053665385245,
+        0.46202053665385245,
+        0.46202053665385245,
+        0.46202053665385245,
+        0.471481390705111
+      ]
+    },
+    {
+      "family": "multiplicative",
+      "training": [
+        3,
+        57
+      ],
+      "best": [
+        0.612074234030855,
+        0.6136075949079135,
+        0.6136075949079135,
+        0.6169578511798037,
+        0.6232741893847964,
+        0.6232741893847964,
+        0.6232741893847964,
+        0.6232741893847964,
+        0.6232741893847964,
+        0.6298933401291448
+      ]
+    },
+    {
+      "family": "multiplicative",
+      "training": [
+        14,
+        57
+      ],
+      "best": [
+        0.546502886799062,
+        0.5555166515798398,
+        0.5555166515798398,
+        0.5555166515798398,
+        0.5555166515798398,
+        0.5692003677996986,
+        0.5692003677996986,
+        0.5692003677996986,
+        0.5692003677996986,
+        0.5703142568926041
+      ]
+    },
+    {
+      "family": "multiplicative",
+      "training": [
+        14,
+        3
+      ],
+      "best": [
+        0.4374377335860062,
+        0.457024887162839,
+        0.4633435211038882,
+        0.4633435211038882,
+        0.4633435211038882,
+        0.4679499343323731,
+        0.4679499343323731,
+        0.47141177807000223,
+        0.47141177807000223,
+        0.47402175985471573
+      ]
+    },
+    {
+      "family": "hybrid",
+      "training": [
+        3,
+        57
+      ],
+      "best": [
+        0.612074234030855,
+        0.6136075949079135,
+        0.6136075949079135,
+        0.6136075949079135,
+        0.6174595420720802,
+        0.6174595420720802,
+        0.6201800847350674,
+        0.6214173829826419,
+        0.6214173829826419,
+        0.6215530705642587
+      ]
+    },
+    {
+      "family": "hybrid",
+      "training": [
+        14,
+        57
+      ],
+      "best": [
+        0.546502886799062,
+        0.5531850256596708,
+        0.5531850256596708,
+        0.5531850256596708,
+        0.5531850256596708,
+        0.5531850256596708,
+        0.5531850256596708,
+        0.5531850256596708,
+        0.5541186644094398,
+        0.5550118672458426
+      ]
+    },
+    {
+      "family": "hybrid",
+      "training": [
+        14,
+        3
+      ],
+      "best": [
+        0.4374377335860062,
+        0.4532588476502805,
+        0.4562462282616236,
+        0.4566228271536872,
+        0.4654155380262661,
+        0.4675330466896762,
+        0.4675330466896762,
+        0.4675330466896762,
+        0.4675330466896762,
+        0.4675330466896762
+      ]
+    },
+    {
+      "family": "lexical",
+      "training": [
+        3,
+        57
+      ],
+      "best": [
+        0.612074234030855,
+        0.6197550540111791,
+        0.6245652110113382,
+        0.6245652110113382,
+        0.6245652110113382,
+        0.6245652110113382,
+        0.6245652110113382,
+        0.6245652110113382,
+        0.6245652110113382,
+        0.6272009379901706
+      ]
+    },
+    {
+      "family": "lexical",
+      "training": [
+        14,
+        57
+      ],
+      "best": [
+        0.546502886799062,
+        0.5494094433395511,
+        0.5494094433395511,
+        0.5494094433395511,
+        0.5494094433395511,
+        0.5494094433395511,
+        0.5494094433395511,
+        0.5494094433395511,
+        0.5494094433395511,
+        0.5494094433395511
+      ]
+    },
+    {
+      "family": "lexical",
+      "training": [
+        14,
+        3
+      ],
+      "best": [
+        0.4374377335860062,
+        0.4616484387058314,
+        0.4616484387058314,
+        0.4616484387058314,
+        0.4616484387058314,
+        0.4616484387058314,
+        0.4616484387058314,
+        0.4616484387058314,
+        0.4616484387058314,
+        0.4616484387058314
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        14,
+        3,
+        57
+      ],
+      "best": [
+        0.5320049514719744,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113
+      ]
+    },
+    {
+      "family": "multiplicative",
+      "training": [
+        14,
+        3,
+        57
+      ],
+      "best": [
+        0.5320049514719744,
+        0.5376536396513933,
+        0.5376536396513933,
+        0.5376536396513933,
+        0.5376536396513933,
+        0.5376536396513933,
+        0.5376536396513933,
+        0.5435559246872256,
+        0.5435559246872256,
+        0.5437495591791301
+      ]
+    },
+    {
+      "family": "hybrid",
+      "training": [
+        14,
+        3,
+        57
+      ],
+      "best": [
+        0.5320049514719744,
+        0.5355048307202321,
+        0.5355048307202321,
+        0.5355048307202321,
+        0.5432491240950822,
+        0.5432491240950822,
+        0.5432491240950822,
+        0.5432491240950822,
+        0.5432491240950822,
+        0.5445320741465434
+      ]
+    },
+    {
+      "family": "lexical",
+      "training": [
+        14,
+        3,
+        57
+      ],
+      "best": [
+        0.5320049514719744,
+        0.5362739926811687,
+        0.5362739926811687,
+        0.5381356712212276,
+        0.5381356712212276,
+        0.5381356712212276,
+        0.5381356712212276,
+        0.5381356712212276,
+        0.5381356712212276,
+        0.5443171496057219
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        57
+      ],
+      "best": [
+        0.5875113567669943,
+        0.6050303857211499,
+        0.6050303857211499,
+        0.6050303857211499,
+        0.6050303857211499,
+        0.6050303857211499,
+        0.6050303857211499,
+        0.6050303857211499,
+        0.6050303857211499,
+        0.6115421278377582
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        3
+      ],
+      "best": [
+        0.47844620355393835,
+        0.5039733171061946,
+        0.5039733171061946,
+        0.5039733171061946,
+        0.5039733171061946,
+        0.5039733171061946,
+        0.5039733171061946,
+        0.5039733171061946,
+        0.5048960367816467,
+        0.5202998273975405
+      ]
+    },
+    {
+      "family": "multiplicative",
+      "training": [
+        10,
+        57
+      ],
+      "best": [
+        0.5875113567669943,
+        0.5996192416990527,
+        0.5996192416990527,
+        0.5996192416990527,
+        0.5996192416990527,
+        0.5996192416990527,
+        0.6094631606192884,
+        0.6094631606192884,
+        0.6094631606192884,
+        0.6187526411962403
+      ]
+    },
+    {
+      "family": "multiplicative",
+      "training": [
+        10,
+        3
+      ],
+      "best": [
+        0.47844620355393835,
+        0.49796935947902676,
+        0.49796935947902676,
+        0.49796935947902676,
+        0.49796935947902676,
+        0.4990660454951268,
+        0.4990660454951268,
+        0.4995497966688689,
+        0.4995497966688689,
+        0.50203312221043
+      ]
+    },
+    {
+      "family": "hybrid",
+      "training": [
+        10,
+        57
+      ],
+      "best": [
+        0.5875113567669943,
+        0.6089143353262017,
+        0.6089143353262017,
+        0.6089143353262017,
+        0.6113769113685551,
+        0.6113769113685551,
+        0.6113769113685551,
+        0.6113769113685551,
+        0.6113769113685551,
+        0.616619972419473
+      ]
+    },
+    {
+      "family": "hybrid",
+      "training": [
+        10,
+        3
+      ],
+      "best": [
+        0.47844620355393835,
+        0.4995969319239574,
+        0.5001501670585219,
+        0.5001501670585219,
+        0.5054620059101691,
+        0.5054620059101691,
+        0.5054620059101691,
+        0.5067603460070772,
+        0.5067603460070772,
+        0.5231586615447651
+      ]
+    },
+    {
+      "family": "lexical",
+      "training": [
+        10,
+        57
+      ],
+      "best": [
+        0.5875113567669943,
+        0.5917982479995247,
+        0.5968437405020877,
+        0.5968437405020877,
+        0.5968437405020877,
+        0.5968437405020877,
+        0.5968437405020877,
+        0.5968437405020877,
+        0.5968437405020877,
+        0.5968437405020877
+      ]
+    },
+    {
+      "family": "lexical",
+      "training": [
+        10,
+        3
+      ],
+      "best": [
+        0.47844620355393835,
+        0.4973183726643171,
+        0.4973183726643171,
+        0.4973183726643171,
+        0.4973183726643171,
+        0.4973183726643171,
+        0.4973183726643171,
+        0.4973183726643171,
+        0.4973183726643171,
+        0.4973183726643171
+      ]
+    },
+    {
+      "family": "multiplicative",
+      "training": [
+        10,
+        3,
+        57
+      ],
+      "best": [
+        0.5593439314505959,
+        0.5665299359899625,
+        0.5665299359899625,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5767996116919095
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        3,
+        57
+      ],
+      "best": [
+        0.5593439314505959,
+        0.570111860880819,
+        0.570111860880819,
+        0.570111860880819,
+        0.570111860880819,
+        0.570111860880819,
+        0.570111860880819,
+        0.570111860880819,
+        0.570111860880819,
+        0.5746325116989577
+      ]
+    },
+    {
+      "family": "hybrid",
+      "training": [
+        10,
+        3,
+        57
+      ],
+      "best": [
+        0.5593439314505959,
+        0.5661245203027422,
+        0.5661245203027422,
+        0.5661245203027422,
+        0.56761843746283,
+        0.56761843746283,
+        0.56761843746283,
+        0.56761843746283,
+        0.56761843746283,
+        0.5767000200821203
+      ]
+    },
+    {
+      "family": "lexical",
+      "training": [
+        10,
+        3,
+        57
+      ],
+      "best": [
+        0.5593439314505959,
+        0.5663814947822637,
+        0.5663814947822637,
+        0.5663814947822637,
+        0.5663871535023558,
+        0.5666029446888987,
+        0.5666029446888987,
+        0.5666029446888987,
+        0.5666029446888987,
+        0.5694104574393578
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        14
+      ],
+      "best": [
+        0.4128748563221454,
+        0.44985943778164966,
+        0.4524103709501115,
+        0.4524103709501115,
+        0.4524103709501115,
+        0.4524103709501115,
+        0.4524103709501115,
+        0.4524103709501115,
+        0.4524103709501115,
+        0.46457552330971164
+      ]
+    },
+    {
+      "family": "multiplicative",
+      "training": [
+        10,
+        14
+      ],
+      "best": [
+        0.4128748563221454,
+        0.44265613752455646,
+        0.44265613752455646,
+        0.44265613752455646,
+        0.44265613752455646,
+        0.44265613752455646,
+        0.45256936304011874,
+        0.45256936304011874,
+        0.45256936304011874,
+        0.46899091952078825
+      ]
+    },
+    {
+      "family": "hybrid",
+      "training": [
+        10,
+        14
+      ],
+      "best": [
+        0.4128748563221454,
+        0.44705092035037197,
+        0.44705092035037197,
+        0.44705092035037197,
+        0.4555792589576735,
+        0.45589021409081276,
+        0.45589021409081276,
+        0.45589021409081276,
+        0.45589021409081276,
+        0.46778080959377794
+      ]
+    },
+    {
+      "family": "lexical",
+      "training": [
+        10,
+        14
+      ],
+      "best": [
+        0.4128748563221454,
+        0.4189731850933245,
+        0.4223011353065824,
+        0.4223011353065824,
+        0.42312379142529044,
+        0.42312379142529044,
+        0.4233406302590853,
+        0.4233406302590853,
+        0.4233406302590853,
+        0.4237204462497401
+      ]
+    },
+    {
+      "family": "lexical",
+      "training": [
+        10,
+        14,
+        57
+      ],
+      "best": [
+        0.5156296999627339,
+        0.5183788340487377,
+        0.5188717970611109,
+        0.5188717970611109,
+        0.5197046818437169,
+        0.5197926465861645,
+        0.5197926465861645,
+        0.5197926465861645,
+        0.5197926465861645,
+        0.5197926465861645
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        14,
+        57
+      ],
+      "best": [
+        0.5156296999627339,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185
+      ]
+    },
+    {
+      "family": "multiplicative",
+      "training": [
+        10,
+        14,
+        57
+      ],
+      "best": [
+        0.5156296999627339,
+        0.5289734023763515,
+        0.5289734023763515,
+        0.5289734023763515,
+        0.5289734023763515,
+        0.5289734023763515,
+        0.5379627977628801,
+        0.5379627977628801,
+        0.5379627977628801,
+        0.5379627977628801
+      ]
+    },
+    {
+      "family": "hybrid",
+      "training": [
+        10,
+        14,
+        57
+      ],
+      "best": [
+        0.5156296999627339,
+        0.5337218552792792,
+        0.5337218552792792,
+        0.5337218552792792,
+        0.5337218552792792,
+        0.5337218552792792,
+        0.5337218552792792,
+        0.5337218552792792,
+        0.5337218552792792,
+        0.5371990623019502
+      ]
+    },
+    {
+      "family": "lexical",
+      "training": [
+        10,
+        14,
+        3
+      ],
+      "best": [
+        0.4429195978206966,
+        0.45931333215449105,
+        0.45931333215449105,
+        0.45931333215449105,
+        0.45931333215449105,
+        0.45931333215449105,
+        0.45931333215449105,
+        0.45931333215449105,
+        0.45931333215449105,
+        0.46010065447045473
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        14,
+        3
+      ],
+      "best": [
+        0.4429195978206966,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.46567329231924903,
+        0.47138927584849677
+      ]
+    },
+    {
+      "family": "multiplicative",
+      "training": [
+        10,
+        14,
+        3
+      ],
+      "best": [
+        0.4429195978206966,
+        0.4626486194683694,
+        0.4626486194683694,
+        0.4626486194683694,
+        0.4626486194683694,
+        0.4626486194683694,
+        0.4626486194683694,
+        0.46371273594998863,
+        0.46371273594998863,
+        0.4686070850835799
+      ]
+    },
+    {
+      "family": "hybrid",
+      "training": [
+        10,
+        14,
+        3
+      ],
+      "best": [
+        0.4429195978206966,
+        0.46109622604688355,
+        0.4629520446463848,
+        0.4629520446463848,
+        0.4629520446463848,
+        0.46344275258643663,
+        0.46344275258643663,
+        0.46344275258643663,
+        0.46344275258643663,
+        0.4748098743402676
+      ]
+    },
+    {
+      "family": "lexical",
+      "training": [
+        10,
+        14,
+        3,
+        57
+      ],
+      "best": [
+        0.5124745451765003,
+        0.5176711226234887,
+        0.5176711226234887,
+        0.5176711226234887,
+        0.5179269300838166,
+        0.5179269300838166,
+        0.5179269300838166,
+        0.5179269300838166,
+        0.5179269300838166,
+        0.5183877542981626
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        14,
+        3,
+        57
+      ],
+      "best": [
+        0.5124745451765003,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033
+      ]
+    },
+    {
+      "family": "multiplicative",
+      "training": [
+        10,
+        14,
+        3,
+        57
+      ],
+      "best": [
+        0.5124745451765003,
+        0.5218178829252091,
+        0.5218178829252091,
+        0.5218178829252091,
+        0.5218178829252091,
+        0.5218178829252091,
+        0.5218178829252091,
+        0.5218178829252091,
+        0.5218178829252091,
+        0.5291771693485476
+      ]
+    },
+    {
+      "family": "hybrid",
+      "training": [
+        10,
+        14,
+        3,
+        57
+      ],
+      "best": [
+        0.5124745451765003,
+        0.5213726440390485,
+        0.5213726440390485,
+        0.5213726440390485,
+        0.5217004164634391,
+        0.5217004164634391,
+        0.5217004164634391,
+        0.5217004164634391,
+        0.5217004164634391,
+        0.5229280332106486
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        14,
+        3,
+        57
+      ],
+      "omitted": "opposition",
+      "best": [
+        0.5124745451765003,
+        0.5239237783286433,
+        0.5239237783286433,
+        0.5239237783286433,
+        0.5239237783286433,
+        0.5239237783286433,
+        0.5239237783286433,
+        0.5239237783286433,
+        0.5239237783286433,
+        0.5239237783286433
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        14,
+        3,
+        57
+      ],
+      "omitted": "opposition",
+      "best": [
+        0.5320049514719744,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113
+      ]
+    },
+    {
+      "family": "multiplicative",
+      "training": [
+        10,
+        3,
+        57
+      ],
+      "omitted": "opposition",
+      "best": [
+        0.5593439314505959,
+        0.5593439314505959,
+        0.561242016461912,
+        0.5639269274165181,
+        0.5639269274165181,
+        0.5639269274165181,
+        0.5639269274165181,
+        0.5639269274165181,
+        0.5639269274165181,
+        0.5695935090585679
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        14,
+        57
+      ],
+      "omitted": "opposition",
+      "best": [
+        0.5156296999627339,
+        0.5243862184662391,
+        0.5243862184662391,
+        0.5243862184662391,
+        0.5243862184662391,
+        0.5243862184662391,
+        0.5243862184662391,
+        0.5243862184662391,
+        0.5243862184662391,
+        0.5255309505948881
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        14,
+        3
+      ],
+      "omitted": "opposition",
+      "best": [
+        0.4429195978206966,
+        0.45631357080287693,
+        0.45631357080287693,
+        0.45631357080287693,
+        0.45631357080287693,
+        0.45678243946427965,
+        0.45678243946427965,
+        0.45678243946427965,
+        0.45678243946427965,
+        0.45783756960948513
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        14,
+        3,
+        57
+      ],
+      "omitted": "collocation",
+      "best": [
+        0.5124745451765003,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5279132503243897
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        14,
+        3,
+        57
+      ],
+      "omitted": "collocation",
+      "best": [
+        0.5320049514719744,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113
+      ]
+    },
+    {
+      "family": "multiplicative",
+      "training": [
+        10,
+        3,
+        57
+      ],
+      "omitted": "collocation",
+      "best": [
+        0.5593439314505959,
+        0.5665299359899625,
+        0.5665299359899625,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5764752424711128
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        14,
+        57
+      ],
+      "omitted": "collocation",
+      "best": [
+        0.5156296999627339,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.54149535153215
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        14,
+        3
+      ],
+      "omitted": "collocation",
+      "best": [
+        0.4429195978206966,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.46567329231924903,
+        0.474722213998185
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        14,
+        3,
+        57
+      ],
+      "omitted": "dispersion",
+      "best": [
+        0.5124745451765003,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        14,
+        3,
+        57
+      ],
+      "omitted": "dispersion",
+      "best": [
+        0.5320049514719744,
+        0.5379566393790428,
+        0.5379566393790428,
+        0.5382670987113731,
+        0.5382670987113731,
+        0.5382670987113731,
+        0.5382670987113731,
+        0.5387808517027616,
+        0.5387808517027616,
+        0.5413116676371578
+      ]
+    },
+    {
+      "family": "multiplicative",
+      "training": [
+        10,
+        3,
+        57
+      ],
+      "omitted": "dispersion",
+      "best": [
+        0.5593439314505959,
+        0.5665299359899625,
+        0.5665299359899625,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5685213826138289,
+        0.5685213826138289,
+        0.5685213826138289,
+        0.5796913001409255
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        14,
+        57
+      ],
+      "omitted": "dispersion",
+      "best": [
+        0.5156296999627339,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5359888847095736
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        14,
+        3
+      ],
+      "omitted": "dispersion",
+      "best": [
+        0.4429195978206966,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.46650321887460683,
+        0.46650321887460683
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        14,
+        3,
+        57
+      ],
+      "omitted": "lemma",
+      "best": [
+        0.5124745451765003,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        14,
+        3,
+        57
+      ],
+      "omitted": "lemma",
+      "best": [
+        0.5320049514719744,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113
+      ]
+    },
+    {
+      "family": "multiplicative",
+      "training": [
+        10,
+        3,
+        57
+      ],
+      "omitted": "lemma",
+      "best": [
+        0.5593439314505959,
+        0.5665299359899625,
+        0.5665299359899625,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5764600353454264
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        14,
+        57
+      ],
+      "omitted": "lemma",
+      "best": [
+        0.5156296999627339,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5459073842048636
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        14,
+        3
+      ],
+      "omitted": "lemma",
+      "best": [
+        0.4429195978206966,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.4664869661311992,
+        0.4664869661311992,
+        0.4664869661311992,
+        0.4664869661311992,
+        0.4664869661311992,
+        0.4696692335399239,
+        0.4766023510472097
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        14,
+        3,
+        57
+      ],
+      "omitted": "position",
+      "best": [
+        0.5124745451765003,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033,
+        0.5267700370919033
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        14,
+        3,
+        57
+      ],
+      "omitted": "position",
+      "best": [
+        0.5320049514719744,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.5467313381244113,
+        0.548232269255191
+      ]
+    },
+    {
+      "family": "multiplicative",
+      "training": [
+        10,
+        3,
+        57
+      ],
+      "omitted": "position",
+      "best": [
+        0.5593439314505959,
+        0.5665299359899625,
+        0.5665299359899625,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5674458280724841,
+        0.5761134307960576
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        14,
+        57
+      ],
+      "omitted": "position",
+      "best": [
+        0.5156296999627339,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185,
+        0.5356017790558185
+      ]
+    },
+    {
+      "family": "additive",
+      "training": [
+        10,
+        14,
+        3
+      ],
+      "omitted": "position",
+      "best": [
+        0.4429195978206966,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.4634098690519326,
+        0.46406229033702845,
+        0.4739000883373106
+      ]
+    }
+  ],
+  "macroAugmented": {
+    "objective": 0.5267700370919033,
+    "recall10": 0.5729166666666667,
+    "recall20": 0.7880952380952381,
+    "recall30": 0.9166666666666666,
+    "rankUtility": 0.37756322216563953,
+    "pairUtility": 0.26989495787360335,
+    "order": 0.6061853832442068,
+    "drift": 0.12284257252125069,
+    "meanRank": 13.72827380952381,
+    "medianRank": 11.375,
+    "pairsTop10": 0.39999999999999997,
+    "pairsTop20": 0.6333333333333333,
+    "pairsTop30": 0.8666666666666667
+  },
+  "macroAugmentedHeldOut": {
+    "objective": 0.5031364289244851,
+    "recall10": 0.5416666666666667,
+    "recall20": 0.7672619047619047,
+    "recall30": 0.8583333333333334,
+    "rankUtility": 0.3690927970068559,
+    "pairUtility": 0.2645016667409375,
+    "order": 0.61701871657754,
+    "drift": 0.25667291103900514,
+    "meanRank": 14.382440476190474,
+    "medianRank": 11.125,
+    "pairsTop10": 0.39999999999999997,
+    "pairsTop20": 0.4666666666666666,
+    "pairsTop30": 0.7000000000000001
+  },
+  "macroBaseline": {
+    "objective": 0.5124745451765003,
+    "recall10": 0.5354166666666667,
+    "recall20": 0.7505952380952381,
+    "recall30": 0.8958333333333333,
+    "rankUtility": 0.3647065457236337,
+    "pairUtility": 0.25729188382256535,
+    "order": 0.600177616501146,
+    "drift": 0,
+    "meanRank": 14.263392857142858,
+    "medianRank": 12.875,
+    "pairsTop10": 0.3333333333333333,
+    "pairsTop20": 0.4666666666666666,
+    "pairsTop30": 0.7000000000000001
+  },
+  "macroFinal": {
+    "objective": 0.5183877542981626,
+    "recall10": 0.5907738095238095,
+    "recall20": 0.768452380952381,
+    "recall30": 0.9125,
+    "rankUtility": 0.3760037212334146,
+    "pairUtility": 0.26191323603029265,
+    "order": 0.6045384517443341,
+    "drift": 0.2750271224914239,
+    "meanRank": 13.408630952380953,
+    "medianRank": 11.875,
+    "pairsTop10": 0.39999999999999997,
+    "pairsTop20": 0.39999999999999997,
+    "pairsTop30": 0.7666666666666666
+  },
+  "macroHeldOut": {
+    "objective": 0.5056624229885579,
+    "recall10": 0.5416666666666667,
+    "recall20": 0.7851190476190476,
+    "recall30": 0.8583333333333334,
+    "rankUtility": 0.36354273779215174,
+    "pairUtility": 0.2645016667409375,
+    "order": 0.6091182836771072,
+    "drift": 0.1860802607662093,
+    "meanRank": 14.235119047619047,
+    "medianRank": 11.5,
+    "pairsTop10": 0.39999999999999997,
+    "pairsTop20": 0.4666666666666666,
+    "pairsTop30": 0.7000000000000001
+  },
+  "sensitivity": {
+    "excluded": [
+      "justice-injustice",
+      "benefit-harm",
+      "belief-disbelief",
+      "gratitude-ingratitude",
+      "earth-heaven"
+    ],
+    "macroHeldOut": {
+      "objective": 0.5126262086669118,
+      "recall10": 0.5595238095238095,
+      "recall20": 0.768452380952381,
+      "recall30": 0.9125,
+      "rankUtility": 0.36664339273442226,
+      "pairUtility": 0.2620585806784281,
+      "order": 0.6035020371785078,
+      "drift": 0.1698749332524196,
+      "meanRank": 13.433333333333334,
+      "medianRank": 11.875,
+      "pairsTop10": 0.39999999999999997,
+      "pairsTop20": 0.39999999999999997,
+      "pairsTop30": 0.7666666666666666
+    },
+    "macroAugmentedHeldOut": {
+      "objective": 0.5197074096413662,
+      "recall10": 0.5907738095238095,
+      "recall20": 0.768452380952381,
+      "recall30": 0.8916666666666666,
+      "rankUtility": 0.3736085072761399,
+      "pairUtility": 0.2637401963965984,
+      "order": 0.6056028775146423,
+      "drift": 0.2064503364403093,
+      "meanRank": 13.35,
+      "medianRank": 11.625,
+      "pairsTop10": 0.39999999999999997,
+      "pairsTop20": 0.39999999999999997,
+      "pairsTop30": 0.7666666666666666
+    },
+    "folds": [
+      {
+        "surah": 10,
+        "training": [
+          14,
+          3,
+          57
+        ],
+        "selection": {
+          "selected": "lexical",
+          "comparisons": [
+            {
+              "family": "lexical",
+              "objective": 0.5037926316664647
+            },
+            {
+              "family": "additive",
+              "objective": 0.5026785704538356
+            },
+            {
+              "family": "multiplicative",
+              "objective": 0.49784603655149695
+            },
+            {
+              "family": "hybrid",
+              "objective": 0.49264257810291195
+            }
+          ]
+        },
+        "parameters": {
+          "family": "additive",
+          "corpusWords": 88000,
+          "expectedFloor": 0.03,
+          "liftCap": 3.5,
+          "liftPower": 0.75,
+          "volumeScale": 10,
+          "volumePower": 0.55,
+          "dfWeight": 0,
+          "weights": {
+            "opposition": 0,
+            "collocation": 0,
+            "dispersion": 0,
+            "lemma": 0,
+            "position": 0
+          },
+          "saturation": 0.65,
+          "correlation": 0.25,
+          "interaction": 0.75,
+          "oppositionPrior": 0.5,
+          "conceptualWeight": 0.55,
+          "complementaryWeight": 0.8,
+          "window": 3,
+          "recurrence": 5,
+          "order": 1,
+          "shape": 0,
+          "collocationPrior": 0.5,
+          "independence": 0,
+          "clusterGap": 0.08,
+          "contextWeight": 0.5,
+          "uniformity": 0.7,
+          "dispersionPrior": 1,
+          "lemmaPrior": 2,
+          "edge": 0.08,
+          "edgePrior": 1,
+          "bothEnds": 0
+        },
+        "baseline": {
+          "objective": 0.45388332629007755,
+          "recall10": 0.5,
+          "recall20": 0.75,
+          "recall30": 0.9166666666666666,
+          "rankUtility": 0.35622843651746255,
+          "pairUtility": 0.19861072535388852,
+          "order": 0.3607843137254902,
+          "drift": 0,
+          "meanRank": 13.416666666666666,
+          "medianRank": 10.5,
+          "pairsTop10": 0,
+          "pairsTop20": 0,
+          "pairsTop30": 0.5
+        },
+        "heldOut": {
+          "objective": 0.4555426529263331,
+          "recall10": 0.5833333333333334,
+          "recall20": 0.75,
+          "recall30": 0.9166666666666666,
+          "rankUtility": 0.34921423754278547,
+          "pairUtility": 0.19928300505164143,
+          "order": 0.3598039215686274,
+          "drift": 0.25110346256501415,
+          "meanRank": 13.583333333333334,
+          "medianRank": 9.5,
+          "pairsTop10": 0,
+          "pairsTop20": 0,
+          "pairsTop30": 0.5
+        },
+        "augmentedFamily": "additive",
+        "augmented": {
+          "objective": 0.45550109894133933,
+          "recall10": 0.5833333333333334,
+          "recall20": 0.75,
+          "recall30": 0.8333333333333334,
+          "rankUtility": 0.35135483330323597,
+          "pairUtility": 0.20432785220615246,
+          "order": 0.37058823529411766,
+          "drift": 0.1702885481692249,
+          "meanRank": 13.5,
+          "medianRank": 9.5,
+          "pairsTop10": 0,
+          "pairsTop20": 0,
+          "pairsTop30": 0.5
+        },
+        "augmentedParameters": {
+          "family": "additive",
+          "corpusWords": 80000,
+          "expectedFloor": 0.0001,
+          "liftCap": 3.5,
+          "liftPower": 1.25,
+          "volumeScale": 20,
+          "volumePower": 1,
+          "dfWeight": 0.08,
+          "weights": {
+            "opposition": 0,
+            "collocation": 0,
+            "dispersion": 0.04,
+            "lemma": 0,
+            "position": 0
+          },
+          "saturation": 1.5,
+          "correlation": 0,
+          "interaction": 0.75,
+          "oppositionPrior": 1,
+          "conceptualWeight": 0.8,
+          "complementaryWeight": 0.8,
+          "window": 1,
+          "recurrence": 2,
+          "order": 0.7,
+          "shape": 0.35,
+          "collocationPrior": 1.5,
+          "independence": 0.4,
+          "clusterGap": 0.08,
+          "contextWeight": 0.75,
+          "uniformity": 0,
+          "dispersionPrior": 0,
+          "lemmaPrior": 6,
+          "edge": 0.12,
+          "edgePrior": 3,
+          "bothEnds": 0.65
+        },
+        "byFamily": {
+          "additive": {
+            "objective": 0.45550109894133933,
+            "recall10": 0.5833333333333334,
+            "recall20": 0.75,
+            "recall30": 0.8333333333333334,
+            "rankUtility": 0.35135483330323597,
+            "pairUtility": 0.20432785220615246,
+            "order": 0.37058823529411766,
+            "drift": 0.1702885481692249,
+            "meanRank": 13.5,
+            "medianRank": 9.5,
+            "pairsTop10": 0,
+            "pairsTop20": 0,
+            "pairsTop30": 0.5
+          },
+          "multiplicative": {
+            "objective": 0.36644263310902,
+            "recall10": 0.3333333333333333,
+            "recall20": 0.6666666666666666,
+            "recall30": 0.8333333333333334,
+            "rankUtility": 0.3275058250096329,
+            "pairUtility": 0.18342142340782774,
+            "order": 0.3215686274509804,
+            "drift": 0.4237563046791416,
+            "meanRank": 18.833333333333332,
+            "medianRank": 17,
+            "pairsTop10": 0,
+            "pairsTop20": 0,
+            "pairsTop30": 0
+          },
+          "hybrid": {
+            "objective": 0.4488823309131934,
+            "recall10": 0.5833333333333334,
+            "recall20": 0.75,
+            "recall30": 0.8333333333333334,
+            "rankUtility": 0.3486592113707219,
+            "pairUtility": 0.19848116454804793,
+            "order": 0.3656862745098039,
+            "drift": 0.25645057066160337,
+            "meanRank": 14,
+            "medianRank": 9.5,
+            "pairsTop10": 0,
+            "pairsTop20": 0,
+            "pairsTop30": 0.5
+          },
+          "lexical": {
+            "objective": 0.4555426529263331,
+            "recall10": 0.5833333333333334,
+            "recall20": 0.75,
+            "recall30": 0.9166666666666666,
+            "rankUtility": 0.34921423754278547,
+            "pairUtility": 0.19928300505164143,
+            "order": 0.3598039215686274,
+            "drift": 0.25110346256501415,
+            "meanRank": 13.583333333333334,
+            "medianRank": 9.5,
+            "pairsTop10": 0,
+            "pairsTop20": 0,
+            "pairsTop30": 0.5
+          }
+        }
+      },
+      {
+        "surah": 14,
+        "training": [
+          10,
+          3,
+          57
+        ],
+        "selection": {
+          "selected": "additive",
+          "comparisons": [
+            {
+              "family": "additive",
+              "objective": 0.5457535533690439
+            },
+            {
+              "family": "hybrid",
+              "objective": 0.542183940681502
+            },
+            {
+              "family": "multiplicative",
+              "objective": 0.5375140600735447
+            },
+            {
+              "family": "lexical",
+              "objective": 0.5274990047173159
+            }
+          ]
+        },
+        "parameters": {
+          "family": "additive",
+          "corpusWords": 80000,
+          "expectedFloor": 0.0001,
+          "liftCap": 3.5,
+          "liftPower": 1.25,
+          "volumeScale": 20,
+          "volumePower": 1,
+          "dfWeight": 0.08,
+          "weights": {
+            "opposition": 0,
+            "collocation": 0,
+            "dispersion": 0.04,
+            "lemma": 0,
+            "position": 0
+          },
+          "saturation": 1.5,
+          "correlation": 0,
+          "interaction": 0.75,
+          "oppositionPrior": 1,
+          "conceptualWeight": 0.8,
+          "complementaryWeight": 0.8,
+          "window": 1,
+          "recurrence": 2,
+          "order": 0.7,
+          "shape": 0.35,
+          "collocationPrior": 1.5,
+          "independence": 0.4,
+          "clusterGap": 0.08,
+          "contextWeight": 0.75,
+          "uniformity": 0,
+          "dispersionPrior": 0,
+          "lemmaPrior": 6,
+          "edge": 0.12,
+          "edgePrior": 3,
+          "bothEnds": 0.65
+        },
+        "baseline": {
+          "objective": 0.3718663863542132,
+          "recall10": 0.26666666666666666,
+          "recall20": 0.4666666666666667,
+          "recall30": 0.6666666666666666,
+          "rankUtility": 0.3031761344913511,
+          "pairUtility": 0.21705773900578543,
+          "order": 0.7052941176470588,
+          "drift": 0,
+          "meanRank": 25.333333333333332,
+          "medianRank": 24,
+          "pairsTop10": 0,
+          "pairsTop20": 0.4,
+          "pairsTop30": 0.6
+        },
+        "heldOut": {
+          "objective": 0.39090315555143534,
+          "recall10": 0.3333333333333333,
+          "recall20": 0.4666666666666667,
+          "recall30": 0.7333333333333333,
+          "rankUtility": 0.3256806468202271,
+          "pairUtility": 0.23068554987562062,
+          "order": 0.7241176470588235,
+          "drift": 0.2286600271240593,
+          "meanRank": 22.4,
+          "medianRank": 23,
+          "pairsTop10": 0.2,
+          "pairsTop20": 0.2,
+          "pairsTop30": 0.8
+        },
+        "augmentedFamily": "additive",
+        "augmented": {
+          "objective": 0.39090315555143534,
+          "recall10": 0.3333333333333333,
+          "recall20": 0.4666666666666667,
+          "recall30": 0.7333333333333333,
+          "rankUtility": 0.3256806468202271,
+          "pairUtility": 0.23068554987562062,
+          "order": 0.7241176470588235,
+          "drift": 0.2286600271240593,
+          "meanRank": 22.4,
+          "medianRank": 23,
+          "pairsTop10": 0.2,
+          "pairsTop20": 0.2,
+          "pairsTop30": 0.8
+        },
+        "augmentedParameters": {
+          "family": "additive",
+          "corpusWords": 80000,
+          "expectedFloor": 0.0001,
+          "liftCap": 3.5,
+          "liftPower": 1.25,
+          "volumeScale": 20,
+          "volumePower": 1,
+          "dfWeight": 0.08,
+          "weights": {
+            "opposition": 0,
+            "collocation": 0,
+            "dispersion": 0.04,
+            "lemma": 0,
+            "position": 0
+          },
+          "saturation": 1.5,
+          "correlation": 0,
+          "interaction": 0.75,
+          "oppositionPrior": 1,
+          "conceptualWeight": 0.8,
+          "complementaryWeight": 0.8,
+          "window": 1,
+          "recurrence": 2,
+          "order": 0.7,
+          "shape": 0.35,
+          "collocationPrior": 1.5,
+          "independence": 0.4,
+          "clusterGap": 0.08,
+          "contextWeight": 0.75,
+          "uniformity": 0,
+          "dispersionPrior": 0,
+          "lemmaPrior": 6,
+          "edge": 0.12,
+          "edgePrior": 3,
+          "bothEnds": 0.65
+        },
+        "byFamily": {
+          "additive": {
+            "objective": 0.39090315555143534,
+            "recall10": 0.3333333333333333,
+            "recall20": 0.4666666666666667,
+            "recall30": 0.7333333333333333,
+            "rankUtility": 0.3256806468202271,
+            "pairUtility": 0.23068554987562062,
+            "order": 0.7241176470588235,
+            "drift": 0.2286600271240593,
+            "meanRank": 22.4,
+            "medianRank": 23,
+            "pairsTop10": 0.2,
+            "pairsTop20": 0.2,
+            "pairsTop30": 0.8
+          },
+          "multiplicative": {
+            "objective": 0.3665430469763708,
+            "recall10": 0.26666666666666666,
+            "recall20": 0.4,
+            "recall30": 0.7333333333333333,
+            "rankUtility": 0.3202611076529456,
+            "pairUtility": 0.22682266073342844,
+            "order": 0.71,
+            "drift": 0.21143479624348815,
+            "meanRank": 23.733333333333334,
+            "medianRank": 23,
+            "pairsTop10": 0.2,
+            "pairsTop20": 0.2,
+            "pairsTop30": 0.8
+          },
+          "hybrid": {
+            "objective": 0.38592624269872494,
+            "recall10": 0.3333333333333333,
+            "recall20": 0.4666666666666667,
+            "recall30": 0.7333333333333333,
+            "rankUtility": 0.32946099904857873,
+            "pairUtility": 0.24016324113813764,
+            "order": 0.7323529411764705,
+            "drift": 0.39956441179957214,
+            "meanRank": 22.333333333333332,
+            "medianRank": 22,
+            "pairsTop10": 0.2,
+            "pairsTop20": 0.2,
+            "pairsTop30": 0.8
+          },
+          "lexical": {
+            "objective": 0.3634485065752064,
+            "recall10": 0.26666666666666666,
+            "recall20": 0.4,
+            "recall30": 0.6666666666666666,
+            "rankUtility": 0.31441286443702077,
+            "pairUtility": 0.22511341883709557,
+            "order": 0.7388235294117647,
+            "drift": 0.17824056822316536,
+            "meanRank": 24.133333333333333,
+            "medianRank": 24,
+            "pairsTop10": 0.2,
+            "pairsTop20": 0.2,
+            "pairsTop30": 0.6
+          }
+        }
+      },
+      {
+        "surah": 3,
+        "training": [
+          10,
+          14,
+          57
+        ],
+        "selection": {
+          "selected": "additive",
+          "comparisons": [
+            {
+              "family": "additive",
+              "objective": 0.5016556141013878
+            },
+            {
+              "family": "lexical",
+              "objective": 0.5014822601270422
+            },
+            {
+              "family": "hybrid",
+              "objective": 0.49623100754531296
+            },
+            {
+              "family": "multiplicative",
+              "objective": 0.47170024551085227
+            }
+          ]
+        },
+        "parameters": {
+          "family": "additive",
+          "corpusWords": 80000,
+          "expectedFloor": 0.0001,
+          "liftCap": 3.5,
+          "liftPower": 1.25,
+          "volumeScale": 20,
+          "volumePower": 1,
+          "dfWeight": 0.08,
+          "weights": {
+            "opposition": 0,
+            "collocation": 0,
+            "dispersion": 0.04,
+            "lemma": 0,
+            "position": 0
+          },
+          "saturation": 1.5,
+          "correlation": 0.25,
+          "interaction": 0.75,
+          "oppositionPrior": 1,
+          "conceptualWeight": 0.8,
+          "complementaryWeight": 0.55,
+          "window": 1,
+          "recurrence": 2,
+          "order": 0.35,
+          "shape": 0.35,
+          "collocationPrior": 1.5,
+          "independence": 0.4,
+          "clusterGap": 0.15,
+          "contextWeight": 0.75,
+          "uniformity": 0,
+          "dispersionPrior": 0,
+          "lemmaPrior": 6,
+          "edge": 0.12,
+          "edgePrior": 6,
+          "bothEnds": 0.35
+        },
+        "baseline": {
+          "objective": 0.5030090808177992,
+          "recall10": 0.5,
+          "recall20": 0.7857142857142857,
+          "recall30": 1,
+          "rankUtility": 0.33107629728656324,
+          "pairUtility": 0.3562071871080222,
+          "order": 0.5941558441558441,
+          "drift": 0,
+          "meanRank": 11.928571428571429,
+          "medianRank": 10.5,
+          "pairsTop10": 1,
+          "pairsTop20": 1,
+          "pairsTop30": 1
+        },
+        "heldOut": {
+          "objective": 0.5225364579158561,
+          "recall10": 0.5714285714285714,
+          "recall20": 0.8571428571428571,
+          "recall30": 1,
+          "rankUtility": 0.33362305724006336,
+          "pairUtility": 0.3562071871080222,
+          "order": 0.5753246753246752,
+          "drift": 0.04676029719388186,
+          "meanRank": 11.5,
+          "medianRank": 9.5,
+          "pairsTop10": 1,
+          "pairsTop20": 1,
+          "pairsTop30": 1
+        },
+        "augmentedFamily": "additive",
+        "augmented": {
+          "objective": 0.5225364579158561,
+          "recall10": 0.5714285714285714,
+          "recall20": 0.8571428571428571,
+          "recall30": 1,
+          "rankUtility": 0.33362305724006336,
+          "pairUtility": 0.3562071871080222,
+          "order": 0.5753246753246752,
+          "drift": 0.04676029719388186,
+          "meanRank": 11.5,
+          "medianRank": 9.5,
+          "pairsTop10": 1,
+          "pairsTop20": 1,
+          "pairsTop30": 1
+        },
+        "augmentedParameters": {
+          "family": "additive",
+          "corpusWords": 80000,
+          "expectedFloor": 0.0001,
+          "liftCap": 3.5,
+          "liftPower": 1.25,
+          "volumeScale": 20,
+          "volumePower": 1,
+          "dfWeight": 0.08,
+          "weights": {
+            "opposition": 0,
+            "collocation": 0,
+            "dispersion": 0.04,
+            "lemma": 0,
+            "position": 0
+          },
+          "saturation": 1.5,
+          "correlation": 0.25,
+          "interaction": 0.75,
+          "oppositionPrior": 1,
+          "conceptualWeight": 0.8,
+          "complementaryWeight": 0.55,
+          "window": 1,
+          "recurrence": 2,
+          "order": 0.35,
+          "shape": 0.35,
+          "collocationPrior": 1.5,
+          "independence": 0.4,
+          "clusterGap": 0.15,
+          "contextWeight": 0.75,
+          "uniformity": 0,
+          "dispersionPrior": 0,
+          "lemmaPrior": 6,
+          "edge": 0.12,
+          "edgePrior": 6,
+          "bothEnds": 0.35
+        },
+        "byFamily": {
+          "additive": {
+            "objective": 0.5225364579158561,
+            "recall10": 0.5714285714285714,
+            "recall20": 0.8571428571428571,
+            "recall30": 1,
+            "rankUtility": 0.33362305724006336,
+            "pairUtility": 0.3562071871080222,
+            "order": 0.5753246753246752,
+            "drift": 0.04676029719388186,
+            "meanRank": 11.5,
+            "medianRank": 9.5,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          },
+          "multiplicative": {
+            "objective": 0.48798373387264204,
+            "recall10": 0.5,
+            "recall20": 0.8571428571428571,
+            "recall30": 0.8571428571428571,
+            "rankUtility": 0.3279874553756077,
+            "pairUtility": 0.3333333333333333,
+            "order": 0.5701298701298702,
+            "drift": 0.10506867900758232,
+            "meanRank": 12.785714285714286,
+            "medianRank": 11,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          },
+          "hybrid": {
+            "objective": 0.5080045680007572,
+            "recall10": 0.5,
+            "recall20": 0.8571428571428571,
+            "recall30": 1,
+            "rankUtility": 0.3332955544396867,
+            "pairUtility": 0.3562071871080222,
+            "order": 0.5785714285714284,
+            "drift": 0.05588479667244406,
+            "meanRank": 11.428571428571429,
+            "medianRank": 10,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          },
+          "lexical": {
+            "objective": 0.5073608794220553,
+            "recall10": 0.5,
+            "recall20": 0.8571428571428571,
+            "recall30": 1,
+            "rankUtility": 0.3308355709823109,
+            "pairUtility": 0.3562071871080222,
+            "order": 0.5681818181818179,
+            "drift": 0.030759463265629172,
+            "meanRank": 11.857142857142858,
+            "medianRank": 11,
+            "pairsTop10": 1,
+            "pairsTop20": 1,
+            "pairsTop30": 1
+          }
+        }
+      },
+      {
+        "surah": 57,
+        "training": [
+          10,
+          14,
+          3
+        ],
+        "selection": {
+          "selected": "lexical",
+          "comparisons": [
+            {
+              "family": "lexical",
+              "objective": 0.45225622987268727
+            },
+            {
+              "family": "additive",
+              "objective": 0.4225755221911141
+            },
+            {
+              "family": "multiplicative",
+              "objective": 0.40546138535717086
+            },
+            {
+              "family": "hybrid",
+              "objective": 0.3950737032344664
+            }
+          ]
+        },
+        "parameters": {
+          "family": "additive",
+          "corpusWords": 77429,
+          "expectedFloor": 0.005,
+          "liftCap": 3.5,
+          "liftPower": 1.25,
+          "volumeScale": 10,
+          "volumePower": 1.2,
+          "dfWeight": 0.08,
+          "weights": {
+            "opposition": 0,
+            "collocation": 0,
+            "dispersion": 0,
+            "lemma": 0,
+            "position": 0
+          },
+          "saturation": 0.35,
+          "correlation": 0,
+          "interaction": 0.5,
+          "oppositionPrior": 4,
+          "conceptualWeight": 0.3,
+          "complementaryWeight": 1,
+          "window": 12,
+          "recurrence": 4,
+          "order": 0,
+          "shape": 0,
+          "collocationPrior": 0.5,
+          "independence": 0.4,
+          "clusterGap": 0.25,
+          "contextWeight": 0,
+          "uniformity": 0.35,
+          "dispersionPrior": 3,
+          "lemmaPrior": 6,
+          "edge": 0.18,
+          "edgePrior": 1,
+          "bothEnds": 0.35
+        },
+        "baseline": {
+          "objective": 0.7211393872439109,
+          "recall10": 0.875,
+          "recall20": 1,
+          "recall30": 1,
+          "rankUtility": 0.4683453145991578,
+          "pairUtility": null,
+          "order": 0.7404761904761906,
+          "drift": 0,
+          "meanRank": 6.375,
+          "medianRank": 6.5,
+          "pairsTop10": null,
+          "pairsTop20": null,
+          "pairsTop30": null
+        },
+        "heldOut": {
+          "objective": 0.6815225682740228,
+          "recall10": 0.75,
+          "recall20": 1,
+          "recall30": 1,
+          "rankUtility": 0.4580556293346133,
+          "pairUtility": null,
+          "order": 0.7547619047619047,
+          "drift": 0.15297594612672305,
+          "meanRank": 6.25,
+          "medianRank": 5.5,
+          "pairsTop10": null,
+          "pairsTop20": null,
+          "pairsTop30": null
+        },
+        "augmentedFamily": "additive",
+        "augmented": {
+          "objective": 0.7098889261568341,
+          "recall10": 0.875,
+          "recall20": 1,
+          "recall30": 1,
+          "rankUtility": 0.4837754917410334,
+          "pairUtility": null,
+          "order": 0.7523809523809524,
+          "drift": 0.38009247327407114,
+          "meanRank": 6,
+          "medianRank": 4.5,
+          "pairsTop10": null,
+          "pairsTop20": null,
+          "pairsTop30": null
+        },
+        "augmentedParameters": {
+          "family": "additive",
+          "corpusWords": 88000,
+          "expectedFloor": 0.005,
+          "liftCap": 3.5,
+          "liftPower": 0.75,
+          "volumeScale": 10,
+          "volumePower": 0.55,
+          "dfWeight": 0,
+          "weights": {
+            "opposition": 0,
+            "collocation": 0.12,
+            "dispersion": 0,
+            "lemma": 0,
+            "position": 0.12
+          },
+          "saturation": 0.65,
+          "correlation": 0.25,
+          "interaction": 0.5,
+          "oppositionPrior": 0.5,
+          "conceptualWeight": 0.3,
+          "complementaryWeight": 1,
+          "window": 5,
+          "recurrence": 3,
+          "order": 0,
+          "shape": 0.7,
+          "collocationPrior": 1.5,
+          "independence": 0,
+          "clusterGap": 0.08,
+          "contextWeight": 0.25,
+          "uniformity": 0.35,
+          "dispersionPrior": 0,
+          "lemmaPrior": 6,
+          "edge": 0.05,
+          "edgePrior": 6,
+          "bothEnds": 0.65
+        },
+        "byFamily": {
+          "additive": {
+            "objective": 0.7098889261568341,
+            "recall10": 0.875,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.4837754917410334,
+            "pairUtility": null,
+            "order": 0.7523809523809524,
+            "drift": 0.38009247327407114,
+            "meanRank": 6,
+            "medianRank": 4.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          },
+          "multiplicative": {
+            "objective": 0.7246279008423845,
+            "recall10": 0.875,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.486686815383515,
+            "pairUtility": null,
+            "order": 0.7547619047619049,
+            "drift": 0.11489082692691732,
+            "meanRank": 5.875,
+            "medianRank": 5.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          },
+          "hybrid": {
+            "objective": 0.6817634231047425,
+            "recall10": 0.75,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.4581000415347348,
+            "pairUtility": null,
+            "order": 0.7571428571428571,
+            "drift": 0.15412683793910364,
+            "meanRank": 6.25,
+            "medianRank": 5.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          },
+          "lexical": {
+            "objective": 0.6815225682740228,
+            "recall10": 0.75,
+            "recall20": 1,
+            "recall30": 1,
+            "rankUtility": 0.4580556293346133,
+            "pairUtility": null,
+            "order": 0.7547619047619047,
+            "drift": 0.15297594612672305,
+            "meanRank": 6.25,
+            "medianRank": 5.5,
+            "pairsTop10": null,
+            "pairsTop20": null,
+            "pairsTop30": null
+          }
+        }
+      }
+    ],
+    "unchangedConfig": {
+      "objective": 0.5084632206382145,
+      "recall10": 0.5354166666666667,
+      "recall20": 0.7505952380952381,
+      "recall30": 0.8958333333333333,
+      "rankUtility": 0.36447166022466926,
+      "pairUtility": 0.25541633793165813,
+      "order": 0.5932021899668958,
+      "drift": 0.0590164708482539,
+      "meanRank": 14.767857142857142,
+      "medianRank": 13.375,
+      "pairsTop10": 0.3333333333333333,
+      "pairsTop20": 0.4666666666666666,
+      "pairsTop30": 0.7000000000000001
+    },
+    "refittedFinal": {
+      "objective": 0.5240011427303926,
+      "recall10": 0.5907738095238095,
+      "recall20": 0.768452380952381,
+      "recall30": 0.8916666666666666,
+      "rankUtility": 0.37525551169332094,
+      "pairUtility": 0.26351612153356974,
+      "order": 0.6109460147695442,
+      "drift": 0.14584513793390733,
+      "meanRank": 13.36875,
+      "medianRank": 11.75,
+      "pairsTop10": 0.39999999999999997,
+      "pairsTop20": 0.39999999999999997,
+      "pairsTop30": 0.7666666666666666
+    },
+    "refittedAugmented": {
+      "objective": 0.5240011427303926,
+      "recall10": 0.5907738095238095,
+      "recall20": 0.768452380952381,
+      "recall30": 0.8916666666666666,
+      "rankUtility": 0.37525551169332094,
+      "pairUtility": 0.26351612153356974,
+      "order": 0.6109460147695442,
+      "drift": 0.14584513793390733,
+      "meanRank": 13.36875,
+      "medianRank": 11.75,
+      "pairsTop10": 0.39999999999999997,
+      "pairsTop20": 0.39999999999999997,
+      "pairsTop30": 0.7666666666666666
+    }
+  },
+  "acceptance": {
+    "heldOutObjectiveImproves": false,
+    "heldOutRecall20Preserved": true,
+    "foldsWithoutLoss": 2,
+    "outsideHumanReview": "pending",
+    "defaultModel": "legacy"
+  },
+  "coverage": {
+    "10/قسط": {
+      "root": "قسط",
+      "rootOccurrences": 3,
+      "senseOccurrences": 3,
+      "senseLemmas": [
+        "qisoT"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "10/ظلم": {
+      "root": "ظلم",
+      "rootOccurrences": 12,
+      "senseOccurrences": 10,
+      "senseLemmas": [
+        "Zalama",
+        "ZaAlim",
+        "Zulom"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "10/نفع": {
+      "root": "نفع",
+      "rootOccurrences": 4,
+      "senseOccurrences": 4,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "10/ضرّ": {
+      "root": "ضرر",
+      "rootOccurrences": 8,
+      "senseOccurrences": 8,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "10/نوس (ناس)": {
+      "root": "نوس",
+      "rootOccurrences": 15,
+      "senseOccurrences": 15,
+      "senseLemmas": [
+        "n~aAs"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "10/فری (افترا)": {
+      "root": "فري",
+      "rootOccurrences": 7,
+      "senseOccurrences": 7,
+      "senseLemmas": [
+        "{fotaraY`"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "10/خلف (اختلاف)": {
+      "root": "خلف",
+      "rootOccurrences": 8,
+      "senseOccurrences": 5,
+      "senseLemmas": [
+        "{xotalafa",
+        "{xotila`f"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "10/حق": {
+      "root": "حقق",
+      "rootOccurrences": 23,
+      "senseOccurrences": 19,
+      "senseLemmas": [
+        "Haq~"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "10/ا‌ی‌ی (آیه)": {
+      "root": "ايي",
+      "rootOccurrences": 18,
+      "senseOccurrences": 18,
+      "senseLemmas": [
+        "'aAyap"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "10/سحر": {
+      "root": "سحر",
+      "rootOccurrences": 7,
+      "senseOccurrences": 7,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "10/نجی": {
+      "root": "نجو",
+      "rootOccurrences": 7,
+      "senseOccurrences": 7,
+      "senseLemmas": [
+        ">anjaY`",
+        "naj~aY`"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "10/امن (ایمان)": {
+      "root": "امن",
+      "rootOccurrences": 30,
+      "senseOccurrences": 30,
+      "senseLemmas": [
+        "'aAmana",
+        "mu&omin",
+        "<iyma`n",
+        "m~u&omina`t"
+      ],
+      "literalLemma": "<iyma`n",
+      "literalOccurrences": 2
+    },
+    "14/ارض": {
+      "root": "ارض",
+      "rootOccurrences": 11,
+      "senseOccurrences": 11,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "14/سمو (سماء)": {
+      "root": "سمو",
+      "rootOccurrences": 9,
+      "senseOccurrences": 8,
+      "senseLemmas": [
+        "samaA^'"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "14/سکن": {
+      "root": "سكن",
+      "rootOccurrences": 4,
+      "senseOccurrences": 4,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "14/خرج": {
+      "root": "خرج",
+      "rootOccurrences": 4,
+      "senseOccurrences": 4,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "14/قوم": {
+      "root": "قوم",
+      "rootOccurrences": 10,
+      "senseOccurrences": 5,
+      "senseLemmas": [
+        "qawom"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "14/قوم (اقامه)": {
+      "root": "قوم",
+      "rootOccurrences": 10,
+      "senseOccurrences": 3,
+      "senseLemmas": [
+        ">aqaAma",
+        "m~uqiym"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "14/شکر": {
+      "root": "شكر",
+      "rootOccurrences": 3,
+      "senseOccurrences": 3,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "14/کفر": {
+      "root": "كفر",
+      "rootOccurrences": 9,
+      "senseOccurrences": 9,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "14/ظلم": {
+      "root": "ظلم",
+      "rootOccurrences": 9,
+      "senseOccurrences": 9,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "14/ضرب": {
+      "root": "ضرب",
+      "rootOccurrences": 3,
+      "senseOccurrences": 3,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "14/مثل": {
+      "root": "مثل",
+      "rootOccurrences": 7,
+      "senseOccurrences": 5,
+      "senseLemmas": [
+        "maval"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "14/دعو": {
+      "root": "دعو",
+      "rootOccurrences": 6,
+      "senseOccurrences": 6,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "14/صلو": {
+      "root": "صلو",
+      "rootOccurrences": 3,
+      "senseOccurrences": 3,
+      "senseLemmas": [
+        "Salaw`p"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "14/رزق": {
+      "root": "رزق",
+      "rootOccurrences": 3,
+      "senseOccurrences": 3,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "14/فأد": {
+      "root": "فاد",
+      "rootOccurrences": 2,
+      "senseOccurrences": 2,
+      "senseLemmas": [
+        "fu&aAd"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "14/هوی": {
+      "root": "هوي",
+      "rootOccurrences": 2,
+      "senseOccurrences": 2,
+      "senseLemmas": [
+        "hawaY`",
+        "hawaA^'"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "3/امن (ایمان)": {
+      "root": "امن",
+      "rootOccurrences": 60,
+      "senseOccurrences": 56,
+      "senseLemmas": [
+        "'aAmana",
+        "mu&omin",
+        "<iyma`n",
+        "m~u&omina`t"
+      ],
+      "literalLemma": "<iyma`n",
+      "literalOccurrences": 8
+    },
+    "3/کفر": {
+      "root": "كفر",
+      "rootOccurrences": 43,
+      "senseOccurrences": 43,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "3/قتل": {
+      "root": "قتل",
+      "rootOccurrences": 21,
+      "senseOccurrences": 21,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "3/ا‌ی‌ی (آیه)": {
+      "root": "ايي",
+      "rootOccurrences": 24,
+      "senseOccurrences": 24,
+      "senseLemmas": [
+        "'aAyap"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "3/کتاب": {
+      "root": "كتب",
+      "rootOccurrences": 36,
+      "senseOccurrences": 33,
+      "senseLemmas": [
+        "kita`b"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "3/نوس (ناس)": {
+      "root": "نوس",
+      "rootOccurrences": 19,
+      "senseOccurrences": 19,
+      "senseLemmas": [
+        "n~aAs"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "3/سلم (اسلام)": {
+      "root": "سلم",
+      "rootOccurrences": 12,
+      "senseOccurrences": 12,
+      "senseLemmas": [
+        "<isola`m",
+        ">asolama",
+        "musolim"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "3/وقی (اتقاء)": {
+      "root": "وقي",
+      "rootOccurrences": 23,
+      "senseOccurrences": 19,
+      "senseLemmas": [
+        "{t~aqaY`",
+        "mut~aqiyn"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "3/نصر": {
+      "root": "نصر",
+      "rootOccurrences": 16,
+      "senseOccurrences": 16,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "3/حجج (محاجه)": {
+      "root": "حجج",
+      "rootOccurrences": 7,
+      "senseOccurrences": 6,
+      "senseLemmas": [
+        "HaA^j~a"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "3/حبب": {
+      "root": "حبب",
+      "rootOccurrences": 16,
+      "senseOccurrences": 16,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "3/موت": {
+      "root": "موت",
+      "rootOccurrences": 16,
+      "senseOccurrences": 16,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "3/صوب (اصابة)": {
+      "root": "صوب",
+      "rootOccurrences": 9,
+      "senseOccurrences": 9,
+      "senseLemmas": [
+        ">aSaAba",
+        "m~uSiybap"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "3/حسب": {
+      "root": "حسب",
+      "rootOccurrences": 12,
+      "senseOccurrences": 12,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "57/نفق": {
+      "root": "نفق",
+      "rootOccurrences": 7,
+      "senseOccurrences": 7,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "57/امن (ایمان)": {
+      "root": "امن",
+      "rootOccurrences": 14,
+      "senseOccurrences": 14,
+      "senseLemmas": [
+        "'aAmana",
+        "mu&omin",
+        "<iyma`n",
+        "m~u&omina`t"
+      ],
+      "literalLemma": "<iyma`n",
+      "literalOccurrences": 0
+    },
+    "57/نور": {
+      "root": "نور",
+      "rootOccurrences": 7,
+      "senseOccurrences": 6,
+      "senseLemmas": [
+        "nuwr"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "57/رسل": {
+      "root": "رسل",
+      "rootOccurrences": 10,
+      "senseOccurrences": 10,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "57/اجر": {
+      "root": "اجر",
+      "rootOccurrences": 5,
+      "senseOccurrences": 5,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "57/ارض": {
+      "root": "ارض",
+      "rootOccurrences": 9,
+      "senseOccurrences": 9,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "57/کتاب": {
+      "root": "كتب",
+      "rootOccurrences": 6,
+      "senseOccurrences": 5,
+      "senseLemmas": [
+        "kita`b"
+      ],
+      "literalLemma": null,
+      "literalOccurrences": null
+    },
+    "57/غرر": {
+      "root": "غرر",
+      "rootOccurrences": 4,
+      "senseOccurrences": 4,
+      "senseLemmas": null,
+      "literalLemma": null,
+      "literalOccurrences": null
+    }
+  },
+  "maryam": [
+    {
+      "root": "رحم",
+      "before": 1,
+      "after": 1
+    },
+    {
+      "root": "ورث",
+      "before": 12,
+      "after": 12
+    },
+    {
+      "root": "وعد",
+      "before": 59,
+      "after": 61
+    },
+    {
+      "root": "عهد",
+      "before": 69,
+      "after": 71
+    },
+    {
+      "root": "عتو",
+      "before": 34,
+      "after": 36
+    }
+  ],
+  "tierStats": {
+    "baseline": {
+      "core": 933,
+      "key": 3423,
+      "related": 8500,
+      "edge": 4640
+    },
+    "candidate": {
+      "core": 963,
+      "key": 3479,
+      "related": 8528,
+      "edge": 4526
+    }
+  },
+  "corpusWords": 77429,
+  "corpusDigests": {
+    "contexts": "6b595ce714b40dae04e3f957c1008e10869f7979ca0ea8052fee46d02d00a7cf",
+    "roots": "b30dc6f19d139b56e3cb79b4d4cb6c95cfb5ceff2fba580db5617c222cec1c95",
+    "morphology": "a1d12923815341face765083805d2148ed2d9f5cc3f7d6665219d887675d8c46",
+    "surahs": "e1f579e4686c62ae3a277569c28469e045da960837d4823d5316647b983f4ef5",
+    "baseline": "3d058eb10159104bc4d5bb4d29cba0f1e669e5d49abd7e6f8d1e46946f41a251"
+  },
+  "grid": {
+    "corpusWords": [
+      72000,
+      77429,
+      80000,
+      88000
+    ],
+    "expectedFloor": [
+      0.00001,
+      0.0001,
+      0.005,
+      0.03
+    ],
+    "liftCap": [
+      2,
+      3.5,
+      5,
+      8,
+      12,
+      20
+    ],
+    "liftPower": [
+      0.75,
+      1,
+      1.25,
+      1.5
+    ],
+    "volumeScale": [
+      5,
+      10,
+      15,
+      20,
+      32,
+      45,
+      60
+    ],
+    "volumePower": [
+      0.35,
+      0.55,
+      0.8,
+      1,
+      1.2,
+      1.5
+    ],
+    "dfWeight": [
+      0,
+      0.08,
+      0.18,
+      0.32,
+      0.5
+    ],
+    "weight": [
+      0,
+      0.04,
+      0.12,
+      0.25,
+      0.45,
+      0.7,
+      1
+    ],
+    "saturation": [
+      0.35,
+      0.65,
+      1,
+      1.5
+    ],
+    "correlation": [
+      0,
+      0.25,
+      0.5,
+      0.75
+    ],
+    "interaction": [
+      0,
+      0.25,
+      0.5,
+      0.75,
+      1
+    ],
+    "oppositionPrior": [
+      0.5,
+      1,
+      2,
+      4
+    ],
+    "oppositionType": [
+      0.3,
+      0.55,
+      0.8,
+      1
+    ],
+    "window": [
+      1,
+      2,
+      3,
+      5,
+      8,
+      12
+    ],
+    "recurrence": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "order": [
+      0,
+      0.35,
+      0.7,
+      1
+    ],
+    "shape": [
+      0,
+      0.35,
+      0.7
+    ],
+    "collocationPrior": [
+      0.5,
+      1.5,
+      3
+    ],
+    "independence": [
+      0,
+      0.4,
+      0.8
+    ],
+    "clusterGap": [
+      0.03,
+      0.08,
+      0.15,
+      0.25
+    ],
+    "contextWeight": [
+      0,
+      0.25,
+      0.5,
+      0.75
+    ],
+    "uniformity": [
+      0,
+      0.35,
+      0.7
+    ],
+    "dispersionPrior": [
+      0,
+      1,
+      3,
+      6
+    ],
+    "lemmaPrior": [
+      0,
+      2,
+      6,
+      12
+    ],
+    "edge": [
+      0.05,
+      0.08,
+      0.12,
+      0.18,
+      0.25
+    ],
+    "edgePrior": [
+      0,
+      1,
+      3,
+      6
+    ],
+    "bothEnds": [
+      0,
+      0.35,
+      0.65,
+      1
+    ]
+  }
+}

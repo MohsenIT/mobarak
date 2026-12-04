@@ -11,6 +11,8 @@ import { combineVerseRanges, inComparison, inVerseRange, type ComparisonRange, t
 import type { AnalysisSelection } from '@/lib/analysis'
 import type { OccurrenceScope } from '@/lib/occurrence-scope'
 import { wordTarget } from '@/lib/word-parts'
+import type { KeynessMode } from '@/lib/keyness/preview'
+import { useKeynessScores } from './useKeynessScores'
 import { occurrenceTokens } from '@/lib/occurrence-context'
 import { getSurahContexts } from '@/lib/contexts'
 import ComparisonRangeCard from './ComparisonRangeCard'
@@ -23,6 +25,7 @@ import { searchPopupName, watchSearchPopupOutside } from './search-popup'
 
 interface Props {
   surahN: number
+  keynessMode?: KeynessMode
   meta: Meta
   initialRange?: ComparisonRange | null
   onRootsChange: (roots: Record<string, number>) => void
@@ -44,7 +47,8 @@ function parseVerse(value: string) {
   return /^\d+$/.test(digits) ? Number(digits) : NaN
 }
 
-export default function RangeComparison({ surahN, meta, initialRange: linkedRange, onRangeChange, onRootsChange, mutedRoots, onRootChecked, onClose, onApply, onPickRoot, onOpenOccurrences }: Props) {
+export default function RangeComparison({ surahN, keynessMode = 'legacy', meta, initialRange: linkedRange, onRangeChange, onRootsChange, mutedRoots, onRootChecked, onClose, onApply, onPickRoot, onOpenOccurrences }: Props) {
+  const experimental = useKeynessScores(surahN, keynessMode)
   const [surah, setSurah] = useState<SurahData | null>(null)
   const [roots, setRoots] = useState<Record<string, Record<string, number>> | null>(null)
   const [error, setError] = useState(false)
@@ -101,7 +105,11 @@ export default function RangeComparison({ surahN, meta, initialRange: linkedRang
     against: same ? 'same' : hasSecond ? combineVerseRanges(secondaryParts) ?? { from: againstFrom, to: againstTo } : undefined,
   } : null, [valid, validSecond, whole, surahN, from, to, same, hasSecond, againstFrom, againstTo, primaryParts, secondaryParts])
   useEffect(() => onRangeChange(range), [range, onRangeChange])
-  const rows = useMemo(() => surah && roots && range ? compareRootRange(surah, roots, range.from, range.to, range.against, range.parts) : [], [surah, roots, range])
+  const rows = useMemo(() => {
+    if (!surah || !roots || !range) return []
+    const compared = compareRootRange(surah, roots, range.from, range.to, range.against, range.parts)
+    return experimental ? compared.map(row => ({ ...row, keyword: experimental[row.root] ?? row.keyword })) : compared
+  }, [surah, roots, range, experimental])
   const frequency = (row: typeof rows[number]) => same ? row.inside : Math.min(row.inside, row.outside)
   const maximum = Math.max(1, ...rows.map(frequency))
   const sorted = rows.filter(row => Math.round(row.connection * 100) >= minimum.connection

@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { keynessAsset } from './src/lib/keyness/preview';
 import { createHash, randomUUID } from "node:crypto";
 
 // Match the page map, surahs, and fonts to the application build.
 const readingPaths = ['/data/meta.json',
+  ...(existsSync(`public${keynessAsset}`) ? [keynessAsset] : []),
   ...readdirSync('public/data/surah').filter(name => /^\d+\.json$/.test(name)).map(name => `/data/surah/${name}`),
   ...readdirSync('public/data/fonts').filter(name => name.endsWith('.woff2')).map(name => `/data/fonts/${name}`),
 ];
@@ -13,7 +15,8 @@ const readingHashes = Object.fromEntries(readingPaths.map(path => [
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  env: { NEXT_PUBLIC_APP_VERSION: process.env.VERCEL_GIT_COMMIT_SHA || randomUUID(), NEXT_PUBLIC_READING_HASHES: JSON.stringify(readingHashes) },
+  env: { NEXT_PUBLIC_APP_VERSION: process.env.VERCEL_GIT_COMMIT_SHA || randomUUID(),
+    NEXT_PUBLIC_KEYNESS_PREVIEW: process.env.VERCEL_GIT_COMMIT_REF === 'beta' || process.env.NEXT_PUBLIC_KEYNESS_PREVIEW === '1' ? '1' : '0', NEXT_PUBLIC_READING_HASHES: JSON.stringify(readingHashes) },
   async headers() {
     return ['/data/:path*', '/offline-manifest.json'].map(source => ({ source, headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] }))
   },
