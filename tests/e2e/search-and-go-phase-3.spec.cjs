@@ -196,10 +196,29 @@ test('suggestions share one RTL row while arrow selection crosses groups', async
   expect(Math.abs(navigationBox.y - completionBox.y)).toBeLessThan(1);
   expect(navigationBox.height).toBe(completionBox.height);
   expect(navigationBox.x).toBeGreaterThan(completionBox.x);
-  await input.press('ArrowDown');
   await expect(destination).toHaveAttribute('aria-selected', 'true');
   await input.press('ArrowDown');
   await expect(completion).toHaveAttribute('aria-selected', 'true');
+});
+
+test('a sole exact surah suggestion can be opened by tapping or submitting', async ({ page }) => {
+  for (const action of ['list', 'suggestion', 'enter']) {
+    await page.goto('/s/34');
+    await page.locator('.reader-surah-link').click();
+    const panel = page.locator('[data-search-and-go]');
+    if (action === 'list') {
+      await panel.locator('[data-surah-row="56"]').click();
+    } else {
+      const field = panel.getByRole('combobox');
+      await field.fill('واقعه');
+      const suggestion = panel.locator('.drawer-destination-options').getByRole('option', { name: 'سورهٔ واقعه' });
+      await expect(suggestion).toHaveAttribute('aria-selected', 'true');
+      if (action === 'enter') await field.press('Enter');
+      else await suggestion.click();
+    }
+    await expect(page).toHaveURL(/\/s\/56\/a\/1$/);
+    await expect(page.locator('[data-reading-scroll] [data-surah="56"][data-ayah="1"][data-pos]').first()).toBeVisible();
+  }
 });
 
 test('on a narrow surface, research filters open above the summary without moving the result scroll', async ({ page }) => {

@@ -140,6 +140,9 @@ test('Enter requires a rendered exact highlight or a valid explicit selection', 
 })
 
 test('phase 2 reserves only clear command syntax for destinations', () => {
+  const surahOptions = destinationSuggestions(meta, 'واقعه', 1, { exactSurahNames: true })
+  expect(surahOptions[activeDestinationIndex(surahOptions)]?.destination).toEqual({ kind: 'surah', s: 56 })
+  expect(isExplicitDestinationQuery('واقعه', surahOptions)).toBe(false)
   expect(isExplicitDestinationQuery('طه', destinationSuggestions(meta, 'طه', 1))).toBe(false)
   expect(isExplicitDestinationQuery('طه ۴۰', destinationSuggestions(meta, 'طه ۴۰', 1))).toBe(true)
   expect(isExplicitDestinationQuery('صفحه ۶۰۵', [])).toBe(true)

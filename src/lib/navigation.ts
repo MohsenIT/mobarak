@@ -125,7 +125,7 @@ export function stepDestinationIndex(current: number, count: number, direction: 
 }
 
 /** Infer the destination after typing; show explicit choices for ambiguous numbers. */
-export function destinationSuggestions(meta: Meta, input: string, currentSurah: number, { compact = false } = {}): DestinationSuggestion[] {
+export function destinationSuggestions(meta: Meta, input: string, currentSurah: number, { compact = false, exactSurahNames = compact } = {}): DestinationSuggestion[] {
   const label = (destination: Destination) => {
     if (compact && (destination.kind === 'verse' || destination.kind === 'context')) {
       const surah = meta.surahs[destination.s - 1].fa
@@ -166,14 +166,14 @@ export function destinationSuggestions(meta: Meta, input: string, currentSurah: 
   }
   return searchSurahs(meta, value).slice(0, 6).map(s => {
     const alias = SURAH_ALIASES[s.n]?.find(alias => nameKey(alias) === nameKey(value))
-    return { destination: { kind: 'surah' as const, s: s.n }, ...(compact && surahScore(s, value) === 0 ? { exact: true as const } : {}), label: alias ? t('ui.3ebf05ab85',{p0:(s.fa),p1:(alias)}) : t('ui.0eb0a3f03f',{p0:(s.fa)}) }
+    return { destination: { kind: 'surah' as const, s: s.n }, ...(exactSurahNames && surahScore(s, value) === 0 ? { exact: true as const } : {}), label: alias ? t('ui.3ebf05ab85',{p0:(s.fa),p1:(alias)}) : t('ui.0eb0a3f03f',{p0:(s.fa)}) }
   })
 }
 
 /** A clear command can take the place of text results. Bare surah names can do both. */
 export function isExplicitDestinationQuery(input: string, options: readonly DestinationSuggestion[]) {
-  if (options.some(option => option.exact)) return true
   const command = jumpCommand(input)
+  if (options.some(option => option.exact && (option.destination.kind !== 'surah' || !!command))) return true
   const reference = command?.value ?? input.trim()
   return (!!command || /[:：/]/.test(reference)) && /(?:^|[:：/]\s*)(?:\d+|اول|آخر|اخر|ا|آ)$/u.test(commandText(reference))
 }

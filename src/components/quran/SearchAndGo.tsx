@@ -143,7 +143,9 @@ export default function SearchAndGo({ meta, currentSurah, pinned, recent, onTogg
   const value = query.trim()
   const syntax = parseProfessionalQuery(value).status
   const professional = syntax !== 'ordinary'
-  const options = mode === 'text' && !occurrence && !professional ? destinationSuggestions(meta, value, start?.state?.contextSurah ?? currentSurah) : []
+  const options = mode === 'text' && !occurrence && !professional
+    ? destinationSuggestions(meta, value, start?.state?.contextSurah ?? currentSurah, { exactSurahNames: SEARCH_AND_GO_PHASE_3 })
+    : []
   const letters = /\p{L}/u.test(value)
   const text = professional || (SEARCH_AND_GO_PHASE_2
     ? !!occurrence || letters && (mode !== 'text' || !isExplicitDestinationQuery(value, options))
